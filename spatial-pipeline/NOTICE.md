@@ -55,7 +55,7 @@ This notice acknowledges third-party open-source software bundled in the `lib/` 
 
 ## Runtime data-fetches (live external APIs)
 
-The demo fetches public Dutch open data from three services, and from no others. Your own files are never sent anywhere. No authentication, no cookies, no API keys. Every request is a plain GET on a fixed URL; as with any web request, the receiving server sees your IP address and standard browser headers. Verifiable in the browser's Network panel or with `tests/outbound_check.py`.
+The demo fetches public Dutch open data from three services, and from no others. Your own files are never sent anywhere. No authentication, no cookies, no API keys. Every request is a plain GET on a fixed URL; as with any web request, the receiving server sees your IP address and standard browser headers. Verifiable in the browser's Network panel.
 
 ### Luchtmeetnet open API (RIVM)
 - **API**: `https://api.luchtmeetnet.nl/open_api` (answers with a redirect to `iq.luchtmeetnet.nl`)

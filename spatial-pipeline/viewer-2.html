@@ -215,9 +215,9 @@
 
 <main class="v2-main">
   <aside class="v2-controls">
-    <h2>① Drop bundel</h2>
+    <h2>① Sleep de export erin</h2>
     <div class="v2-drop" id="drop-zone" role="button" tabindex="0">
-      <strong>Drop <code>model.glb</code> of klik om te bladeren</strong>
+      <strong>Sleep <code>model.glb</code> hierheen of klik om te bladeren</strong>
       <em>geëxporteerd uit de hoofd-demo (knop "Geometrie")</em>
       <input type="file" id="file-input" accept=".glb,.gltf" hidden>
     </div>
@@ -231,7 +231,7 @@
     <h2>② Optioneel · attributen</h2>
     <p>Sleep ook <code>attributes.jsonld</code> erin. Een BAG-id geeft hier dezelfde attributen als in de hoofd-demo.</p>
     <div class="v2-drop" id="drop-zone-attrs" role="button" tabindex="0">
-      <strong>Drop <code>attributes.jsonld</code> of klik om te bladeren</strong>
+      <strong>Sleep <code>attributes.jsonld</code> hierheen of klik om te bladeren</strong>
       <em>JSON-LD met @context, op te zoeken via BAG-id</em>
       <input type="file" id="file-input-attrs" accept=".jsonld,.json" hidden>
     </div>
@@ -272,7 +272,7 @@
       <span>Sleep <code>model.glb</code> hierheen of naar het paneel links</span>
     </div>
     <div class="v2-stage-overlay" id="stage-overlay" hidden>
-      <div class="v2-stage-overlay-card">⤓ Drop bundel om te laden</div>
+      <div class="v2-stage-overlay-card">⤓ Loslaten om te laden</div>
     </div>
   </section>
 </main>
@@ -374,7 +374,7 @@
       if (v != null && v !== '') dl.push(`<dt>${escapeHTML(k)}</dt><dd>${escapeHTML(String(v))}</dd>`);
     }
     const dubbel = entity.dubbelbestemming?.length
-      ? `<dt>Dubbelbestemming</dt><dd>${entity.dubbelbestemming.map(d => escapeHTML(d.naam || d.bestemmingshoofdgroep || '—')).join(', ')}</dd>`
+      ? `<dt>Dubbelbestemming</dt><dd>${entity.dubbelbestemming.map(d => escapeHTML(d.naam || d.bestemmingshoofdgroep || '–')).join(', ')}</dd>`
       : '';
     result.className = 'v2-lookup-result';
     result.innerHTML = `<h4>Pand ${escapeHTML(String(entity.bagId || bagId))}</h4><dl>${dl.join('')}${dubbel}</dl>`;

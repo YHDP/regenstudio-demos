@@ -483,7 +483,7 @@ function parseContextGeoJSON(text, filename) {
   const crsName = obj.crs?.properties?.name?.toLowerCase() ?? '';
   const isWGS84 = crsName.includes('crs84') || crsName.includes('4326');
   if (isWGS84) {
-    throw new Error('WGS84-coördinaten worden in v0.1.1 nog niet ondersteund: gebruik RD/EPSG:28992.');
+    throw new Error('WGS84-coördinaten worden nog niet ondersteund: gebruik RD/EPSG:28992.');
   }
 
   const features = [];
@@ -1154,7 +1154,7 @@ function renderPlanOutlines(viewer, plans, ext) {
 }
 
 // Vlakke ondergrond-plaat — context voor de scene + vestibulair anker voor VR.
-// Niet authoritatief (geen AHN-hoogteverschillen); v0.2 backlog heeft AHN-decimatie.
+// Niet authoritatief (geen AHN-hoogteverschillen); maaiveld uit AHN is een mogelijke uitbreiding.
 // Mark `exportSkip` zodat exportGLTF dit niet in de export meegeeft:
 // de ontvangende viewer heeft zijn eigen ondergrond.
 function renderGround(viewer, ext) {
