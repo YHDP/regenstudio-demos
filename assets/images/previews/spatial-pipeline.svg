@@ -115,7 +115,7 @@
 
   <!-- ============================================================
        DATA FLOW — right side: linked-data nodes flowing out
-       (engine eronder → app opkijkt → data naar boven)
+       (attributes fetched by id)
        ============================================================ -->
   <g stroke="#2a6d52" stroke-width="1.6" fill="none" opacity="0.7">
     <line x1="565" y1="248" x2="595" y2="232"/>

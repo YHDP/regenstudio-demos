@@ -1,21 +1,19 @@
 /*
- * Luchtmeetnet open API — live PM10 voor regio Valkenhorst.
+ * Luchtmeetnet open API — live PM10 bij het voorbeeldgebied.
  * (c) 2024-2026 Regen Studio B.V. — PolyForm Noncommercial License 1.0.0
  *
  * Bron: api.luchtmeetnet.nl (RIVM). Anonieme open API, CORS-open (*),
  * geen authenticatie. License van de data: CC0.
  *
- * Bewijst de "engine eronder" architectuur: geometrie blijft client-side,
- * attributen (hier: real-time luchtkwaliteit) komen on-demand uit een
- * open linked-data backend.
+ * Laat zien dat attributen los van de geometrie uit een open bron kunnen
+ * komen: geometrie blijft client-side, de luchtkwaliteit wordt live opgehaald.
  */
 
 const API_BASE = 'https://api.luchtmeetnet.nl/open_api';
 
-// Dichtstbij Valkenhorst (Katwijk) met PM10-meting: Den Haag-Rebecquestraat.
-// Andere kandidaten binnen ~15 km: NL10445 (Amsterdamse Veerkade),
-// NL10446 (Bleriotlaan). Beide actief op moment van schrijven.
-const DEFAULT_STATION = 'NL10404';
+// Dichtstbij het voorbeeldgebied (Tiel) met PM10-meting: Nijmegen-Graafseweg,
+// ongeveer 25 km. Actief op 2026-12-01.
+const DEFAULT_STATION = 'NL10741';
 
 /**
  * Laatste PM10-meting voor het opgegeven station.

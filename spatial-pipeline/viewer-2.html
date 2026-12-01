@@ -1,27 +1,26 @@
 <!DOCTYPE html>
 <!--
-  Spatial Pipeline — viewer-2 · system-onafhankelijkheid bewijs
-  (c) 2024-2026 Regen Studio B.V. — PolyForm Noncommercial License 1.0.0
+  Spatial Pipeline, viewer-2: dezelfde export in een tweede engine
+  (c) 2024-2026 Regen Studio B.V., PolyForm Noncommercial License 1.0.0
   https://polyformproject.org/licenses/noncommercial/1.0.0/
 
   Doel: dezelfde geëxporteerde glTF-bundel openen in een TWEEDE engine
-  (Google's <model-viewer> web-component). Bewijst dat de export-formaat
-  vendor-neutraal is en niet aan de three.js-implementatie van de
-  hoofd-demo gekoppeld zit.
+  (Google's <model-viewer> web-component), los van de three.js-code van
+  de hoofd-demo.
 
-  Géén CDN — model-viewer is gevendord onder lib/. Eén tab, geen tracking.
+  Geen CDN: model-viewer staat in lib/. Eén tab, geen tracking.
 -->
 <html lang="nl">
 <head>
 <meta charset="UTF-8">
-<title>Spatial Pipeline — Viewer-2 · system-onafhankelijkheid bewijs</title>
-<meta name="description" content="Dezelfde geëxporteerde glTF-bundel uit de Spatial Pipeline demo, geopend in een tweede engine (Google model-viewer) — bewijs van dataportabiliteit zonder vendor lock-in.">
+<title>Spatial Pipeline: de export in een tweede viewer</title>
+<meta name="description" content="Open de glTF-export van de Spatial Pipeline-demo in een tweede engine (Google model-viewer).">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="style.css">
 <script>
   // Pin optionele decoder-locaties op lokale paden zodat model-viewer nooit
   // terugvalt op zijn ingebakken Google/jsdelivr CDN-defaults (draco/ktx2/lottie).
-  // Die decoders zijn hier niet nodig — de pipeline exporteert ongecomprimeerde glTF.
+  // Die decoders zijn hier niet nodig: de pipeline exporteert ongecomprimeerde glTF.
   self.ModelViewerElement = self.ModelViewerElement || {};
   self.ModelViewerElement.dracoDecoderLocation = 'lib/decoders/draco/';
   self.ModelViewerElement.ktx2TranscoderLocation = 'lib/decoders/basis/';
@@ -207,10 +206,10 @@
   <div class="header-row">
     <h1>Spatial Pipeline · Viewer-2</h1>
   </div>
-  <p class="tagline">System-onafhankelijkheid bewijs — zelfde glTF-bundel, andere engine.</p>
+  <p class="tagline">Dezelfde glTF-export, geopend in een andere engine.</p>
   <div class="privacy-banner" role="status">
     <span class="dot"></span>
-    Geen upload, geen tracking, geen CDN. <code>model-viewer</code> is gevendord lokaal (BSD-3-Clause).
+    Geen upload, geen tracking, geen CDN. <code>model-viewer</code> staat lokaal in deze demo (Apache-2.0).
   </div>
 </header>
 
@@ -224,40 +223,40 @@
     </div>
 
     <div class="v2-meta" id="meta-panel" hidden>
-      <div class="v2-meta-row"><span class="label">Bestand</span><span class="value" id="meta-name">—</span></div>
-      <div class="v2-meta-row"><span class="label">Grootte</span><span class="value" id="meta-size">—</span></div>
+      <div class="v2-meta-row"><span class="label">Bestand</span><span class="value" id="meta-name">–</span></div>
+      <div class="v2-meta-row"><span class="label">Grootte</span><span class="value" id="meta-size">–</span></div>
       <div class="v2-meta-row"><span class="label">Engine</span><span class="value">Google model-viewer 4.2</span></div>
     </div>
 
     <h2>② Optioneel · attributen</h2>
-    <p>Drop ook <code>attributes.jsonld</code> om de linked-data koppeling te bewijzen — zelfde BAG-id resolveert hier dezelfde attributen als in de hoofd-demo.</p>
+    <p>Sleep ook <code>attributes.jsonld</code> erin. Een BAG-id geeft hier dezelfde attributen als in de hoofd-demo.</p>
     <div class="v2-drop" id="drop-zone-attrs" role="button" tabindex="0">
       <strong>Drop <code>attributes.jsonld</code> of klik om te bladeren</strong>
-      <em>JSON-LD met @context — on-demand opvraagbaar via BAG-id</em>
+      <em>JSON-LD met @context, op te zoeken via BAG-id</em>
       <input type="file" id="file-input-attrs" accept=".jsonld,.json" hidden>
     </div>
     <div class="v2-attributes" id="attrs-preview" hidden></div>
 
-    <!-- BAG-id lookup — bewijst de geometrie↔attribuut koppeling via open standaard. -->
+    <!-- BAG-id lookup: koppeling geometrie en attributen via het id. -->
     <div id="lookup-panel" class="v2-lookup" hidden>
       <h2 style="margin-top:18px">③ BAG-id lookup</h2>
       <p style="font-size:12px;color:var(--muted);margin:0 0 8px">
-        Klik-op-gebouw is engine-specifiek (in onze hoofd-demo via three.js raycaster). In viewer-2 demonstreren we hetzelfde lookup-pattern via expliciete BAG-id — bewijst dat <strong>de koppeling</strong> tussen geometrie en attribuut <em>ook</em> bestand is tegen engine-wissel.
+        Klikken op een gebouw werkt per engine anders (de hoofd-demo gebruikt de raycaster van three.js). Hier zoek je hetzelfde gebouw op via zijn BAG-id. De koppeling tussen geometrie en attributen hangt dus niet aan één engine.
       </p>
       <div class="v2-lookup-input-row">
-        <input type="text" id="lookup-input" placeholder="bv. 0537100000017395" autocomplete="off">
+        <input type="text" id="lookup-input" placeholder="bv. 0281100000001026" autocomplete="off">
         <button id="lookup-btn" type="button">Zoek</button>
       </div>
       <button id="lookup-random-btn" type="button" class="v2-lookup-random">Probeer een willekeurige BAG-id</button>
       <div id="lookup-result" class="v2-lookup-result" hidden></div>
     </div>
 
-    <h2>Wat dit bewijst</h2>
+    <h2>Waarom dit werkt</h2>
     <p class="v2-claim">
-      De geëxporteerde bundel uit de Spatial Pipeline opent <em>identiek</em> in een onafhankelijke engine die niets weet van onze three.js-pijpleiding. <strong>glTF 2.0 + JSON-LD zijn open standaarden</strong> — geen vendor lock-in, geen verborgen state, geen propriëtaire metadata.
+      De export opent hier in een engine die niets van de three.js-code van de hoofd-demo weet. glTF 2.0 en JSON-LD zijn open standaarden, zonder verborgen of leveranciersgebonden metadata.
     </p>
     <p class="v2-claim" style="margin-top: 8px;">
-      Wat hier werkt, werkt ook naar Unity (UnityGLTF), Unreal (glTFRuntime), Blender (built-in), Cesium for Unreal, of een rauwe WebGL-loader. Drop deze <code>.glb</code> in <a href="https://modelviewer.dev/editor/" target="_blank" rel="noopener">modelviewer.dev/editor</a> om het zelf te toetsen.
+      Hetzelfde bestand laadt ook in Unity (UnityGLTF), Unreal (glTFRuntime), Blender (built-in), Cesium for Unreal of een eigen WebGL-loader. Sleep deze <code>.glb</code> in <a href="https://modelviewer.dev/editor/" target="_blank" rel="noopener">modelviewer.dev/editor</a> om het zelf te proberen.
     </p>
     <a href="./" class="v2-back">← Terug naar hoofd-demo</a>
   </aside>
@@ -270,7 +269,7 @@
         <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
         <line x1="12" y1="22.08" x2="12" y2="12"/>
       </svg>
-      <span>Drop <code>model.glb</code> hier — of in het paneel links</span>
+      <span>Sleep <code>model.glb</code> hierheen of naar het paneel links</span>
     </div>
     <div class="v2-stage-overlay" id="stage-overlay" hidden>
       <div class="v2-stage-overlay-card">⤓ Drop bundel om te laden</div>

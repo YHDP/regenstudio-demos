@@ -6,7 +6,7 @@
  * Pipeline:
  *   CityJSON (3D BAG)  ──┐
  *                        ├──▶  geometric ID-join  ──▶  joined dataset  ──▶ 3D viewer (click → attribute)
- *   IMRO GML (plan-N)  ──┘     (point-in-polygon,           │            ──▶ HV-station-inpassings-analyse
+ *   IMRO GML (plan-N)  ──┘     (point-in-polygon,           │            ──▶ voorbeeld-analyse HV-station
  *                              eerst-match-wint per             │            ──▶ glTF 2.0 export
  *                              gebouw, alle matches              │            ──▶ JSON-LD export (provenance per plan)
  *                              verzameld voor overlays)         │
@@ -19,7 +19,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { fetchLatestPM10, fetchStationMeta } from './data-sources/luchtmeetnet.js';
 import { resolveSourceUrl } from './data-sources/live-sources.js';
-import { initPzhContext } from './pzh-context.js';
 
 // =====================================================================
 //  State — multi-source pijpleiding
@@ -146,7 +145,7 @@ async function fetchMaybeGzipped(url) {
 
 function parseCityJSON(cj) {
   if (!cj.CityObjects || !cj.vertices) {
-    throw new Error('Niet-geldige CityJSON — mist CityObjects of vertices.');
+    throw new Error('Niet-geldige CityJSON: mist CityObjects of vertices.');
   }
   const tr = cj.transform || { scale: [1,1,1], translate: [0,0,0] };
   const verts = cj.vertices.map(v => [
@@ -484,7 +483,7 @@ function parseContextGeoJSON(text, filename) {
   const crsName = obj.crs?.properties?.name?.toLowerCase() ?? '';
   const isWGS84 = crsName.includes('crs84') || crsName.includes('4326');
   if (isWGS84) {
-    throw new Error('WGS84-coördinaten worden in v0.1.1 nog niet ondersteund — gebruik RD/EPSG:28992.');
+    throw new Error('WGS84-coördinaten worden in v0.1.1 nog niet ondersteund: gebruik RD/EPSG:28992.');
   }
 
   const features = [];
@@ -679,7 +678,7 @@ function analyseHVSiting(plans, contextLayer) {
           verdict = 'suitable';
           reasons.push(`primaire bestemming "${bp.hoofdgroep}" laat utility-infra toe`);
         } else {
-          reasons.push(`primaire bestemming "${bp.hoofdgroep || 'onbekend'}" — neutraal`);
+          reasons.push(`primaire bestemming "${bp.hoofdgroep || 'onbekend'}": neutraal`);
         }
 
         // 2. Area threshold
@@ -687,7 +686,7 @@ function analyseHVSiting(plans, contextLayer) {
 
         if (verdict !== 'excluded' && areaM2 < HV_AREA_MIN_M2) {
           verdict = 'constrained';
-          reasons.push(`oppervlak ${areaM2.toFixed(0)} m² — onder ${HV_AREA_MIN_M2} m² drempel`);
+          reasons.push(`oppervlak ${areaM2.toFixed(0)} m²: onder ${HV_AREA_MIN_M2} m² drempel`);
         }
 
         // 3. Blocking overlays
@@ -731,12 +730,12 @@ function analyseHVSiting(plans, contextLayer) {
             let best = Infinity, bestName = null;
             for (const s of existingStations) {
               const d = Math.hypot(s.coords[0] - c[0], s.coords[1] - c[1]);
-              if (d < best) { best = d; bestName = s.properties?.name ?? '—'; }
+              if (d < best) { best = d; bestName = s.properties?.name ?? '–'; }
             }
             nearestStationM = best;
             nearestStationName = bestName;
             if (best <= HV_PROXIMITY_BONUS_M) {
-              reasons.push(`bestaand HV-station "${bestName}" op ${(best/1000).toFixed(2)} km — gunstig voor netaansluiting`);
+              reasons.push(`bestaand HV-station "${bestName}" op ${(best/1000).toFixed(2)} km: gunstig voor netaansluiting`);
             }
           } catch (_) { /* skip */ }
         }
@@ -868,7 +867,7 @@ function initViewer(container) {
       const lines = [
         `<strong>BAG ${escapeHTML(b.bagId)}</strong>`,
         bouwjaar ? `bouwjaar ${escapeHTML(String(bouwjaar))}` : null,
-        bp ? `${escapeHTML(bp.naam || bp.hoofdgroep || '—')}` : '<em>buiten plan</em>',
+        bp ? `${escapeHTML(bp.naam || bp.hoofdgroep || '–')}` : '<em>buiten plan</em>',
       ].filter(Boolean);
       setTooltip(lines.join('<br>'), ev);
     } else if (top?.userData?.bestemmingMeta) {
@@ -1046,8 +1045,8 @@ function updateMapAids(viewer) {
 }
 
 // Plan-labels — floating Sprite per plan, anchored op centroid van perimeter.
-// Geeft orientatie ("waar zit Valkenhorst?"). Canvas-rendered tekst voor crisp
-// rendering. Mark exportSkip — Quest-app levert eigen labels.
+// Geeft orientatie ("welk plan ligt waar?"). Canvas-rendered tekst voor crisp
+// rendering. Mark exportSkip: de ontvangende viewer maakt eigen labels.
 function makeLabelSprite(text, accentColor) {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const canvas = document.createElement('canvas');
@@ -1121,9 +1120,9 @@ function renderPlanLabels(viewer, plans, ext) {
 }
 
 // Plan-perimeter outlines — één LineLoop per plan in plan-pill kleur.
-// Bewijst visueel waar plan A ophoudt en plan B begint, en waar je BUITEN
+// Laat zien waar plan A ophoudt en plan B begint, en waar je BUITEN
 // elk plan zit. Lost het oorspronkelijke "wat-is-een-plan-grens" probleem op.
-// Mark exportSkip — Quest-bundel krijgt alleen geometrie + IDs, geen render-hulplijnen.
+// Mark exportSkip: de export krijgt alleen geometrie + IDs, geen render-hulplijnen.
 function renderPlanOutlines(viewer, plans, ext) {
   for (const m of state.planOutlineMeshes) {
     viewer.scene.remove(m);
@@ -1156,8 +1155,8 @@ function renderPlanOutlines(viewer, plans, ext) {
 
 // Vlakke ondergrond-plaat — context voor de scene + vestibulair anker voor VR.
 // Niet authoritatief (geen AHN-hoogteverschillen); v0.2 backlog heeft AHN-decimatie.
-// Mark `exportSkip` zodat exportGLTF dit niet in de Quest-bundel meegeeft —
-// de Quest-app heeft zijn eigen ondergrond.
+// Mark `exportSkip` zodat exportGLTF dit niet in de export meegeeft:
+// de ontvangende viewer heeft zijn eigen ondergrond.
 function renderGround(viewer, ext) {
   if (state.groundMesh) {
     viewer.scene.remove(state.groundMesh);
@@ -1363,9 +1362,9 @@ function showBuildingAttributes(mesh) {
     const p = state.plans[j.primaryPlanIdx];
     html += `<div class="bestemming">
       <div class="hoofdgroep">${escapeHTML(j.primary.hoofdgroep ?? 'onbekend')}</div>
-      <div>${escapeHTML(j.primary.naam ?? '—')}</div>
+      <div>${escapeHTML(j.primary.naam ?? '–')}</div>
       ${j.primary.artikelnummer ? `<div style="font-size:11px; opacity:0.7; margin-top:4px;">artikel ${escapeHTML(j.primary.artikelnummer)}</div>` : ''}
-      <div class="provenance">uit plan: ${escapeHTML(p?.label || '—')} (${escapeHTML(p?.namespaceLabel || '')})</div>
+      <div class="provenance">uit plan: ${escapeHTML(p?.label || '–')} (${escapeHTML(p?.namespaceLabel || '')})</div>
     </div>`;
   } else {
     html += `<div class="bestemming" style="background:#f5f0e8; color:#888;">
@@ -1401,9 +1400,9 @@ function showBestemmingAttributes(mesh) {
 
   let html = `<div class="bestemming">
     <div class="hoofdgroep">${escapeHTML(meta.bp.hoofdgroep ?? 'onbekend')}</div>
-    <div>${escapeHTML(meta.bp.naam ?? '—')}</div>
+    <div>${escapeHTML(meta.bp.naam ?? '–')}</div>
     ${meta.bp.artikelnummer ? `<div style="font-size:11px; opacity:0.7; margin-top:4px;">artikel ${escapeHTML(meta.bp.artikelnummer)}</div>` : ''}
-    <div class="provenance">uit plan: ${escapeHTML(p?.label || '—')} (${escapeHTML(p?.namespaceLabel || '')})</div>
+    <div class="provenance">uit plan: ${escapeHTML(p?.label || '–')} (${escapeHTML(p?.namespaceLabel || '')})</div>
   </div>`;
 
   if (meta.hv) {
@@ -1420,7 +1419,7 @@ function showBestemmingAttributes(mesh) {
 }
 
 function verdictLabel(v) {
-  return v === 'suitable' ? 'geschikt' : v === 'constrained' ? 'constrained (extra procedure)' : 'uitgesloten';
+  return v === 'suitable' ? 'geschikt' : v === 'constrained' ? 'beperkt (extra procedure)' : 'uitgesloten';
 }
 
 function showContextFeatureAttributes(mesh) {
@@ -1438,7 +1437,7 @@ function showContextFeatureAttributes(mesh) {
   el.innerHTML = `
     <div class="bestemming">
       <div class="hoofdgroep">${escapeHTML(kindLabel)}</div>
-      <div>${escapeHTML(props.name ?? '—')}</div>
+      <div>${escapeHTML(props.name ?? '–')}</div>
       <div class="provenance">uit context-laag: ${escapeHTML(layer.label)}</div>
     </div>
     <dl>${propsHtml}</dl>
@@ -1458,7 +1457,7 @@ function escapeHTML(s) {
 function renderPlanStack() {
   const el = document.getElementById('plan-stack');
   el.innerHTML = state.plans.map((p, i) => {
-    const matched = p.matchedPrimary ?? '—';
+    const matched = p.matchedPrimary ?? '–';
     const hex = '#' + planPillColor(i).toString(16).padStart(6, '0');
     return `<div class="plan-pill" data-idx="${i}">
       <span class="swatch" style="background:${hex}"></span>
@@ -1548,7 +1547,7 @@ async function addContextLayer(file, label) {
   log(`Context-laag laden: ${label} (${(file.size/1024).toFixed(1)} KB)…`);
   const text = await file.text();
   const layer = parseContextLayer(text, label);
-  log(`  ${layer.kind} — ${layer.features.length} features`);
+  log(`  ${layer.kind}: ${layer.features.length} features`);
   state.contextLayer = layer;
   if (state.extent) {
     renderContextLayer(state.viewer, layer, state.extent);
@@ -1559,13 +1558,13 @@ async function addContextLayer(file, label) {
 
 async function loadSampleHVContext() {
   try {
-    const url = 'sample-data/hv-stations-katwijk-leiden.geojson';
+    const url = 'sample-data/hv-stations-tiel.geojson';
     log(`Voorbeeld HV-stations-laag laden: ${url}…`);
     const resp = await fetch(url);
     if (!resp.ok) throw new Error(`fetch ${url}: ${resp.status}`);
     const text = await resp.text();
-    const layer = parseContextLayer(text, 'hv-stations-katwijk-leiden.geojson');
-    log(`  ${layer.kind} — ${layer.features.length} features (Sassenheim, Katwijk, Leiden)`);
+    const layer = parseContextLayer(text, 'hv-stations-tiel.geojson');
+    log(`  ${layer.kind}: ${layer.features.length} features (illustratief)`);
     state.contextLayer = layer;
     if (state.extent) renderContextLayer(state.viewer, layer, state.extent);
     renderContextPill();
@@ -1610,11 +1609,17 @@ async function exportGLTF() {
   if (state.meshes.length === 0) return;
   const exporter = new GLTFExporter();
   const group = new THREE.Group();
-  // Skip browser-only meshes (ground plane, plan-outline lines etc.) —
-  // de Quest-app levert die zelf. Bundle = pure geometrie + IDs.
+  // Skip browser-only meshes (ground plane, plan-outline lines etc.):
+  // de ontvangende viewer levert die zelf. Export = alleen geometrie + IDs.
+  // Alleen het BAG-id reist mee (als glTF extras); de overige attributen
+  // horen in attributes.jsonld.
   for (const m of state.meshes) {
     if (m.userData?.exportSkip) continue;
-    group.add(m.clone());
+    const c = m.clone();
+    const bagId = m.userData?.building?.bagId ?? m.userData?.building?.id;
+    c.userData = bagId ? { bagId } : {};
+    if (bagId) c.name = bagId;
+    group.add(c);
   }
   return new Promise((resolve, reject) => {
     exporter.parse(group, (result) => {
@@ -1734,8 +1739,8 @@ async function triggerDownload(blob, filename) {
         suggestedName: filename,
         types: [{
           description: filename.endsWith('.glb')
-            ? 'glTF binary — geometrie (Unity-pickup-ready)'
-            : 'JSON-LD — attributen (linked-data)',
+            ? 'glTF binary: geometrie (laadbaar in elke glTF-engine)'
+            : 'JSON-LD: attributen (linked-data)',
           accept: { [mime]: [ext] }
         }]
       });
@@ -1780,7 +1785,7 @@ async function handleCityJSON(file, label) {
   const text = await readMaybeGzipped(file);
   log(`  ontleed JSON (${(text.length/1024/1024).toFixed(1)} MB UTF-8)…`);
   const cj = JSON.parse(text);
-  log(`  CityJSON v${cj.version} — ${Object.keys(cj.CityObjects).length} objecten`);
+  log(`  CityJSON v${cj.version}: ${Object.keys(cj.CityObjects).length} objecten`);
   state.cityjson = cj;
   setDropZoneState('cityjson', `${label} ✓`, true);
   await tryProcess();
@@ -1790,7 +1795,7 @@ async function addPlan(file, label) {
   log(`IMRO GML laden: ${label} (${(file.size/1024).toFixed(0)} KB)…`);
   const text = await readMaybeGzipped(file);
   const parsed = parseIMRO(text);
-  log(`  ${parsed.namespaceLabel} — ${parsed.enkelbestemmingen.length} Enkel · ${parsed.dubbelbestemmingen.length} Dubbel · ${parsed.functieaanduidingen.length} Functie`);
+  log(`  ${parsed.namespaceLabel}: ${parsed.enkelbestemmingen.length} Enkel · ${parsed.dubbelbestemmingen.length} Dubbel · ${parsed.functieaanduidingen.length} Functie`);
 
   state.plans.push({
     label,
@@ -1936,7 +1941,7 @@ function setViewMode(mode) {
 }
 
 // =====================================================================
-//  Engine-eronder paneel — permanent zichtbaar wanneer plannen geladen
+//  Export-paneel — permanent zichtbaar wanneer plannen geladen
 // =====================================================================
 
 function renderEnginePanel() {
@@ -1985,7 +1990,7 @@ function renderEnginePanel() {
 }
 
 function formatBytes(n) {
-  if (!Number.isFinite(n)) return '— B';
+  if (!Number.isFinite(n)) return '– B';
   if (n >= 1_048_576) return (n / 1_048_576).toFixed(2) + ' MB';
   if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
   return n + ' B';
@@ -2061,7 +2066,7 @@ function updateHVSummary() {
 
 async function loadSamples(useLive = false) {
   const sourceLabel = useLive ? 'live publieke open-data' : 'gebundelde voorbeelddata';
-  log(`Laden vanuit ${sourceLabel} — 3D BAG tile + 2 bestemmingsplannen…`);
+  log(`Laden vanuit ${sourceLabel}: 3D BAG tile + 2 bestemmingsplannen…`);
   try {
     const manifestResp = await fetch('sample-data/manifest.json');
     if (!manifestResp.ok) throw new Error('manifest.json ontbreekt');
@@ -2072,7 +2077,7 @@ async function loadSamples(useLive = false) {
     if (useLive) log(`  → ${cjUrl}`);
     const cjText = await fetchMaybeGzipped(cjUrl);
     const cj = JSON.parse(cjText);
-    log(`  CityJSON v${cj.version} — ${Object.keys(cj.CityObjects).length} objecten`);
+    log(`  CityJSON v${cj.version}: ${Object.keys(cj.CityObjects).length} objecten`);
     state.cityjson = cj;
     setDropZoneState('cityjson', `${manifest['default-tile']} ✓ (${useLive ? 'live' : 'bundled'})`, true);
 
@@ -2087,7 +2092,7 @@ async function loadSamples(useLive = false) {
       log(`  GML laden: ${planEntry.label}…${useLive ? ` → ${url}` : ''}`);
       const gmlText = await fetchMaybeGzipped(url);
       const parsed = parseIMRO(gmlText);
-      log(`    ${parsed.namespaceLabel} — ${parsed.enkelbestemmingen.length} Enkel · ${parsed.dubbelbestemmingen.length} Dubbel`);
+      log(`    ${parsed.namespaceLabel}: ${parsed.enkelbestemmingen.length} Enkel · ${parsed.dubbelbestemmingen.length} Dubbel`);
       state.plans.push({ label: planEntry.label, ...parsed });
       renderPlanStack();
 
@@ -2114,7 +2119,7 @@ async function loadSamples(useLive = false) {
     if (cs) {
       showHintBanner(
         `<strong>${cs.totalMatched}/${cs.totalBuildings} panden over ${state.plans.length} plannen gekoppeld.</strong> ` +
-        `Klik <strong>Bron-plan</strong> in de toolbar om te zien welk plan welk gebied dekt — daar zit de waarde van de pipeline.`,
+        `Klik <strong>Bron-plan</strong> in de toolbar om te zien welk plan welk gebied dekt.`,
         12000
       );
     }
@@ -2141,7 +2146,7 @@ function hideWelcome() {
 }
 
 // Welkom-modal IS de startscherm — altijd tonen op page-load.
-// (localStorage-flag verwijderd zodat elke fresh load de pitch laat zien.)
+// (localStorage-flag verwijderd zodat elke nieuwe load het welkomstscherm toont.)
 function maybeShowWelcomeOnFirstLoad() {
   showWelcome();
 }
@@ -2183,7 +2188,7 @@ function setupDropZone(kind, handler, multiple) {
 }
 
 // =====================================================================
-//  Luchtmeetnet live attribute — bewijst on-demand backend-fetch
+//  Luchtmeetnet live attribute: een attribuut uit een open bron
 // =====================================================================
 let lmStationLabel = '';
 
@@ -2289,11 +2294,8 @@ function init() {
 
   maybeShowWelcomeOnFirstLoad();
 
-  // PZH-context visibility-laag (default uit; aan tijdens pitch/screencast).
-  initPzhContext();
-
-  // Luchtmeetnet live PM10 — engine-eronder bewijs: attribuut komt uit
-  // open backend, geometrie blijft in de browser. Refresh elke 5 min.
+  // Luchtmeetnet live PM10: een attribuut uit een open bron, terwijl de
+  // geometrie in de browser blijft. Refresh elke 5 min.
   refreshLuchtmeetnet();
   setInterval(refreshLuchtmeetnet, 5 * 60 * 1000);
 

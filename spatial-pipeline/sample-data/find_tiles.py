@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Query 3DBAG tile_index for Valkenburg area, list candidate tiles + sizes."""
+"""Query 3DBAG tile_index for the sample area, list candidate tiles."""
 import flatgeobuf as fgb
 
-# Vliegveld Valkenburg / Valkenhorst, Katwijk ZH
+# Voorbeeldgebied Tiel (binnenstad en Tiel-Oost)
 # RD-coords (EPSG:28992)
-BBOX = (87500, 463800, 90500, 466200)  # cover full Valkenhorst plan-extent
+BBOX = (158300, 433000, 158900, 433600)  # around the border of the two sample plans
 
 print(f"querying tile_index.fgb for bbox {BBOX}...")
 reader = fgb.HTTPReader('https://data.3dbag.nl/latest/tile_index.fgb', bbox=BBOX)

@@ -106,13 +106,14 @@
     {
       "id": "spatial-pipeline",
       "name": "Spatial Pipeline",
-      "subtitle": "Engine eronder voor 3D BAG + IMRO — geometrie en attributen gescheiden",
-      "description": "Browser-only spatial pipeline that separates geometry (glTF, geometry-only with BAG-id per object) from attributes (JSON-LD linked-data, on-demand fetchable per ID) — so a VR/AR app can load larger areas without dragging full attribute payloads into the headset. Combines Dutch 3D BAG buildings with multiple IMRO zoning plans (IMRO2008 + IMRO2012, auto-detected) into one queryable linked-data layer with provenance per source plan. Drop optional context-layers (CSV / GeoJSON) for use-case-specific analyses. Unity-pickup-ready output. Sovereign: swappable cloud, no vendor lock-in. Fully client-side; no upload.",
+      "subtitle": "Dutch 3D buildings and zoning plans, joined in your browser",
+      "description": "Drop a Dutch 3D BAG tile and one or more IMRO zoning plans: the pipeline works out which zoning applies to each building, keeps track of which plan each rule came from, and exports two open files. Geometry goes out as glTF with a building id per object, attributes as JSON-LD linked data, so any 3D engine can load the shapes and look up the details by id. Your files are processed in the browser and never uploaded.",
       "category": "Digital Society",
       "tags": ["Spatial Data", "3D BAG", "IMRO", "Linked Data", "Open Data"],
       "preview": "assets/images/previews/spatial-pipeline.svg",
       "accentColor": "#2a6d52",
-      "path": "/spatial-pipeline/"
+      "path": "/spatial-pipeline/",
+      "public": true
     }
   ]
 }

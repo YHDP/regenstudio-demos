@@ -1,0 +1,107 @@
+{
+  "type": "FeatureCollection",
+  "name": "hv-stations-tiel-illustratief",
+  "crs": {
+    "type": "name",
+    "properties": {
+      "name": "urn:ogc:def:crs:EPSG::28992"
+    }
+  },
+  "metadata": {
+    "purpose": "Voorbeeld-context-laag voor de Spatial Pipeline-demo. De stations en lijnen zijn verzonnen en geven het echte hoogspanningsnet niet weer. Gebruik voor echt werk de open data van de netbeheerders.",
+    "coordinate_system": "Rijksdriehoek (RD / EPSG:28992), meters",
+    "source": "Met de hand gemaakt voor de demo, 2026-12-01"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          159350,
+          433850
+        ]
+      },
+      "properties": {
+        "name": "Station Noordoost (illustratief)",
+        "voltage_kv": 150,
+        "operator": "(illustratief)",
+        "type": "transformatorstation"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          158650,
+          433000
+        ]
+      },
+      "properties": {
+        "name": "Station Zuidwest (illustratief)",
+        "voltage_kv": 50,
+        "operator": "(illustratief)",
+        "type": "transformatorstation"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          160600,
+          434900
+        ]
+      },
+      "properties": {
+        "name": "Station Oost (illustratief)",
+        "voltage_kv": 380,
+        "operator": "(illustratief)",
+        "type": "transformatorstation"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            159350,
+            433850
+          ],
+          [
+            160600,
+            434900
+          ]
+        ]
+      },
+      "properties": {
+        "name": "150kV-verbinding Noordoost → Oost (illustratief)",
+        "voltage_kv": 150,
+        "type": "transmission-line"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            158650,
+            433000
+          ],
+          [
+            159350,
+            433850
+          ]
+        ]
+      },
+      "properties": {
+        "name": "50kV-verbinding Zuidwest → Noordoost (illustratief)",
+        "voltage_kv": 50,
+        "type": "transmission-line"
+      }
+    }
+  ]
+}
