@@ -51,15 +51,17 @@ python3 -m http.server 8765
 
 ## Stack
 
-| Onderdeel | Bibliotheek | Versie | Locatie |
-|---|---|---|---|
-| 3D-rendering | three.js | 0.170.0 | `lib/three.module.js` |
-| Camerabesturing | OrbitControls | (three.js-addon) | `lib/addons/controls/` |
-| glTF-export | GLTFExporter | (three.js-addon) | `lib/addons/exporters/` |
-| Triangulatie | earcut | 2.2.4 | `lib/earcut.js` |
-| Punt-in-polygoon | turf.js | 7.2.0 | `lib/turf.min.js` |
+| Onderdeel | Bibliotheek | Versie | Licentie | Locatie |
+|---|---|---|---|---|
+| 3D-rendering | [three.js](https://github.com/mrdoob/three.js) (mrdoob en bijdragers) | 0.170.0 | MIT | `lib/three.module.js` |
+| Camerabesturing | OrbitControls (three.js-addon) | 0.170.0 | MIT | `lib/addons/controls/` |
+| glTF-export | GLTFExporter (three.js-addon) | 0.170.0 | MIT | `lib/addons/exporters/` |
+| Triangulatie | [earcut](https://github.com/mapbox/earcut) (Mapbox) | 2.2.4 | ISC | `lib/earcut.js` |
+| Punt-in-polygoon | [turf.js](https://github.com/Turfjs/turf) | 7.2.0 | MIT | `lib/turf.min.js` |
+| Tweede viewer | [model-viewer](https://github.com/google/model-viewer) (Google), alleen op `viewer-2.html` | 4.2.0 | Apache-2.0; meegebundelde Lit-onderdelen BSD-3-Clause | `lib/model-viewer.min.js` |
+| Lettertypen | Inter, Playfair Display, KoHo | | SIL Open Font License 1.1 | `assets/fonts/` |
 
-Alle bibliotheken en lettertypen staan in deze repo; er wordt niets van een CDN geladen. Open-source notice: [`NOTICE.md`](NOTICE.md). Versies: [`lib/README.md`](lib/README.md).
+Alle bibliotheken en lettertypen staan in deze repo; er wordt niets van een CDN geladen. Ze houden hun eigen licentie, los van de licentie van de demo zelf. Versies: [`lib/README.md`](lib/README.md).
 
 ## Architectuur
 
@@ -128,7 +130,7 @@ Elk verzoek is een gewone GET op een vaste URL, zonder inhoud van je bestanden, 
 
 ## Licentie
 
-PolyForm Noncommercial License 1.0.0, zoals de andere Regen Studio-demo's. Zie de kop van elk bronbestand. Open-source bibliotheken: [`NOTICE.md`](NOTICE.md).
+De code van de demo zelf (HTML, CSS en JavaScript in deze map, behalve `lib/` en `assets/fonts/`) valt onder de [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/), zoals de andere Regen Studio-demo's; copyright 2024-2026 Regen Studio B.V. Gebruik voor onderzoek, onderwijs, evaluatie en eigen projecten is vrij. Voor commercieel gebruik maak je een aparte afspraak met Regen Studio. De meegeleverde bibliotheken en lettertypen houden hun eigen licentie (zie Stack).
 
 ## Mogelijke uitbreidingen
 

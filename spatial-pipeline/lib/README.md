@@ -12,7 +12,7 @@ All dependencies are self-hosted. The application makes **no runtime calls** to 
 
 ## Update procedure
 
-When upgrading a library, replace the file under the same path. Update the version in the table above and in the project root `NOTICE.md` in the same commit. If the library introduces breaking API changes, mention them in the project changelog.
+When upgrading a library, replace the file under the same path. Update the version in the table above and in the Stack table of the project `README.md` in the same commit. If the library introduces breaking API changes, mention them in the project changelog.
 
 For three.js addons, the addon file's version follows the parent three.js version — keep them in lockstep.
 
