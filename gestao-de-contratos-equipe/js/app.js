@@ -144,6 +144,11 @@
   }
 
   function mostrarEntrada(mensagem) {
+    if (!mensagem && window.GestaoAbertura && window.GestaoAbertura.mostrar(function () { abrirEntrada(''); })) return;
+    abrirEntrada(mensagem);
+  }
+
+  function abrirEntrada(mensagem) {
     $('carregando').hidden = true;
     $('entrada').hidden = false;
     document.title = 'Entrar · Gestão de Contratos';

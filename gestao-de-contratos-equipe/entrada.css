@@ -1,7 +1,8 @@
 /* Copyright 2024-2026 Regen Studio B.V. — PolyForm Noncommercial 1.0.0 */
 [hidden] { display: none !important; }
 .entrada { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: #FAF8F2; box-sizing: border-box; }
+  background: radial-gradient(120% 90% at 50% 10%, #0B5A2E 0%, #003D1C 55%, #002312 100%); box-sizing: border-box; }
+.entrada:not([hidden]) .entrada__cartao { animation: abertura-sobe .45s ease-out both; }
 .entrada__cartao { width: 100%; max-width: 26rem; background: #fff; border: 1px solid #D9D3C3; border-radius: 10px;
   padding: 1.75rem 1.5rem; box-sizing: border-box; color: #1F2A22;
   font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
@@ -17,3 +18,38 @@
 .entrada__mensagem { min-height: 1.5em; margin: .5rem 0 0; color: #9B1C1C; }
 .entrada__ajuda { margin: 1rem 0 0; font-size: .9rem; color: #4a574f; }
 .carregando { margin: 2rem 16px; color: #4a574f; font: 1rem/1.5 system-ui, sans-serif; }
+
+/* Abertura: o logo da re.green, depois a Regen Studio, depois o botão. */
+@font-face { font-family: "KoHo Logo"; font-weight: 700; font-display: swap; src: url("../assets/fonts/koho-logo-700.woff2") format("woff2"); }
+@font-face { font-family: "KoHo Logo"; font-weight: 200; font-display: swap; src: url("../assets/fonts/koho-logo-200.woff2") format("woff2"); }
+.abertura { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+  box-sizing: border-box; color: #F4EFDF; text-align: center;
+  background: radial-gradient(120% 90% at 50% 10%, #0B5A2E 0%, #003D1C 55%, #002312 100%);
+  font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+.abertura__palco { width: 100%; max-width: 34rem; display: flex; flex-direction: column; align-items: center; }
+.abertura__regreen { width: min(78vw, 26rem); height: auto; overflow: visible; }
+.abertura__letra { transform-box: fill-box; transform-origin: 50% 100%;
+  animation: abertura-letra .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--i) * .09s); }
+.abertura__produto { margin: 1.6rem 0 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.35rem;
+  letter-spacing: .02em; color: #F4EFDF; animation: abertura-surge .6s ease-out 1.15s both; }
+.abertura__autoria { margin-top: 2.6rem; display: flex; flex-direction: column; align-items: center; gap: .55rem;
+  animation: abertura-surge .7s ease-out 1.7s both; }
+.abertura__feito { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #BFD3C2; }
+.abertura__regen { display: inline-flex; align-items: center; gap: .6rem; }
+.abertura__regen img { width: 34px; height: 34px; }
+.abertura__nome { font-family: "KoHo Logo", sans-serif; font-weight: 200; font-size: 1.35rem; letter-spacing: .08em; color: #F4EFDF; }
+.abertura__nome b { font-weight: 700; }
+.abertura__botao { margin-top: 2.8rem; font-family: inherit; font-size: 1.05rem; font-weight: 600; line-height: 1; color: #003D1C;
+  background: #F4EFDF; border: 0; border-radius: 999px; padding: 1rem 2rem; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .25); transition: transform .15s ease, background .15s ease;
+  animation: abertura-surge .6s ease-out 2.4s both; }
+.abertura__botao:hover { background: #FFFFFF; transform: translateY(-1px); }
+.abertura__botao:focus-visible { outline: 3px solid #68C153; outline-offset: 3px; }
+.abertura--saindo { animation: abertura-sai .35s ease-in both; }
+@keyframes abertura-letra { from { opacity: 0; transform: translateY(40%) scale(.85); } to { opacity: 1; transform: none; } }
+@keyframes abertura-surge { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes abertura-sobe { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes abertura-sai { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .abertura *, .abertura, .entrada__cartao { animation: none !important; transition: none !important; }
+}
