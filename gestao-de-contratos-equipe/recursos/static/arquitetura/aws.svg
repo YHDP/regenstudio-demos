@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" role="img" aria-labelledby="titulo-aws desc-aws" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif" font-size="12">
+<title id="titulo-aws">Plataforma de gestão na AWS (proposta)</title>
+<desc id="desc-aws">Diagrama proposto da plataforma na AWS, nada implantado. Pessoas e sistemas da empresa entram por HTTPS no Load Balancer, com certificado do ACM. A aplicação roda no ECS Fargate em Graviton, com uma tarefa do retransmissor. Banco no RDS PostgreSQL, arquivos no S3 com SSE-KMS, segredos no Secrets Manager, registros no CloudWatch Logs, eventos pelo SNS e filas SQS, e-mail pelo SES, tudo na região sa-east-1. Login pelo Entra ID, alertas no Teams Workflows e o Power BI ficam no Microsoft 365 da empresa, fora dessa região.</desc>
+<defs>
+<marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1B5E2B"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#FAFAF6"/>
+
+<!-- Quem usa: fora da AWS -->
+<g id="peca-pessoas">
+<rect x="16" y="140" width="152" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="28" y="166" fill="#003D1C" font-size="13" font-weight="600">Pessoas da equipe</text>
+<text x="28" y="186" fill="#6B7570" font-size="12">navegador, HTTPS</text>
+</g>
+<g id="peca-sistemas">
+<rect x="16" y="300" width="152" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="28" y="326" fill="#003D1C" font-size="13" font-weight="600">Sistemas da empresa</text>
+<text x="28" y="346" fill="#6B7570" font-size="12">/api/v1 por token</text>
+</g>
+
+<!-- A região: todo dado guardado fica aqui -->
+<g id="regiao-sa-east-1">
+<rect x="184" y="16" width="536" height="488" rx="12" fill="#F2F0E8" stroke="#1B5E2B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="200" y="42" fill="#003D1C" font-size="14" font-weight="600">AWS · sa-east-1 (São Paulo)</text>
+<text x="200" y="60" fill="#565F5A" font-size="12">todo dado guardado fica nesta região</text>
+
+<g id="peca-entrada">
+<rect x="200" y="212" width="144" height="72" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="212" y="236" fill="#003D1C" font-size="13" font-weight="600">Entrada</text>
+<text x="212" y="255" fill="#6B7570" font-size="12">Load Balancer (ALB)</text>
+<text x="212" y="271" fill="#6B7570" font-size="12">HTTPS com ACM</text>
+</g>
+
+<g id="peca-segredos">
+<rect x="368" y="76" width="172" height="56" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="380" y="100" fill="#003D1C" font-size="13" font-weight="600">Segredos</text>
+<text x="380" y="119" fill="#6B7570" font-size="12">Secrets Manager</text>
+</g>
+
+<g id="peca-aplicacao">
+<rect x="368" y="196" width="172" height="104" rx="8" fill="#003D1C"/>
+<text x="380" y="221" fill="#F4EFDF" font-size="13" font-weight="600">Aplicação</text>
+<text x="380" y="242" fill="#EDE7D3" font-size="12">ECS Fargate</text>
+<text x="380" y="259" fill="#EDE7D3" font-size="12">Graviton (ARM64)</text>
+<text x="380" y="282" fill="#EDE7D3" font-size="12">+ tarefa do retransmissor</text>
+</g>
+
+<g id="peca-registros">
+<rect x="368" y="356" width="172" height="56" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="380" y="380" fill="#003D1C" font-size="13" font-weight="600">Registros</text>
+<text x="380" y="399" fill="#6B7570" font-size="12">CloudWatch Logs</text>
+</g>
+
+<g id="peca-banco">
+<rect x="572" y="76" width="132" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="584" y="99" fill="#003D1C" font-size="13" font-weight="600">Banco</text>
+<text x="584" y="117" fill="#6B7570" font-size="12">RDS PostgreSQL</text>
+<text x="584" y="132" fill="#6B7570" font-size="12">KMS, só por TLS</text>
+</g>
+
+<g id="peca-arquivos">
+<rect x="572" y="156" width="132" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="584" y="179" fill="#003D1C" font-size="13" font-weight="600">Arquivos</text>
+<text x="584" y="197" fill="#6B7570" font-size="12">S3 com SSE-KMS</text>
+<text x="584" y="212" fill="#6B7570" font-size="12">e versionamento</text>
+</g>
+
+<g id="peca-eventos">
+<rect x="572" y="300" width="132" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="584" y="323" fill="#003D1C" font-size="13" font-weight="600">Eventos</text>
+<text x="584" y="341" fill="#6B7570" font-size="12">SNS → filas SQS</text>
+<text x="584" y="356" fill="#6B7570" font-size="12">da tabela de saída</text>
+</g>
+
+<g id="peca-alertas">
+<rect x="572" y="380" width="132" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="584" y="403" fill="#003D1C" font-size="13" font-weight="600">Alertas</text>
+<text x="584" y="421" fill="#6B7570" font-size="12">Amazon SES</text>
+<text x="584" y="436" fill="#6B7570" font-size="12">e-mail, id e link</text>
+</g>
+
+<text x="552" y="262" fill="#565F5A" font-size="12">OIDC</text>
+<text x="200" y="490" fill="#565F5A" font-size="12">Proposta, não implantada: nada disto existe ainda na AWS.</text>
+</g>
+
+<!-- Microsoft 365 da empresa: fora da região, pontos de transferência -->
+<g id="regiao-microsoft">
+<rect x="736" y="16" width="208" height="488" rx="12" fill="#E4ECF5" stroke="#24456B" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="752" y="42" fill="#24456B" font-size="13" font-weight="600">Microsoft 365 da empresa</text>
+<text x="752" y="60" fill="#24456B" font-size="12">fora de sa-east-1, a confirmar</text>
+
+<g id="peca-bi">
+<rect x="752" y="76" width="176" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="764" y="99" fill="#24456B" font-size="13" font-weight="600">BI</text>
+<text x="764" y="117" fill="#6B7570" font-size="12">Power BI pelo gateway</text>
+<text x="764" y="132" fill="#6B7570" font-size="12">lê o esquema reporting</text>
+</g>
+
+<g id="peca-login">
+<rect x="752" y="238" width="176" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="764" y="261" fill="#24456B" font-size="13" font-weight="600">Login</text>
+<text x="764" y="279" fill="#6B7570" font-size="12">Entra ID por OIDC</text>
+<text x="764" y="294" fill="#6B7570" font-size="12">código com PKCE</text>
+</g>
+
+<g id="peca-teams">
+<rect x="752" y="380" width="176" height="64" rx="8" fill="#FFFFFF" stroke="#DCD9CC"/>
+<text x="764" y="403" fill="#24456B" font-size="13" font-weight="600">Alertas no Teams</text>
+<text x="764" y="421" fill="#6B7570" font-size="12">Teams Workflows</text>
+<text x="764" y="436" fill="#6B7570" font-size="12">cartão com id e link</text>
+</g>
+</g>
+
+<!-- Ligações -->
+<g fill="none" stroke="#1B5E2B" stroke-width="1.5">
+<path d="M168 172H176V236H200" marker-end="url(#seta)"/>
+<path d="M168 332H176V260H200" marker-end="url(#seta)"/>
+<path d="M344 248H368" marker-end="url(#seta)"/>
+<path d="M454 196V132" marker-end="url(#seta)"/>
+<path d="M454 300V356" marker-end="url(#seta)"/>
+<path d="M540 214H556V108H572" marker-end="url(#seta)"/>
+<path d="M556 188H572" marker-end="url(#seta)"/>
+<path d="M540 288H556V332H572" marker-end="url(#seta)"/>
+<path d="M638 364V380" marker-end="url(#seta)"/>
+<path d="M704 332H726V412H752" marker-end="url(#seta)"/>
+<path d="M704 108H752" marker-end="url(#seta)"/>
+<path d="M540 270H752" marker-start="url(#seta)" marker-end="url(#seta)"/>
+</g>
+</svg>

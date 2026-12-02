@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://*.supabase.co; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Entrar · Gestão de Contratos</title>
+<link rel="icon" href="recursos/static/icones/icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="recursos/static/css/gestao.css">
+<link rel="stylesheet" href="entrada.css">
+<script src="config.js"></script>
+<script src="js/app.js" defer></script>
+<script src="js/acoes.js" defer></script>
+</head>
+<body>
+<div class="entrada" id="entrada" data-carregador hidden>
+  <main class="entrada__cartao">
+    <h1 class="entrada__titulo">Gestão de Contratos</h1>
+    <p class="entrada__texto" id="entrada-texto">Entre com o e-mail e a senha que a Regen Studio enviou a você.</p>
+    <form id="entrada-form" class="entrada__form" novalidate>
+      <label for="entrada-email">E-mail</label>
+      <input id="entrada-email" name="email" type="email" autocomplete="username" required>
+      <label for="entrada-senha">Senha</label>
+      <input id="entrada-senha" name="senha" type="password" autocomplete="current-password" required>
+      <button type="submit" class="botao botao--largo" id="entrada-botao">Entrar</button>
+      <p class="entrada__mensagem" id="entrada-mensagem" role="alert"></p>
+    </form>
+    <p class="entrada__ajuda">Não há cadastro nesta página. Esqueceu a senha ou precisa de acesso? Escreva para
+      info@regenstudio.world.</p>
+  </main>
+</div>
+<p class="carregando" id="carregando" data-carregador role="status">Carregando…</p>
+<noscript><p class="carregando">Esta página precisa de JavaScript para entrar.</p></noscript>
+</body>
+</html>

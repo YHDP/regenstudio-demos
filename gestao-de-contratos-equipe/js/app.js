@@ -1,0 +1,351 @@
+// Copyright 2024-2026 Regen Studio B.V.
+// Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE
+/* Gestão de Contratos (equipe): login e carregador das telas.
+ *
+ * A pessoa entra com e-mail e senha (Supabase Auth; não há cadastro nem link por e-mail). Depois, cada
+ * tela vem do armazenamento PRIVADO do Supabase com o token dela: o Storage entrega HTML como texto, então
+ * esta página busca o texto, limpa e põe a tela no lugar. Os links entre telas viram "?p=<tela>.html" e
+ * são abertos aqui mesmo, sem recarregar. Nada de tela fica no código do site: só este carregador.
+ * O login vale enquanto a aba estiver aberta (sessionStorage): fechar a aba encerra a sessão.
+ */
+(function () {
+  'use strict';
+
+  var C = window.GESTAO_CONFIG || {};
+  var CHAVE = 'gestao-equipe-sessao';
+  var NOME_DA_TELA = /^[a-z0-9][a-z0-9-]{0,150}\.html$/;
+  var INICIO = 'index.html';
+  var sessao = null;
+  var membro = null;
+  var vez = 0;
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- configuração ---------- */
+
+  function payloadDoJwt(chave) {
+    try {
+      var p = chave.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(p + '==='.slice((p.length + 3) % 4)));
+    } catch (e) { return null; }
+  }
+
+  function problemaDaConfiguracao() {
+    if (!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(C.url || '') || /__/.test(C.url)) return 'nao-configurado';
+    var k = C.anonKey || '';
+    if (!k || /__/.test(k)) return 'nao-configurado';
+    if (/^sb_secret_/.test(k)) return 'chave-de-servico';
+    var p = k.indexOf('.') > 0 ? payloadDoJwt(k) : null;
+    if (p && p.role && p.role !== 'anon') return 'chave-de-servico';
+    if (!/^[a-z0-9-]{3,63}$/.test(C.bucket || '')) return 'nao-configurado';
+    return '';
+  }
+
+  /* ---------- sessão ---------- */
+
+  var guardar = {
+    ler: function () { try { return JSON.parse(sessionStorage.getItem(CHAVE) || 'null'); } catch (e) { return null; } },
+    por: function (v) {
+      try { if (v) sessionStorage.setItem(CHAVE, JSON.stringify(v)); else sessionStorage.removeItem(CHAVE); } catch (e) { /* aba sem gravação: vale até recarregar */ }
+    }
+  };
+
+  function sessaoDe(dados) {
+    return {
+      token: dados.access_token, renovar: dados.refresh_token,
+      expira: Date.now() + Number(dados.expires_in || 3600) * 1000,
+      id: dados.user && dados.user.id, email: dados.user && dados.user.email
+    };
+  }
+
+  function cabecalhos(extra) {
+    var h = { apikey: C.anonKey };
+    if (sessao) h.Authorization = 'Bearer ' + sessao.token;
+    for (var k in extra || {}) h[k] = extra[k];
+    return h;
+  }
+
+  function renovar() {
+    if (!sessao || !sessao.renovar) return Promise.resolve(false);
+    return fetch(C.url + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: C.anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: sessao.renovar })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.access_token) return false;
+      sessao = sessaoDe(d);
+      guardar.por(sessao);
+      return true;
+    }).catch(function () { return false; });
+  }
+
+  // Toda chamada ao Supabase passa por aqui: renova o token perto do fim e encerra a sessão num 401.
+  function chamar(caminho, opcoes) {
+    opcoes = opcoes || {};
+    var antes = sessao && sessao.expira < Date.now() + 60000 ? renovar() : Promise.resolve(true);
+    return antes.then(function () {
+      if (!sessao || sessao.expira < Date.now()) { sair(true); throw new Error('sessao'); }
+      return fetch(C.url + caminho, {
+        method: opcoes.method || 'GET', headers: cabecalhos(opcoes.headers), body: opcoes.body,
+        cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
+      });
+    }).then(function (r) {
+      if (r.status === 401) { sair(true); throw new Error('sessao'); }
+      return r;
+    });
+  }
+
+  function entrar(email, senha) {
+    return fetch(C.url + '/auth/v1/token?grant_type=password', {
+      method: 'POST', headers: { apikey: C.anonKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: email, password: senha })
+    }).then(function (r) {
+      if (r.status === 400 || r.status === 401) return { erro: 'credenciais' };
+      if (r.status === 429) return { erro: 'muitas' };
+      if (!r.ok) return { erro: 'servico' };
+      return r.json().then(function (d) {
+        sessao = sessaoDe(d);
+        guardar.por(sessao);
+        return {};
+      });
+    }).catch(function () { return { erro: 'rede' }; });
+  }
+
+  function sair(expirou) {
+    var token = sessao && sessao.token;
+    sessao = null;
+    membro = null;
+    guardar.por(null);
+    if (token && !expirou) {
+      fetch(C.url + '/auth/v1/logout', { method: 'POST', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + token } })
+        .catch(function () { /* o token some do navegador de qualquer jeito */ });
+    }
+    limparTela();
+    history.replaceState(null, '', location.pathname);
+    mostrarEntrada(expirou ? 'Sua sessão terminou. Entre de novo.' : '');
+  }
+
+  function carregarMembro() {
+    return chamar('/rest/v1/gestao_membros?select=nome&user_id=eq.' + encodeURIComponent(sessao.id))
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (linhas) {
+        membro = linhas.length ? { id: sessao.id, nome: linhas[0].nome || sessao.email, email: sessao.email } : null;
+        return !!membro;
+      });
+  }
+
+  /* ---------- telas ---------- */
+
+  function limparTela() {
+    Array.prototype.slice.call(document.body.childNodes).forEach(function (n) {
+      if (!(n.nodeType === 1 && n.hasAttribute('data-carregador'))) n.remove();
+    });
+    document.querySelectorAll('style[data-tela]').forEach(function (s) { s.remove(); });
+    document.body.className = '';
+  }
+
+  function mostrarEntrada(mensagem) {
+    $('carregando').hidden = true;
+    $('entrada').hidden = false;
+    document.title = 'Entrar · Gestão de Contratos';
+    $('entrada-mensagem').textContent = mensagem || '';
+    $('entrada-senha').value = '';
+    $('entrada-email').focus();
+  }
+
+  function mensagemNaTela(texto, comLinkDeInicio) {
+    limparTela();
+    $('carregando').hidden = true;
+    var m = document.createElement('main');
+    m.className = 'entrada';
+    var cartao = document.createElement('div');
+    cartao.className = 'entrada__cartao';
+    var p = document.createElement('p');
+    p.textContent = texto;
+    cartao.appendChild(p);
+    if (comLinkDeInicio) {
+      var a = document.createElement('a');
+      a.href = '?p=' + INICIO;
+      a.textContent = 'Voltar ao início';
+      cartao.appendChild(a);
+    }
+    m.appendChild(cartao);
+    document.body.appendChild(m);
+  }
+
+  var PROIBIDOS = 'script, iframe, frame, frameset, object, embed, base, meta, link, template, portal';
+
+  // As telas são nossas, mas o carregador não confia nelas: nada que execute código entra na página.
+  function limpar(doc) {
+    doc.querySelectorAll(PROIBIDOS).forEach(function (e) { e.remove(); });
+    doc.querySelectorAll('*').forEach(function (e) {
+      Array.prototype.slice.call(e.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase();
+        var v = a.value.replace(/[\s\u0000-\u001f]/g, '').toLowerCase();
+        if (/^on/.test(n) || n === 'srcdoc' || n === 'formaction' || /^hx-|^data-hx/.test(n)) e.removeAttribute(a.name);
+        else if (/^(href|src|action|xlink:href|poster|data|background|srcset)$/.test(n) &&
+                 (/^(javascript|vbscript):/.test(v) || (/^data:/.test(v) && !(e.tagName === 'IMG' && /^data:image\/(png|jpe?g|gif|webp);/.test(v))))) e.removeAttribute(a.name);
+      });
+    });
+  }
+
+  function reescreverLinks(raiz) {
+    raiz.querySelectorAll('a[href]').forEach(function (a) {
+      var href = a.getAttribute('href');
+      var m = /^([a-z0-9][a-z0-9-]*\.html)(#[A-Za-z0-9_-]*)?$/.exec(href);
+      if (m && NOME_DA_TELA.test(m[1])) {
+        a.setAttribute('href', '?p=' + m[1] + (m[2] || ''));
+        a.removeAttribute('target');
+      } else if (/^https?:/i.test(href)) {
+        a.setAttribute('rel', 'noopener noreferrer');
+        a.setAttribute('target', '_blank');
+      } else if (!/^#/.test(href) && !/^mailto:/i.test(href)) {
+        // Um link para fora da cópia (o site de demonstrações, uma pasta) não leva a lugar nenhum aqui.
+        var s = document.createElement('span');
+        s.className = a.className;
+        while (a.firstChild) s.appendChild(a.firstChild);
+        a.replaceWith(s);
+      }
+    });
+  }
+
+  function telaDaUrl() {
+    var p = new URLSearchParams(location.search).get('p') || INICIO;
+    return NOME_DA_TELA.test(p) ? p : INICIO;
+  }
+
+  function abrir(nome, fragmento) {
+    var minha = ++vez;
+    if (!NOME_DA_TELA.test(nome)) nome = INICIO;
+    return chamar('/storage/v1/object/authenticated/' + encodeURIComponent(C.bucket) + '/' + encodeURIComponent(nome))
+      .then(function (r) {
+        if (r.status === 400 || r.status === 404) return null;
+        if (!r.ok) throw new Error('tela ' + r.status);
+        return r.text();
+      })
+      .then(function (html) {
+        if (minha !== vez) return;
+        if (html === null) { mensagemNaTela('Esta tela não faz parte da cópia.', true); return; }
+        mostrarTela(html, nome, fragmento);
+      })
+      .catch(function (e) {
+        if (minha !== vez || e.message === 'sessao') return;
+        mensagemNaTela('A tela não pôde ser carregada. Confira a conexão e tente de novo.', true);
+      });
+  }
+
+  function mostrarTela(html, nome, fragmento) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    limpar(doc);
+    reescreverLinks(doc.body);
+    limparTela();
+    $('entrada').hidden = true;
+    $('carregando').hidden = true;
+    doc.querySelectorAll('head style').forEach(function (s) {
+      var novo = document.createElement('style');
+      novo.setAttribute('data-tela', '');
+      novo.textContent = s.textContent;
+      document.head.appendChild(novo);
+    });
+    document.body.className = doc.body.className;
+    Array.prototype.slice.call(doc.body.childNodes).forEach(function (n) {
+      document.body.appendChild(document.adoptNode(n));
+    });
+    document.title = (doc.title || 'Gestão de Contratos').trim();
+    if (membro) document.querySelectorAll('.pessoa__nome').forEach(function (n) { n.textContent = membro.nome; });
+    var alvo = fragmento && document.getElementById(fragmento.slice(1));
+    if (alvo) alvo.scrollIntoView(); else window.scrollTo(0, 0);
+    if (window.GestaoAcoes) window.GestaoAcoes.iniciar(nome);
+  }
+
+  function navegar(nome, fragmento, empilhar) {
+    if (empilhar) history.pushState(null, '', '?p=' + nome + (fragmento || ''));
+    return abrir(nome, fragmento);
+  }
+
+  document.addEventListener('click', function (ev) {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    var a = ev.target.closest && ev.target.closest('a[href^="?p="]');
+    if (!a || !sessao) return;
+    var m = /^\?p=([a-z0-9][a-z0-9-]*\.html)(#[A-Za-z0-9_-]*)?$/.exec(a.getAttribute('href'));
+    if (!m) return;
+    ev.preventDefault();
+    navegar(m[1], m[2] || '', true);
+  });
+
+  // Nenhum formulário da cópia vai a lugar nenhum; o de entrada e as ações tratam o próprio envio.
+  document.addEventListener('submit', function (ev) { ev.preventDefault(); }, true);
+
+  window.addEventListener('popstate', function () {
+    if (sessao && membro) abrir(telaDaUrl(), location.hash);
+  });
+
+  /* ---------- entrada ---------- */
+
+  var MENSAGEM = {
+    credenciais: 'E-mail ou senha não conferem.',
+    muitas: 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.',
+    servico: 'O serviço não respondeu. Tente de novo em instantes.',
+    rede: 'Sem conexão com o serviço. Confira a internet e tente de novo.'
+  };
+
+  function depoisDeEntrar() {
+    return carregarMembro().then(function (ok) {
+      if (!ok) {
+        sair(false);
+        $('entrada-mensagem').textContent = 'Esta conta não tem acesso a esta plataforma.';
+        return;
+      }
+      $('entrada').hidden = true;
+      return abrir(telaDaUrl(), location.hash);
+    }).catch(function (e) {
+      if (e.message !== 'sessao') mostrarEntrada(MENSAGEM.rede);
+    });
+  }
+
+  function iniciar() {
+    var problema = problemaDaConfiguracao();
+    if (problema) {
+      $('carregando').hidden = true;
+      mensagemNaTela(problema === 'chave-de-servico'
+        ? 'Configuração recusada: esta página só aceita a chave pública do Supabase.'
+        : 'Esta página ainda não foi configurada.', false);
+      return;
+    }
+    $('entrada-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var email = $('entrada-email').value.trim().toLowerCase();
+      var senha = $('entrada-senha').value;
+      $('entrada-mensagem').textContent = '';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !senha) {
+        $('entrada-mensagem').textContent = 'Preencha o e-mail e a senha.';
+        return;
+      }
+      $('entrada-botao').disabled = true;
+      entrar(email, senha).then(function (r) {
+        $('entrada-botao').disabled = false;
+        if (r.erro) {
+          $('entrada-mensagem').textContent = MENSAGEM[r.erro];
+          $('entrada-senha').value = '';
+          return;
+        }
+        return depoisDeEntrar();
+      });
+    });
+    sessao = guardar.ler();
+    if (!sessao) { mostrarEntrada(''); return; }
+    (sessao.expira > Date.now() + 60000 ? Promise.resolve(true) : renovar()).then(function (ok) {
+      if (!ok) { sessao = null; guardar.por(null); mostrarEntrada(''); return; }
+      depoisDeEntrar();
+    });
+  }
+
+  window.GestaoEquipe = Object.freeze({
+    chamar: chamar,
+    membro: function () { return membro; },
+    sair: function () { sair(false); },
+    inicio: function () { return '?p=' + INICIO; }
+  });
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
+})();
