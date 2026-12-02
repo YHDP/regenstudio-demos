@@ -20,11 +20,13 @@
 
   var ROTULO_SITUACAO = {
     nao_iniciada: 'Não iniciada', em_andamento: 'Em andamento', entregue: 'Entregue',
-    verificada: 'Verificada', descumprida: 'Descumprida', sanada: 'Sanada', dispensada: 'Dispensada'
+    verificada: 'Verificada', descumprida: 'Descumprida', sanada: 'Sanada', dispensada: 'Dispensada',
+    aguardando_terceiro: 'Aguardando terceiro', prazo_renegociado: 'Prazo renegociado'
   };
   var VERBO_SITUACAO = {
     em_andamento: 'Iniciou', entregue: 'Marcou como entregue', descumprida: 'Marcou como descumprida',
-    dispensada: 'Dispensou', verificada: 'Verificou', sanada: 'Marcou como sanada'
+    dispensada: 'Dispensou', verificada: 'Verificou', sanada: 'Marcou como sanada',
+    aguardando_terceiro: 'Pôs em aguardando terceiro', prazo_renegociado: 'Renegociou'
   };
 
   /* ---------- gravação ---------- */
@@ -186,6 +188,9 @@
   }
 
   function ocorrenciaDoForm(form) {
+    // A escolha de situação da linha da Caixa (02/12/2026) mora no popover oc-<id>-situacao.
+    var pop = form.closest('[id^="oc-"][id$="-situacao"]');
+    if (pop) return pop.id.slice(3, -'-situacao'.length);
     var p = ocorrenciaDaPagina();
     if (p && form.closest('#acoes, #avisos')) return p;
     var b = form.querySelector('button[id^="oc-"]');
@@ -251,10 +256,15 @@
     switch (tipo) {
       case 'situacao':
         a.ocorrencia = ocorrenciaDoForm(form);
-        a.para = campo(form, 'para');
+        // Na escolha da linha, cada situação é um botão com name="para"; no detalhe, um campo oculto.
+        a.para = (botao && botao.name === 'para' && botao.value) || campo(form, 'para');
         a.motivo = campo(form, 'motivo');
+        a.comQuem = campo(form, 'com_quem');
+        a.prazoAcordado = campo(form, 'prazo_acordado');
         a.resumo = (VERBO_SITUACAO[a.para] || 'Mudou a situação') + ' o vencimento' +
-          (a.motivo ? '. Motivo: ' + a.motivo : '');
+          (a.comQuem ? ', com ' + a.comQuem : '') +
+          (a.prazoAcordado ? ', nova data ' + dataBR(a.prazoAcordado) : '') +
+          (a.motivo ? '. ' + (form.closest('[id$="-situacao"]') ? 'Nota: ' : 'Motivo: ') + a.motivo : '');
         a.ocorrenciaTitulo = ocorrenciaDaPagina() ? tituloDaPagina() : textoDaLinha(form);
         break;
       case 'aviso':
@@ -368,7 +378,9 @@
 
   function textoDaLinha(form) {
     var linha = form.closest('tr, li, article');
-    var a = linha && linha.querySelector('a[href^="ocorrencias-"], a[href^="obrigacoes-"]');
+    // O nome da obrigação na linha da Caixa; senão o link da linha (o app.js reescreve os endereços para ?p=…).
+    var a = linha && (linha.querySelector('.ocorrencia__nome') ||
+      linha.querySelector('a[href*="ocorrencias-"], a[href*="obrigacoes-"]'));
     return a ? a.textContent.trim().replace(/\s+/g, ' ') : tituloDaPagina();
   }
 
@@ -417,9 +429,12 @@
     chip.setAttribute('data-demo', 'alterado');
   }
 
+  var ABERTA = ['em_andamento', 'entregue', 'descumprida', 'dispensada', 'aguardando_terceiro', 'prazo_renegociado'];
   var PROXIMAS = {
-    nao_iniciada: ['em_andamento', 'entregue', 'descumprida', 'dispensada'],
-    em_andamento: ['entregue', 'descumprida', 'dispensada'],
+    nao_iniciada: ABERTA,
+    em_andamento: ABERTA.slice(1),
+    aguardando_terceiro: ['em_andamento', 'entregue', 'descumprida', 'dispensada', 'prazo_renegociado'],
+    prazo_renegociado: ['em_andamento', 'entregue', 'descumprida', 'dispensada', 'aguardando_terceiro'],
     entregue: [], descumprida: [], dispensada: [], verificada: [], sanada: []
   };
 
@@ -464,6 +479,11 @@
         feito.title = 'Gravado para a equipe';
       });
     });
+    var escolha = document.getElementById('oc-' + id + '-situacao');
+    if (escolha) {
+      if (escolha.matches(':popover-open')) escolha.hidePopover();
+      document.querySelectorAll('[popovertarget="oc-' + id + '-situacao"]').forEach(function (b) { b.hidden = true; });
+    }
     var botao = document.getElementById('oc-' + id + '-acao');
     if (botao) {
       var f = botao.closest('form');
@@ -786,6 +806,21 @@
     document.querySelectorAll('form[method="post"]').forEach(function (form) {
       var tipo = tipoDoForm(form);
       if (!tipo) return;
+      // A escolha de situação da linha tem um botão por situação (name="para"): cada um grava a sua.
+      var escolhas = form.querySelectorAll('button[name="para"]');
+      if (escolhas.length) {
+        escolhas.forEach(function (b) {
+          ligar(b);
+          b.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            aoAgir(form, tipo, b);
+          });
+        });
+        form.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') ev.preventDefault();
+        });
+        return;
+      }
       var botao = botaoPrincipal(form);
       if (!botao) return;
       ligar(botao);

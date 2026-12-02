@@ -205,8 +205,10 @@
         a.setAttribute('target', '_blank');
       } else if (!/^#/.test(href) && !/^mailto:/i.test(href)) {
         // Um link para fora da cópia (o site de demonstrações, uma pasta) não leva a lugar nenhum aqui.
-        var s = document.createElement('span');
-        s.className = a.className;
+        // Dentro de um SVG ele vira <g>: um <span> ali quebra o desenho (auditoria de 02/12/2026).
+        var svg = a.namespaceURI === 'http://www.w3.org/2000/svg';
+        var s = svg ? document.createElementNS(a.namespaceURI, 'g') : document.createElement('span');
+        s.setAttribute('class', a.getAttribute('class') || '');
         while (a.firstChild) s.appendChild(a.firstChild);
         a.replaceWith(s);
       }

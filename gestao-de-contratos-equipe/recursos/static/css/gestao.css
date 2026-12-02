@@ -1,4 +1,16 @@
-
+/* Gestão de Contratos: folha de estilo única.
+ *
+ * Tokens de cor no :root, com os valores do protótipo (que espelha o deck do
+ * cliente). Desde o U1 a casca segue a linguagem visual da demonstração v4: faixa
+ * verde no topo, barra branca de abas com pílulas de contagem, títulos de tela em
+ * serifa, cartões de sombra leve, tabelas com cabeçalho miúdo em caixa alta (ADR
+ * U1-estilo-da-demonstracao). Pilha de fontes do sistema, nenhuma fonte web (decisão 9). Os pares
+ * --selo-*-fg/bg e os pares de texto passam o contraste AA de 4,5:1; o teste
+ * tests/gestao/test_web_shell.py lê estes valores e confere.
+ *
+ * CSP estrita: este arquivo é o único lugar de estilo. Nada de atributo style
+ * nos modelos.
+ */
 
 :root {
   --cor-primaria: #003D1C;
@@ -13,11 +25,11 @@
   --cor-aviso: #E89D2D;
   --cor-perigo: #C03325;
 
-  
+  /* Creme do deck para texto sobre o verde escuro. */
   --cor-sobre-primaria: #F4EFDF;
   --cor-creme: #F2EDDD;
 
-  
+  /* Selos das células: IA · conferido · alterado · caducou. */
   --selo-ia-fg: #24456B;
   --selo-ia-bg: #E4ECF5;
   --selo-conferido-fg: #1B5E2B;
@@ -27,7 +39,7 @@
   --selo-caducou-fg: #8E2318;
   --selo-caducou-bg: #F9DFDB;
 
-  
+  /* Situação de uma ocorrência (A3). Os pares passam AA; o teste da agenda confere. */
   --estado-atrasada-fg: #8E2318;
   --estado-atrasada-bg: #F9DFDB;
   --estado-breve-fg: #7A4600;
@@ -38,22 +50,24 @@
   --estado-feita-bg: #DDEFE2;
   --estado-dispensada-fg: #4A524E;
   --estado-dispensada-bg: #EDEDE8;
-  
+  /* S1: aguardando terceiro (violeta) e prazo renegociado (verde-azulado), fora das cores de
+   * atraso e de feito; os dois passam AA (7,1:1 e 7,0:1). */
   --estado-espera-fg: #5A3D8A;
   --estado-espera-bg: #EEE8F6;
   --estado-renegociado-fg: #0F5757;
   --estado-renegociado-bg: #DCEFEC;
 
-  
+  /* Quem cumpre: texto e borda sobre o cartão branco. */
   --sentido-devemos: #003D1C;
   --sentido-nos-devem: #24456B;
   --sentido-outro: #4A524E;
 
-  
+  /* Anel de foco: escuro sobre o creme, creme sobre o verde. */
   --cor-foco: #003D1C;
   --cor-foco-sobre-primaria: #F4EFDF;
 
-  
+  /* U1: o resto da linguagem da demonstração. O laranja de aviso (#E89D2D) não passa
+   * AA como texto sobre branco (2,3:1); texto em "vence em breve" usa --cor-aviso-texto. */
   --cor-sobre-escuro: #EDE7D3;
   --cor-cabecalho-tabela: #F2F0E8;
   --cor-cabecalho-tabela-texto: #565F5A;
@@ -63,7 +77,8 @@
   --cor-aba-perigo: #FFFFFF;
   --cor-aba-perigo-fundo: #C03325;
 
-  
+  /* S11: a palavra que a busca achou, em <mark>. Marca-texto no âmbar do deck, mais clara que o
+   * "vence em breve"; o texto escuro sobre ela dá 12,5:1. */
   --cor-marca-texto: #1A2620;
   --cor-marca-fundo: #FBE4A0;
 
@@ -74,10 +89,12 @@
   --sombra-cartao: 0 1px 3px rgba(26, 38, 32, 0.06), 0 1px 2px rgba(26, 38, 32, 0.04);
   --sombra-cartao-alta: 0 4px 12px rgba(26, 38, 32, 0.10);
   --gradiente-topo: linear-gradient(135deg, #003D1C 0%, #1B5E2B 100%);
-  
+  /* Largura cheia, como a demonstração: 48 px de cada lado numa tela de 1440. */
   --largura-conteudo: none;
   --margem: clamp(1rem, 3.4vw, 3rem);
 }
+
+/* Base --------------------------------------------------------------------- */
 
 *,
 *::before,
@@ -143,6 +160,7 @@ a:hover {
   border-radius: 2px;
 }
 
+/* Atalho "Pular para o conteúdo": invisível até receber o foco. */
 .pular {
   position: absolute;
   left: 0.75rem;
@@ -160,9 +178,12 @@ a:hover {
   top: 0.75rem;
 }
 
+/* O alvo do atalho recebe o foco por programa; sem anel, que só confunde. */
 .conteudo:focus {
   outline: none;
 }
+
+/* Topo: faixa verde e barra de abas (U1, estilo da demonstração) -------- */
 
 .topo {
   color: var(--cor-sobre-escuro);
@@ -201,6 +222,7 @@ a:hover {
   letter-spacing: 0.01em;
 }
 
+/* Triângulo do símbolo, desenhado só com borda (nenhuma imagem a mais). */
 .marca__simbolo {
   width: 0;
   height: 0;
@@ -209,6 +231,7 @@ a:hover {
   border-bottom: 0.85rem solid var(--cor-destaque);
 }
 
+/* O aviso do modo demonstração, numa pílula dentro da faixa (era uma barra própria). */
 .pilula-demo {
   margin: 0;
   padding: 0.15rem 0.7rem;
@@ -219,6 +242,8 @@ a:hover {
   text-transform: uppercase;
 }
 
+/* O modo re.green (C6): dados reais. A pílula tem fundo cheio, para não ser confundida com a da
+   demonstração: quem olha a tela sabe que ali há texto de contrato. */
 .pilula-demo--real {
   background: var(--cor-aviso);
   color: #1F1300;
@@ -250,6 +275,7 @@ a:hover {
   gap: 0.75rem;
 }
 
+/* U2: o nome e o papel são o botão do menu da pessoa (popover, sem JavaScript). */
 .pessoa__botao {
   display: inline-flex;
   flex-wrap: wrap;
@@ -270,6 +296,7 @@ a:hover {
   border-color: rgba(237, 231, 211, 0.45);
 }
 
+/* A seta do menu, um triângulo só de borda, como o símbolo da marca. */
 .pessoa__seta {
   width: 0;
   height: 0;
@@ -293,6 +320,9 @@ a:hover {
   border-radius: 999px;
 }
 
+/* O menu abre logo abaixo do topo, à direita, por cima da página (camada do popover).
+ * `position: fixed` e a posição em valores, porque o posicionamento por âncora do CSS
+ * ainda não é de todos os navegadores que a equipe usa. */
 .menu-pessoa {
   position: fixed;
   inset: 4.6rem var(--margem) auto auto;
@@ -339,6 +369,7 @@ a:hover {
   color: var(--cor-primaria);
 }
 
+/* O menu mora dentro da faixa verde no HTML, mas abre sobre branco: o anel volta ao verde. */
 .menu-pessoa__link:focus-visible {
   outline-color: var(--cor-foco);
   outline-offset: -3px;
@@ -350,6 +381,7 @@ a:hover {
   border-left-color: var(--cor-destaque);
 }
 
+/* Barra de abas branca, aba atual sublinhada em verde-claro. */
 .nav {
   background: var(--cor-cartao);
   border-bottom: 1px solid var(--cor-borda);
@@ -412,6 +444,8 @@ a:hover {
   border-color: var(--cor-aba-perigo-fundo);
 }
 
+/* Conteúdo ---------------------------------------------------------------- */
+
 .conteudo {
   flex: 1 0 auto;
   width: 100%;
@@ -466,6 +500,8 @@ button.botao {
   font-weight: 600;
 }
 
+/* Formulários ------------------------------------------------------------- */
+
 .formulario {
   display: grid;
   gap: 1rem;
@@ -497,6 +533,7 @@ button.botao {
   border-color: var(--cor-primaria);
 }
 
+/* Avisos: o texto escuro de cada par já passa AA (mesmos pares dos selos). */
 .aviso {
   padding: 0.65rem 0.9rem;
   border-radius: var(--raio);
@@ -514,6 +551,7 @@ button.botao {
   background: var(--selo-conferido-bg);
 }
 
+/* Entrar: um cartão estreito no meio da página. */
 .entrada {
   display: flex;
   justify-content: center;
@@ -536,6 +574,7 @@ button.botao {
   font-size: 0.93rem;
 }
 
+/* Modo demonstração: um botão por papel, acima do formulário de senha. */
 .entrada__demo {
   display: grid;
   gap: 0.6rem;
@@ -558,6 +597,7 @@ button.botao {
   border-top: 1px solid var(--cor-borda);
 }
 
+/* Entrar com Microsoft: um link com cara de botão, centrado como os outros. */
 .entrada__microsoft {
   display: block;
   text-align: center;
@@ -574,6 +614,7 @@ button.botao {
   margin-top: 0.5rem;
 }
 
+/* Microsoft simulado (IdP falso): uma pessoa inventada por botão. */
 .entra-falso__titulo {
   font-size: 1.05rem;
   margin: 1.25rem 0 0.5rem;
@@ -627,6 +668,7 @@ button.botao {
   font-size: 0.9rem;
 }
 
+/* Código, login ou chave para ler e digitar: fonte de largura fixa. */
 .codigo {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   font-size: 0.95em;
@@ -639,6 +681,7 @@ button.botao {
   text-transform: uppercase;
 }
 
+/* Minha conta: um cartão por assunto, formulário estreito. */
 .conta__secao {
   max-width: 40rem;
   margin-bottom: 1.5rem;
@@ -648,12 +691,14 @@ button.botao {
   max-width: 28rem;
 }
 
+/* Código de seis dígitos: largo o bastante para ler, sem ocupar a linha toda. */
 .campo__entrada--seis {
   max-width: 12rem;
   font-size: 1.25rem;
   letter-spacing: 0.2em;
 }
 
+/* Verificação em dois passos: os passos, a chave para digitar e o endereço otpauth. */
 .passos {
   margin: 0.75rem 0 1rem;
   padding-left: 1.4rem;
@@ -678,6 +723,8 @@ button.botao {
   min-width: 0;
 }
 
+/* Duas linhas de quatro grupos em toda largura: o mesmo desenho que a pessoa vai
+   copiar, grupo por grupo, no celular. */
 .chave-totp {
   max-width: 20rem;
   margin: 0 0 0.35rem;
@@ -722,6 +769,7 @@ button.botao {
   margin: 0;
 }
 
+/* Botão com cara de link, para a ação secundária ao lado de um texto. */
 .botao-texto {
   padding: 0;
   border: 0;
@@ -752,6 +800,8 @@ button.botao {
   max-width: 40rem;
 }
 
+/* Botões secundário (contorno verde) e de perigo (contorno no vermelho escuro
+   dos selos, que passa AA sobre o branco). */
 .botao--secundario {
   background: var(--cor-cartao);
   color: var(--cor-primaria);
@@ -774,6 +824,7 @@ button.botao {
   color: var(--selo-caducou-fg);
 }
 
+/* Caminho de volta acima do título de uma página de detalhe. */
 .migalha {
   margin: 0 0 0.5rem;
   font-size: 0.93rem;
@@ -783,11 +834,15 @@ button.botao {
   content: "← ";
 }
 
+/* O link de volta é um alvo de toque de pelo menos 24 px de altura (WCAG 2.5.8; C2, achado do
+ * I1: "Contratos" e "Minha conta" tinham 16 px no celular). */
 .migalha a,
 .migalhas a {
   display: inline-block;
   padding-block: 0.2rem;
 }
+
+/* Tabela ------------------------------------------------------------------- */
 
 .tabela {
   width: 100%;
@@ -827,9 +882,12 @@ button.botao {
   border-bottom: 0;
 }
 
+/* Pessoa desativada: o texto fica suave, sem riscar, para continuar legível. */
 .tabela__linha--inativa > * {
   color: var(--cor-texto-suave);
 }
+
+/* Equipe ------------------------------------------------------------------- */
 
 .equipe__secao {
   max-width: 48rem;
@@ -850,6 +908,7 @@ button.botao {
   font-weight: 400;
 }
 
+/* O estado vazio dentro de um cartão não precisa da margem que tem solto na página. */
 .equipe__secao .vazio {
   margin-bottom: 0;
 }
@@ -912,6 +971,7 @@ button.botao {
   outline-offset: 2px;
 }
 
+/* O token em claro: uma linha só, selecionável com um clique para copiar. */
 .token-api {
   max-width: 100%;
   font-size: 1rem;
@@ -919,6 +979,7 @@ button.botao {
   user-select: all;
 }
 
+/* Dados de uma pessoa: rótulo à esquerda, valor à direita. */
 .dados {
   display: grid;
   grid-template-columns: max-content 1fr;
@@ -937,6 +998,7 @@ button.botao {
   overflow-wrap: anywhere;
 }
 
+/* Uma ação de admin: título, explicação e botão, separada da seguinte. */
 .acao {
   padding: 1rem 0;
   border-top: 1px solid var(--cor-borda);
@@ -971,6 +1033,8 @@ button.botao {
   max-width: 16rem;
 }
 
+/* Abaixo de 40rem cada linha da tabela vira um cartão: o nome da coluna aparece
+   antes do valor, pelo data-rotulo da célula. */
 @media (max-width: 40rem) {
   .equipe__tabela thead {
     position: absolute;
@@ -1032,6 +1096,8 @@ button.botao {
   }
 }
 
+/* Estado vazio ------------------------------------------------------------ */
+
 .vazio {
   background: var(--cor-cartao);
   border: 1px dashed var(--cor-borda);
@@ -1055,6 +1121,8 @@ button.botao {
   margin: 0 auto;
   max-width: 34rem;
 }
+
+/* Selos e legenda --------------------------------------------------------- */
 
 .selo {
   display: inline-block;
@@ -1111,6 +1179,8 @@ button.botao {
   gap: 0.9rem 1.5rem;
 }
 
+/* Selo em cima, explicação embaixo, em toda largura: a coluna fixa do selo
+ * espremia o texto em quatro colunas a 1440 px. */
 .legenda__item {
   display: flex;
   flex-direction: column;
@@ -1122,6 +1192,8 @@ button.botao {
   margin: 0;
   font-size: 0.93rem;
 }
+
+/* Agenda (Hoje, A3) ------------------------------------------------------- */
 
 .visualmente-oculto {
   position: absolute;
@@ -1146,6 +1218,11 @@ button.botao {
   color: var(--cor-primaria);
 }
 
+/* Hoje numa tela (U1) ------------------------------------------------------
+ * 1440 x 900 sem rolar: título e filtros numa linha, uma fileira de contadores, e
+ * embaixo a Agenda (2/3) ao lado de Aguardando evento, A verificar e Sem prazo (1/3).
+ * Abaixo de 64rem tudo empilha, e no celular a página rola. */
+
 .hoje-topo {
   display: flex;
   flex-wrap: wrap;
@@ -1165,11 +1242,14 @@ button.botao {
   font-size: 1.6rem;
 }
 
+/* A linha de subtítulo embaixo do título, nas telas compactas que têm uma (W2C: Importar
+ * rodada e Equipe). Uma linha só: o que explica a tela mora no "?". */
 .hoje-topo__sub {
   margin: 0.2rem 0 0;
   color: var(--cor-texto-suave);
 }
 
+/* O "?" das legendas: um círculo pequeno ao lado do título. */
 .ajuda-botao {
   width: 1.75rem;
   height: 1.75rem;
@@ -1189,6 +1269,7 @@ button.botao {
   border-color: var(--cor-destaque);
 }
 
+/* O popover das legendas: fora do fluxo, centrado, com rolagem própria. */
 .ajuda {
   width: min(60rem, calc(100vw - 2rem));
   max-height: calc(100vh - 4rem);
@@ -1250,6 +1331,8 @@ button.botao {
   min-width: 0;
 }
 
+/* Pílulas da demonstração ("filter-chip"). O rádio continua sendo o controle (Tab
+ * entra no grupo, as setas trocam a opção), só fica invisível. */
 .pilulas {
   display: flex;
   flex-wrap: wrap;
@@ -1310,6 +1393,8 @@ button.botao {
   border-radius: 999px;
 }
 
+/* Os filtros de /eventos/aguardando: o cartão creme da Matriz (B3), com os campos em
+ * linha, sem a grade. */
 .filtros:has(> .filtros__campo) {
   display: flex;
   flex-wrap: wrap;
@@ -1340,6 +1425,8 @@ button.botao {
   width: 100%;
 }
 
+/* A frase repete a busca de Aguardando evento entre aspas; uma palavra longa buscada quebra em vez de
+ * alargar a página no celular (S11). */
 .agenda__resumo {
   margin: 0.1rem 0 0.9rem;
   font-size: 0.85rem;
@@ -1387,6 +1474,7 @@ button.botao {
   font-size: 0.82rem;
 }
 
+/* Cartão de seção da demonstração: branco, borda creme, sombra leve. */
 .painel {
   background: var(--cor-cartao);
   border: 1px solid var(--cor-borda);
@@ -1414,6 +1502,7 @@ button.botao {
   color: var(--cor-primaria);
 }
 
+/* Seção vazia da coluna da direita: título e nota numa linha só. */
 .painel--vazio,
 .painel--linha {
   display: flex;
@@ -1421,6 +1510,8 @@ button.botao {
   align-items: baseline;
 }
 
+/* Na coluna da direita da Caixa, a margem esquerda é do cartão: a nota que desce para a linha
+ * de baixo numa coluna estreita fica alinhada com o título, e não colada na borda (C2). */
 @media (min-width: 48.01rem) {
   .agenda__lateral > .painel--vazio {
     column-gap: 1rem;
@@ -1463,6 +1554,7 @@ button.botao {
   margin: 0;
 }
 
+/* Rótulo de grupo dentro da Agenda: Atrasadas, Próximos N dias. */
 .agenda__titulo {
   display: flex;
   align-items: center;
@@ -1533,6 +1625,7 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* O contrato abre a segunda linha, em negrito e na cor do texto: é o que se procura primeiro. */
 .ocorrencia__contrato {
   font-weight: 600;
   color: var(--cor-texto);
@@ -1544,6 +1637,8 @@ button.botao {
   white-space: nowrap;
 }
 
+/* A Agenda de Hoje (U1): tabela da demonstração, compacta, colunas fixas para que
+ * Atrasadas e Próximos se alinhem como uma tabela só. */
 .ocorrencias--agenda {
   table-layout: fixed;
   border: 0;
@@ -1556,11 +1651,19 @@ button.botao {
 .ocorrencias--agenda .col-contrato { width: 8.75rem; }
 .ocorrencias--agenda .col-sentido { width: 7.75rem; }
 .ocorrencias--agenda .col-estado { width: 7.5rem; }
-.ocorrencias--agenda .col-acoes { width: 14rem; }  
+.ocorrencias--agenda .col-acoes { width: 14rem; }  /* "Marcar entregue" + "Mais" inteiros */
 
+/* A Agenda da Caixa de Entrada (J2): quatro colunas. O nome do dever leva a largura que sobra
+ * e quebra em até duas linhas; o contrato vai na segunda linha, depois do selo; quem cumpre
+ * vai embaixo da situação. Com seis colunas o nome tinha 106 px num notebook de 1280 px e
+ * cabiam 16 dos 88 caracteres. O texto inteiro continua no DOM (leitor de tela) e no `title`. */
 .ocorrencias--caixa .col-data { width: 6.5rem; }
-.ocorrencias--caixa .col-estado { width: 8.5rem; }  
-.ocorrencias--caixa .col-acoes { width: 13.5rem; }  
+.ocorrencias--caixa .col-estado { width: 8.5rem; }  /* "As duas partes" inteiro */
+.ocorrencias--caixa .col-acoes { width: 13.5rem; }  /* "Marcar entregue" + "Mais" inteiros */
+
+/* "Situação" (02/12/2026) é mais largo que o "Mais" que substituiu: quando não cabe ao lado do passo,
+ * desce para baixo dele, em vez de alargar a coluna e cortar o nome da obrigação a 1280 px. */
+.ocorrencias--agenda.ocorrencias--caixa .acoes-linha { flex-wrap: wrap; }  /* vence o nowrap da agenda */
 
 .ocorrencias--caixa .ocorrencia__nome {
   display: -webkit-box;
@@ -1637,6 +1740,8 @@ button.botao {
   font-size: 0.78rem;
 }
 
+/* Datas coloridas como na demonstração: vencida em vermelho, em breve em laranja
+ * (o tom escuro, que passa AA sobre branco). */
 .ocorrencias--agenda tr:has(.chip--estado-atrasada) .ocorrencia__data,
 .ocorrencias--agenda tr:has(.chip--estado-descumprida) .ocorrencia__data {
   color: var(--cor-perigo);
@@ -1698,6 +1803,8 @@ button.botao {
   color: var(--estado-dispensada-fg);
   background: var(--estado-dispensada-bg);
 }
+
+/* Ocorrência: ações da linha, detalhe e formulários (A3, tarefa 2) ------- */
 
 .botao--pequeno {
   padding: 0.3rem 0.75rem;
@@ -1828,7 +1935,7 @@ button.botao {
   font: inherit;
   color: var(--cor-texto);
   background: var(--cor-cartao);
-  
+  /* Borda de campo com 3:1 contra o cartão (WCAG 1.4.11): a cor de borda dos cartões não basta. */
   border: 1px solid var(--cor-texto-suave);
   border-radius: var(--raio);
 }
@@ -1846,76 +1953,17 @@ button.botao {
   padding-left: 1.25rem;
 }
 
+/* Abaixo de 48rem a tabela vira uma lista de cartões, com o nome da coluna
+ * antes de cada valor (data-rotulo). */
 @media (max-width: 64rem) {
   .agenda__grade {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (min-width: 64.01rem) and (min-height: 36rem) {
-  body:has(.caixa-tela) {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  body:has(.caixa-tela) .conteudo {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .caixa-tela,
-  .caixa-tela .agenda {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .caixa-tela .agenda__grade {
-    flex: 1 1 auto;
-    min-height: 0;
-    grid-template-rows: minmax(0, 1fr);
-    align-items: stretch;
-  }
-
-  .caixa-tela .agenda__coluna,
-  .caixa-tela .agenda__lateral {
-    min-height: 0;
-  }
-
-  
-  .caixa-tela .agenda__lateral {
-    position: relative;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .caixa-tela .agenda__principal {
-    flex: 0 1 auto;
-    min-height: 8rem;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .caixa-tela .agenda__rolagem {
-    position: relative;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .caixa-tela #sem-prazo {
-    position: relative;
-    flex: 0 0 auto;
-    max-height: 40%;
-    overflow-y: auto;
-  }
-}
+/* A Caixa numa tela (C2) saiu na auditoria de 02/12/2026: a página volta a rolar e a Agenda
+ * mostra as linhas na altura delas, sem caixa que rola por dentro. Com dados reais, a 1440 x 900
+ * a Agenda mostrava duas linhas e meia. */
 
 @media (max-width: 48rem) {
   .filtros-hoje__seletor {
@@ -1960,7 +2008,7 @@ button.botao {
     white-space: normal;
   }
 
-  
+  /* No cartão o nome sai inteiro, sem o corte de duas linhas da tabela. */
   .ocorrencias--caixa .ocorrencia__nome {
     display: block;
     -webkit-line-clamp: none;
@@ -1977,6 +2025,8 @@ button.botao {
   }
 }
 
+/* Rodapé: uma linha discreta, como a da demonstração ----------------------- */
+
 .rodape {
   flex-shrink: 0;
   padding: 0.45rem var(--margem);
@@ -1990,6 +2040,12 @@ button.botao {
   margin: 0;
 }
 
+/* Responsável (A4): o fragmento htmx de `_atribuicao.html`, hospedado na
+ * Obrigação, no Contrato e no Hoje. Nome e botão na mesma linha enquanto cabem;
+ * numa tela estreita o botão desce sem empurrar a página para o lado. */
+
+/* minmax(0, 1fr): sem ele a coluna cresce até o nome mais longo da lista, e o
+ * select empurra a página para o lado numa tela de celular. */
 .atribuicao {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2033,6 +2089,8 @@ button.botao {
   margin-block: 0.25rem 0;
 }
 
+/* Na Obrigação: o da obrigação logo abaixo dos dados do cabeçalho, o de cada
+ * marco logo abaixo do título dele, antes dos campos. */
 .cabecalho-tela .atribuicao {
   margin-top: 0.75rem;
 }
@@ -2040,6 +2098,9 @@ button.botao {
 .marco .atribuicao {
   margin: 0.25rem 0 0.75rem;
 }
+
+/* htmx: indicador de carregamento. As mesmas regras que o htmx 4 injetaria,
+ * aqui porque includeIndicatorCSS está desligado (base.html). */
 
 .htmx-indicator {
   opacity: 0;
@@ -2053,6 +2114,8 @@ button.botao {
   transition: opacity 200ms ease-in;
 }
 
+/* Telas estreitas (notebook pequeno, tablet) ------------------------------ */
+
 @media (max-width: 40rem) {
   .topo__direita {
     margin-left: 0;
@@ -2060,7 +2123,7 @@ button.botao {
     align-items: flex-start;
   }
 
-  
+  /* No celular a faixa empilha e a altura dela varia: o menu da pessoa abre no meio da tela. */
   .menu-pessoa {
     inset: 0;
     margin: auto;
@@ -2113,6 +2176,8 @@ button.botao {
   }
 }
 
+/* ───────── Aguardando evento e Registrar evento (A3, tarefa 3) ───────── */
+
 .aguardando {
   display: flex;
   flex-direction: column;
@@ -2151,6 +2216,8 @@ button.botao {
   color: var(--cor-primaria);
 }
 
+/* Contrato, quantos e até quando. Fora da lista compacta a caixa some e os três seguem o resumo
+ * como antes; na compacta ela é a segunda linha (abaixo). */
 .aguardando__linha {
   display: contents;
 }
@@ -2166,6 +2233,8 @@ button.botao {
   color: var(--cor-aviso-texto);
 }
 
+/* Por que a busca achou o grupo (S11): uma linha inteira embaixo do grupo e do botão, fora do
+ * <details>. Só o item que tem a linha quebra; os outros (Caixa, aba Eventos) ficam como estavam. */
 .aguardando__item:has(> .aguardando__achado) {
   flex-wrap: wrap;
 }
@@ -2183,6 +2252,9 @@ button.botao {
   font-weight: 600;
 }
 
+/* A palavra achada: fundo de marca-texto, texto escuro e negrito, para não depender só da cor. A
+ * palavra longa quebra pelo `overflow-wrap` da linha. Em cores forçadas (alto contraste do Windows)
+ * as cores de sistema Mark e MarkText não são trocadas pelo navegador (css-color-adjust-1, 3.1). */
 .aguardando__achado mark {
   padding: 0 0.1em;
   color: var(--cor-marca-texto);
@@ -2200,6 +2272,7 @@ button.botao {
   }
 }
 
+/* As outras grafias que o catálogo juntou no grupo (S5), só com o grupo aberto. */
 .aguardando__juntas {
   margin: 0.5rem 0 0;
   font-size: 0.875rem;
@@ -2219,6 +2292,8 @@ button.botao {
   padding-left: 1.1rem;
 }
 
+/* O trecho da cláusula de cada dever (S5), só com o grupo aberto. A base é `.trecho`; aqui fica
+ * menor que o texto do dever, em `em` para acompanhar a lista compacta da Caixa. */
 .aguardando__trecho {
   margin: 0.3rem 0 0.15rem;
   padding: 0.3rem 0.6rem;
@@ -2227,6 +2302,8 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* Os ajustes da equipe no catálogo (S5), no fim do grupo aberto, só em /eventos/aguardando e só para
+ * Gestora e Admin: Renomear evento numa linha que quebra no celular. */
 .aguardando__ajustes {
   display: flex;
   flex-direction: column;
@@ -2266,6 +2343,7 @@ button.botao {
   margin: 0;
 }
 
+/* Uma linha por grafia juntada, com o Separar dela ao lado (S5). */
 .aguardando__separar {
   display: flex;
   flex-direction: column;
@@ -2284,6 +2362,8 @@ button.botao {
   overflow-wrap: anywhere;
 }
 
+/* Juntar evento (S5): o evento no alto e os outros do contrato em botões de opção, os parecidos
+ * primeiro, com o selo na cor das situações abertas. */
 .juntar__evento {
   margin: 0 0 1.25rem;
   padding: 0.75rem 1rem;
@@ -2391,6 +2471,7 @@ details.formulario__grupo[open] > summary {
   max-width: 14rem;
 }
 
+/* Aviso de descumprimento e evidência de verificação (A3, tarefa 4). */
 .formulario__titulo {
   margin: 0;
   font-size: 1.1rem;
@@ -2478,14 +2559,14 @@ fieldset.formulario__grupo > legend {
     flex-direction: column;
   }
 
-  
+  /* Empilhado, a linha do achado vem logo embaixo do grupo, antes do botão, na largura toda. */
   .aguardando__achado {
     order: 0;
     flex: none;
     align-self: stretch;
   }
 
-  
+  /* U1: no celular a lista compacta e as linhas de seção empilham à esquerda. */
   .aguardando--compacto .aguardando__item {
     align-items: stretch;
   }
@@ -2510,6 +2591,10 @@ fieldset.formulario__grupo > legend {
   }
 }
 
+/* ───────── Contadores, prazo de cura e Sem prazo calculável (A3; U1 compacto) ───────── */
+
+/* Os KPI da demonstração, em versão baixa: número em serifa, rótulo miúdo em caixa
+ * alta, borda de cor no alto quando há itens. */
 .contadores {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) repeat(3, minmax(0, 1fr));
@@ -2604,6 +2689,7 @@ fieldset.formulario__grupo > legend {
   border-top-color: var(--cor-sucesso);
 }
 
+/* A troca de período, dentro do contador "Vencem": três pílulas miúdas. */
 .periodo {
   display: inline-flex;
   gap: 0.2rem;
@@ -2672,6 +2758,7 @@ fieldset.formulario__grupo > legend {
   display: block;
 }
 
+/* Listas curtas da coluna da direita (A verificar). */
 .lateral-lista {
   margin: 0;
   padding: 0;
@@ -2718,6 +2805,7 @@ fieldset.formulario__grupo > legend {
   grid-row: 1 / span 2;
 }
 
+/* Aguardando evento na coluna da direita: linhas, não cartões. */
 .aguardando--compacto {
   gap: 0;
   margin: 0;
@@ -2733,6 +2821,12 @@ fieldset.formulario__grupo > legend {
   font-size: 0.84rem;
 }
 
+/* Duas partes por grupo (W2C, P-07). Em cima, o nome do evento em até duas linhas; embaixo,
+ * quantas obrigações esperam, que abre a linha e nunca encolhe, e depois o contrato e "esperado
+ * até", que cortam com reticências. Aberto o grupo, tudo aparece inteiro. O resumo é um bloco,
+ * nunca grid ou flex (o WebKit tratou mal o <summary> como contêiner flexível, bug 167111), e a
+ * seta é desenhada à esquerda, como em "O que mudou". A 1280 px a coluna tem 353 px, e uma linha
+ * só cortava o resumo nos quatro grupos e escondia a contagem. */
 .aguardando--compacto .aguardando__resumo {
   position: relative;
   display: block;
@@ -2761,6 +2855,7 @@ fieldset.formulario__grupo > legend {
   transform: rotate(45deg);
 }
 
+/* O prefixo `-webkit-` é o que o Safari lê; `line-clamp` sem prefixo vale onde já existe. */
 .aguardando--compacto .aguardando__evento {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -2807,6 +2902,8 @@ fieldset.formulario__grupo > legend {
   font-size: 0.74rem;
 }
 
+/* O botão mostra "Registrar". O nome acessível vem inteiro do `.visualmente-oculto`,
+ * "Registrar evento <rótulo>, <contrato>", e o texto visível começa o nome (WCAG 2.5.3). */
 .aguardando--compacto .aguardando__acao-extra {
   position: absolute;
   width: 1px;
@@ -2843,6 +2940,9 @@ fieldset.formulario__grupo > legend {
   }
 }
 
+/* Importar rodada (A1) ---------------------------------------------------- */
+
+/* Texto só para leitor de tela: some da vista, fica na árvore de acessibilidade. */
 .so-leitor {
   position: absolute;
   width: 1px;
@@ -2917,6 +3017,8 @@ fieldset.formulario__grupo > legend {
   white-space: nowrap;
 }
 
+/* Um <button> não herda a fonte da página: sem isto, "Aplicar importação" sai
+ * menor que o link "Cancelar" ao lado. */
 button.botao {
   font: inherit;
   font-weight: 600;
@@ -2935,6 +3037,7 @@ button.botao {
   margin: 0;
 }
 
+/* Tabelas: rolagem horizontal dentro da caixa, nunca na página. */
 .tabela-rolagem {
   overflow-x: auto;
   background: var(--cor-cartao);
@@ -3071,6 +3174,8 @@ button.botao {
   background: var(--cor-cartao);
 }
 
+/* Um bloco com a lista aberta (uma rodada inteira passa de cem linhas) ocupa a
+ * largura toda para o rótulo caber. */
 .bloco:has(details[open]) {
   grid-column: 1 / -1;
 }
@@ -3095,6 +3200,8 @@ button.botao {
   margin-top: 1rem;
 }
 
+/* Reimportação (A1): as notas de uma linha alterada podem listar vários campos e
+ * precisam quebrar no celular; o motivo de um item de atenção vem embaixo do rótulo. */
 .etiqueta--quebra {
   white-space: normal;
   margin-top: 0.15rem;
@@ -3106,6 +3213,9 @@ button.botao {
   color: var(--cor-texto);
 }
 
+/* Precisa de atenção (A1) -------------------------------------------------- */
+
+/* O atalho para a fila no topo de Importar rodada; com item aberto, em destaque. */
 .atalho-atencao {
   display: flex;
   flex-wrap: wrap;
@@ -3138,6 +3248,7 @@ button.botao {
   font-size: 0.93rem;
 }
 
+/* A faixa de confirmação depois de uma ação (A1, A3): uma regra para as telas todas. */
 .confirmacao {
   margin: 0 0 1.5rem;
   padding: 0.6rem 0.9rem;
@@ -3148,6 +3259,11 @@ button.botao {
   font-weight: 600;
 }
 
+/* Depois de Registrar evento (S6): a frase de resumo e, logo embaixo e fora do role="status", a
+ * lista de cada obrigação que ganhou data. Numa tela estreita a lista é uma coluna e a página rola;
+ * de 48rem para cima ela é uma grade de colunas com altura de umas quatro linhas e rola por dentro,
+ * para que a Caixa continue numa tela de 1440 x 900 (ADR U1; ADR S6, decisão 8). Todo item fica
+ * na lista: sem corte e sem "ver mais". */
 .registrado {
   flex: 0 0 auto;
   margin: 0 0 1rem;
@@ -3189,6 +3305,7 @@ button.botao {
   text-decoration: underline;
 }
 
+/* Dentro de uma caixa que rola, o contorno de foco por fora seria cortado. */
 .registrado__link:focus-visible {
   outline-offset: -2px;
 }
@@ -3217,6 +3334,10 @@ button.botao {
   font-weight: 600;
 }
 
+/* S12, decisão 10: quando o evento deu à obrigação uma data que já passou, o item leva um segundo
+ * link, "já vencida em dd/mm/aaaa", para a linha atrasada. Ele quebra para baixo do primeiro quando
+ * não cabe ao lado (na grade, quase sempre), dentro da célula do item: a lista continua com a altura
+ * de antes e rola por dentro. Contorno de foco por dentro, como o do primeiro link. */
 .registrado__item {
   display: flex;
   flex-wrap: wrap;
@@ -3266,7 +3387,7 @@ button.botao {
     flex-wrap: nowrap;
   }
 
-  
+  /* Uma linha com reticências; o texto inteiro fica no DOM e na dica (`title`). */
   .registrado__rotulo {
     overflow: hidden;
     white-space: nowrap;
@@ -3325,6 +3446,8 @@ button.botao {
   font-weight: 600;
 }
 
+/* As duas leituras da linha retida, lado a lado na tela larga, uma sobre a outra
+ * no celular. */
 .leituras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -3411,6 +3534,11 @@ button.botao {
   margin-top: 0.75rem;
 }
 
+/* Enviar arquivos (A1) ---------------------------------------------------- */
+
+/* Os quatro campos em grade: dois por linha na tela larga, um por linha no celular. O mínimo de
+ * 22rem impede três por linha a 1440 px (três e um sozinho embaixo); `min(100%, …)` impede que ele
+ * estoure a caixa no celular. */
 .envio__campos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
@@ -3450,6 +3578,7 @@ button.botao {
   border-radius: var(--raio);
 }
 
+/* O botão "Escolher arquivo" do navegador, no estilo do botão secundário. */
 .envio__arquivo::file-selector-button {
   margin-right: 0.75rem;
   padding: 0.35rem 0.8rem;
@@ -3466,6 +3595,14 @@ button.botao {
   background: var(--cor-creme);
 }
 
+/* W2C: Importar rodada compacta (P-10, ADR W2C-telas-compactas, decisões 6 e 7). No alto, o
+ * título com o "?" e o subtítulo à esquerda, o atalho da fila à direita. A partir de 64rem,
+ * "Rodadas encontradas" e "Enviar arquivos" lado a lado, os quatro campos em duas colunas, e
+ * "Rodadas importadas" embaixo. Num computador a página não rola, como a Caixa: a casca ocupa a
+ * altura da janela, a tabela das importadas rola dentro do cartão e a lista da pasta tem teto e
+ * rolagem própria, para que uma pasta com muitas rodadas não empurre o resto para fora. Numa
+ * janela estreita ou baixa tudo empilha e a página rola inteira. Medido antes: 1.398 px de altura
+ * nos dois tamanhos. */
 .importar-topo {
   align-items: flex-end;
   margin-bottom: 0.75rem;
@@ -3494,6 +3631,7 @@ button.botao {
   margin-top: 1rem;
 }
 
+/* Os estados vazios da tela, menores que os de uma tela inteira: cabem numa coluna. */
 .importar-tela .vazio {
   margin-bottom: 0;
   padding: 1.25rem 1.5rem;
@@ -3552,7 +3690,7 @@ button.botao {
     margin-top: 0.85rem;
   }
 
-  
+  /* Uma linha por rodada: o nome e, embaixo dele, a etiqueta; o botão à direita. */
   .importar-grade .lista-rodadas {
     position: relative;
     max-height: 17rem;
@@ -3606,7 +3744,7 @@ button.botao {
     margin-bottom: 0;
   }
 
-  
+  /* `position: relative` em quem rola, como na Caixa: o texto `.so-leitor` da tabela não escapa. */
   .importar__historico .tabela-rolagem {
     position: relative;
     flex: 0 1 auto;
@@ -3616,6 +3754,13 @@ button.botao {
   }
 }
 
+/* W2C: Equipe compacta (P-10, ADR W2C-telas-compactas, decisões 6 e 7). Cada bloco (as pessoas;
+ * para o admin, também "Acesso por API") é o título, a tabela num cartão e a revelação da ação
+ * ("Adicionar pessoa", "Criar token"), nessa ordem no HTML. Abaixo de 64rem empilham assim, e a
+ * revelação abre no lugar. A partir de 64rem a grade põe o resumo da revelação na linha do título,
+ * à direita, a tabela com a largura toda embaixo, e o formulário aberto desce como um painel por
+ * cima da tabela, sem empurrar a página. Medido antes, como Admin com seis pessoas e dois tokens:
+ * 2.721 px de altura no Chromium e 2.672 no WebKit a 1440 x 900. */
 .equipe__bloco {
   margin-bottom: 0.75rem;
 }
@@ -3632,6 +3777,7 @@ button.botao {
   margin-bottom: 0;
 }
 
+/* Linhas mais baixas só na tabela de verdade; abaixo de 40rem cada linha é um cartão, como antes. */
 @media (min-width: 40.01rem) {
   .equipe__tabela-cartao .tabela th,
   .equipe__tabela-cartao .tabela td {
@@ -3639,10 +3785,13 @@ button.botao {
   }
 }
 
+/* A contagem mora na linha do título (o subtítulo, ou ao lado de "Acesso por API"); a legenda da
+ * tabela fica só para o leitor de tela, e o cartão precisa de `position` para contê-la. */
 .equipe__tabela-cartao {
   position: relative;
 }
 
+/* Os escopos de um token numa linha que quebra, separados por um ponto, não um por linha. */
 .tokens__tabela .tokens__escopos {
   padding: 0;
   list-style: none;
@@ -3669,6 +3818,7 @@ button.botao {
   flex-wrap: nowrap;
 }
 
+/* Datas, validade e situação numa linha; o nome, o que pode e quem criou quebram. */
 .tokens__tabela td[data-rotulo="Validade"],
 .tokens__tabela td[data-rotulo="Último uso"] {
   white-space: nowrap;
@@ -3747,6 +3897,9 @@ button.botao {
   box-shadow: var(--sombra-cartao);
 }
 
+/* O formulário dentro do painel numa coluna só. As regras globais de `.formulario` (uma caixa) e de
+ * `.campo` (rótulo e valor lado a lado, da Obrigação) também valem aqui e estreitariam a entrada a
+ * nada em 24rem; o painel já é a caixa. */
 .equipe__painel .equipe__formulario {
   display: grid;
   max-width: none;
@@ -3810,6 +3963,13 @@ button.botao {
   }
 }
 
+/* A2 Obrigação --------------------------------------------------------------
+ * Tela de detalhe de um dever: cabeçalho, texto da cláusula recolhido, linhas de
+ * campo (rótulo e selo à esquerda, valor e trecho do contrato à direita) e os
+ * marcos. Abaixo de 40rem a linha vira uma coluna só, sem rolagem lateral. */
+
+/* O título e o "?" numa linha; as explicações das seções e a legenda dos selos moram no
+ * popover `#ajuda-obrigacao` (W2A). A margem de baixo continua a do `h1`. */
 .obrigacao__titulo {
   display: flex;
   flex-wrap: wrap;
@@ -3962,6 +4122,9 @@ button.botao {
   gap: 0.5rem;
 }
 
+/* W2A: o título do marco e, na mesma linha, a data e a situação dele; abaixo da largura dos dois,
+ * a situação desce para baixo do título. As margens do `h3` (1em dos 1,05rem dele) passam para o
+ * `div`: dentro de um flex elas não colapsam, e cada marco ganhava 23 px (medido, ADR W2A). */
 .marco__cabeca {
   display: flex;
   flex-wrap: wrap;
@@ -3979,6 +4142,8 @@ button.botao {
   font-size: 0.93rem;
 }
 
+/* O Mais do título na altura do título: 24 px, o mínimo do WCAG 2.5.8, e não os 33 de um botão
+ * pequeno, que punham 12 px a mais em cada marco com ocorrência. */
 .marco__situacao .situacao-do-marco__mais {
   display: inline-flex;
   align-items: center;
@@ -3996,6 +4161,7 @@ button.botao {
   color: var(--cor-primaria);
 }
 
+/* O número que o contrato dá ao marco, à parte da posição na ordem do contrato. */
 .marco__numero {
   font-size: 0.85rem;
   font-weight: 400;
@@ -4008,6 +4174,14 @@ button.botao {
   margin: 1rem 0 0.5rem;
 }
 
+/* W2A: um campo vazio sem mais nada a dizer (`linha_unica` em `_campo.html`) ocupa uma linha a
+ * partir de 40rem: rótulo e selo na coluna da esquerda, "vazio", as ações e o Histórico na da
+ * direita, todos centrados na altura dos botões. A coluna da esquerda tem os 16rem das outras
+ * linhas, para o "vazio" alinhar com os valores delas, e cresce até caber o rótulo e o selo numa
+ * linha ("Consequência da Não-Conformidade" com o selo passa dos 16rem). Abaixo de 40rem empilha
+ * como as outras linhas. No painel da Matriz o mínimo é menor, porque o painel é estreito. Com o
+ * Histórico aberto, a linha dos botões desce inteira para baixo de "vazio". 40.01rem, e não 40rem,
+ * para não valer junto com a regra de `max-width: 40rem` logo abaixo, a 640 px exatos. */
 @media (min-width: 40.01rem) {
   .campo--linha-unica {
     grid-template-columns: minmax(16rem, max-content) minmax(0, 1fr);
@@ -4016,7 +4190,7 @@ button.botao {
     padding-bottom: 0.35rem;
   }
 
-  
+  /* `.campo.` a mais: a regra do M1 (`.painel-lateral .campo`) vem depois neste arquivo. */
   .painel-lateral .campo.campo--linha-unica {
     grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr);
     gap: 0.35rem 1rem;
@@ -4045,7 +4219,7 @@ button.botao {
     flex-basis: 100%;
   }
 
-  
+  /* Aberta pelo htmx a gaveta não troca a linha: o rótulo volta para o alto, junto do "vazio". */
   .campo--linha-unica:has(.campo__historico[open]),
   .campo--linha-unica:has(.campo__historico[open]) .campo__topo {
     align-items: start;
@@ -4063,6 +4237,9 @@ button.botao {
   }
 }
 
+/* A2 Obrigação: ações e respostas de uma gravação. As cores são os pares dos selos,
+ * que o teste de contraste já confere (texto sobre fundo, AA). */
+
 .campo__acoes {
   display: flex;
   flex-wrap: wrap;
@@ -4074,6 +4251,8 @@ button.botao {
   margin: 0;
 }
 
+/* As cores de `.botao--secundario` vêm da regra do A1 (Importar rodada). Dentro de uma
+ * linha de campo o botão secundário é menor, para caber ao lado do selo e do trecho. */
 .campo .botao--secundario {
   font: inherit;
   font-weight: 600;
@@ -4118,6 +4297,9 @@ button.botao {
 .aviso-pagina a {
   color: inherit;
 }
+
+/* A2 Obrigação: alterar e reverter. O formulário abre dentro da linha, no lugar das
+ * ações; campos de texto na largura da coluna, sem rolagem lateral a 390 px. */
 
 .campo--editando {
   background: var(--cor-creme);
@@ -4173,9 +4355,18 @@ button.botao {
   font-weight: 600;
 }
 
+/* A2 Obrigação: campos da equipe. A data cabe numa entrada curta; o resto usa o mesmo
+ * formulário de Alterar. */
+
 .campo__entrada--data {
   max-width: 14rem;
 }
+
+/* A2 Obrigação: a gaveta do histórico, o último item da linha dos botões (W2A). O resumo
+ * tem a altura dos botões secundários da linha, com a borda clara para ficar atrás deles;
+ * aberta, a gaveta ocupa a largura toda embaixo dos botões e o resumo desce junto. A lista
+ * vai do mais recente ao mais antigo, com uma linha de tempo à esquerda. Cabe em 390 px:
+ * tudo quebra, nada rola de lado. */
 
 .campo__historico {
   margin: 0;
@@ -4283,6 +4474,8 @@ button.botao {
   font-style: italic;
 }
 
+/* Campos que sumiram nesta rodada: o marco de onde a linha vem, acima dela. */
+
 .campo__origem {
   margin: 0;
   padding: 0.6rem 1.25rem 0;
@@ -4300,6 +4493,12 @@ button.botao {
   border-top: 0;
 }
 
+/* ───────── B5 Caixa de Entrada ─────────
+ * As cores da situação de uma entrada reaproveitam os pares da agenda (A3), que já passam AA:
+ * nova = aberta (azul), tarefa = vence em breve (âmbar), concluída = feita (verde),
+ * arquivada = dispensada (cinza). A tabela é a `.ocorrencias` da agenda, que vira cartões
+ * abaixo de 48rem. */
+
 .caixa__cabecalho {
   display: flex;
   flex-wrap: wrap;
@@ -4312,6 +4511,8 @@ button.botao {
   margin: 0.25rem 0 0;
 }
 
+/* Nova entrada e Editar entrada: o título com o "?" na mesma linha; a ajuda dos campos mora
+ * no popover (C2), para que Registrar entrada fique à vista a 1440 x 900. */
 .caixa-form__titulo {
   display: flex;
   align-items: center;
@@ -4328,6 +4529,7 @@ button.botao {
   margin: 0;
 }
 
+/* O prazo e os botões numa linha só: o último campo e o passo que o segue. */
 .caixa-form__fim {
   display: flex;
   flex-wrap: wrap;
@@ -4349,6 +4551,7 @@ button.botao {
   width: 100%;
 }
 
+/* Abas por situação: links comuns, com a contagem dos mesmos filtros. */
 .abas {
   margin: 0 0 1rem;
 }
@@ -4418,6 +4621,7 @@ button.botao {
   background: var(--estado-dispensada-bg);
 }
 
+/* Formulário: tipo, origem e data lado a lado na tela larga, um embaixo do outro no celular. */
 .caixa__formulario {
   align-items: stretch;
   margin-top: 0.5rem;
@@ -4442,6 +4646,10 @@ button.botao {
   resize: vertical;
 }
 
+/* Contrato, obrigação e vencimento lado a lado a partir de 56rem, para Nova entrada caber perto de
+ * uma tela (U1). A obrigação e o vencimento moram aninhados (o htmx troca cada lista inteira), então a
+ * lista de obrigação vira uma grade de duas colunas: rótulo, ajuda e seletor à esquerda, a lista de
+ * vencimento inteira à direita. Abaixo de 56rem, um embaixo do outro, como antes. */
 .caixa__formulario.formulario--largo {
   max-width: 64rem;
 }
@@ -4478,6 +4686,7 @@ button.botao {
   align-self: flex-start;
 }
 
+/* Detalhe: o texto como a pessoa escreveu, com as quebras de linha. */
 .caixa__situacao {
   margin: 0 0 0.25rem;
   display: flex;
@@ -4518,6 +4727,9 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* Detalhe da entrada (B5, tarefa 2): o próximo passo, arquivar e reabrir com motivo, o
+ * responsável, a edição e a gaveta do histórico. Os `<details>` usam o resumo como botão de
+ * abrir, com o mesmo foco visível dos botões. */
 .caixa__acoes {
   margin-top: 1.75rem;
 }
@@ -4602,6 +4814,11 @@ button.botao {
   gap: 0.4rem;
 }
 
+/* ───────── B5 Alertas: preferências em Minha conta ─────────
+ * Um grupo de rádios por pergunta, uma opção por linha; o rótulo longo quebra ao lado do rádio.
+ * O formulário já mora num cartão: sem o fundo e a borda de `.formulario`, para não virar caixa
+ * dentro de caixa. */
+
 .preferencias {
   display: grid;
   gap: 1rem;
@@ -4630,6 +4847,13 @@ button.botao {
   flex: none;
   margin: 0.15rem 0 0;
 }
+
+/* ───────── B5 Alertas: a prévia, a geração e o histórico ─────────
+ * O selo "Nada é enviado" usa o verde escuro sobre o creme do deck (AA). O texto e o código do
+ * e-mail ficam em <pre> que quebram a linha (nada de rolagem lateral na página); o código e o JSON
+ * moram em <details> e têm altura máxima com rolagem própria. O cartão do Teams imita a moldura de
+ * um cartão no canal: borda, faixa de cor à esquerda, fatos em duas colunas que viram uma só no
+ * celular. Cada seção é um .cartao com espaço entre elas. */
 
 .alertas__cabecalho {
   display: flex;
@@ -4675,6 +4899,7 @@ button.botao {
   margin-left: 0;
 }
 
+/* O seletor de pessoa e Gerar numa linha só (C2): a prévia é o assunto da tela. */
 .alertas__gestao {
   display: flex;
   flex-wrap: wrap;
@@ -4745,6 +4970,10 @@ button.botao {
   outline: 3px solid var(--cor-foco);
   outline-offset: 2px;
 }
+
+/* Filtros (nascidos na Matriz do B3; hoje de Eventos esperados e do ano do Portfólio): um
+ * cartão creme com as caixas numa grade que quebra sozinha. A busca ocupa duas colunas
+ * quando cabem. */
 
 .filtros {
   margin: 0 0 1.25rem;
@@ -4866,6 +5095,8 @@ button.botao {
   padding-block: 0.2rem;
 }
 
+/* Os rótulos escondidos dos links (.visualmente-oculto, em position: absolute) se ancoram na
+ * moldura que rola; sem isso eles escapam dela e a página inteira ganha rolagem lateral no celular. */
 .alertas__historico .tabela-rolagem {
   position: relative;
 }
@@ -4925,6 +5156,16 @@ button.botao {
   }
 }
 
+/* M1 Matriz -------------------------------------------------------------------
+ * A grade enxuta de um contrato e o painel da obrigação (ADR M1). A partir de 48rem a
+ * página não rola como um todo: o corpo da página tem a altura da janela, o título, o
+ * seletor de contrato, os filtros e o cabeçalho da tabela ficam no lugar, e só o corpo da
+ * tabela rola, dentro da caixa. Sete colunas de largura fixa (`table-layout: fixed`), a
+ * Obrigação com o resto: nada rola de lado a 1280 nem a 1440 px. O painel mora em
+ * `.matriz-area`, junto da tabela: a partir de 48rem cobre só a direita dessa área, e a
+ * faixa, as abas, o seletor, os filtros e o rodapé ficam à vista e clicáveis (I1). Abaixo
+ * de 48rem a página volta a rolar e o painel ocupa a tela inteira. */
+
 :root {
   --painel-largura: min(46rem, 50vw);
 }
@@ -4955,7 +5196,8 @@ button.botao {
     flex-direction: column;
   }
 
-  
+  /* Com o painel aberto, a linha de contagens para antes dele: "Baixar Excel" e os avisos
+   * da fila continuam à vista, à esquerda do painel. */
   .matriz-area:has(> .painel-lateral:not([hidden])) .matriz__topo {
     padding-right: calc(var(--painel-largura) + 0.75rem);
   }
@@ -5099,14 +5341,17 @@ button.botao {
   white-space: nowrap;
 }
 
+/* A área da tabela é o bloco de contenção do painel (abaixo). */
 .matriz-area {
   position: relative;
 }
 
+/* `position: relative` faz da caixa o bloco de contenção do texto `.so-leitor` (que é
+ * absoluto), para ele nunca escapar da caixa e fazer a página rolar (ADR do B3). */
 .matriz__rolagem {
   position: relative;
   overflow: auto;
-  
+  /* A linha que as setas focam rola para a vista abaixo do cabeçalho preso, nunca sob ele. */
   scroll-padding-top: 2.5rem;
   background: var(--cor-cartao);
   border: 1px solid var(--cor-borda);
@@ -5127,7 +5372,7 @@ button.botao {
 .matriz__col--tipo { width: 8.5rem; }
 .matriz__col--proxima { width: 8.5rem; }
 .matriz__col--conferencia { width: 13rem; }
-
+/* U2: a coluna Contrato da visão "Todos os contratos". */
 .matriz__col--contrato { width: 10rem; }
 .matriz__celula--contrato { color: var(--cor-texto-suave); }
 
@@ -5162,6 +5407,7 @@ button.botao {
   margin-top: 0.2rem;
 }
 
+/* O rótulo em até duas linhas; o texto inteiro está no painel. */
 .matriz__abrir {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -5234,6 +5480,10 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* O painel da obrigação: preso à direita da área da tabela, da linha de contagens até o pé
+ * dela, com rolagem própria. Ele cobre a parte da direita da grade (a linha aberta fica
+ * marcada) e nada acima dela: o topo, as abas, o seletor e os filtros seguem clicáveis, e
+ * Filtrar fecha o painel. Não é modal, então o resto da página não fica `inert`. */
 .painel-lateral {
   position: absolute;
   top: 0;
@@ -5352,6 +5602,8 @@ button.botao {
   margin-top: 0.6rem;
 }
 
+/* O "?" do Conferir (C2): um `<details>` com o resumo no jeito do botão de ajuda; aberto, o
+ * texto aparece num cartão logo abaixo, por cima do que vem depois. */
 .painel-resumo__ajuda {
   position: relative;
 }
@@ -5409,6 +5661,8 @@ button.botao {
   }
 }
 
+/* No celular a tabela fixa não cabe: cada linha vira um cartão de duas colunas, com o
+ * rótulo da obrigação no alto, e a caixa rola para baixo. */
 @media (max-width: 40rem) {
   .matriz__tabela,
   .matriz__tabela tbody {
@@ -5439,6 +5693,11 @@ button.botao {
     order: -1;
   }
 }
+
+/* A5 erros -------------------------------------------------------------------
+ * A página de erro. O código vem em letra grande e espaçada, para ser lido em voz alta.
+ * As faixas da frase de gravação usam os pares dos selos, que o teste de contraste já
+ * confere: salva = conferido, nada alterado = IA, não salva = alterado. */
 
 .erro {
   max-width: 44rem;
@@ -5536,6 +5795,7 @@ button.botao {
   margin: 0;
 }
 
+/* O HTML mínimo de quando o próprio modelo falhou: sem o layout, só uma coluna legível. */
 .erro-minimo {
   max-width: 40rem;
   margin: 0 auto;
@@ -5555,6 +5815,12 @@ button.botao {
     font-size: 1.9rem;
   }
 }
+
+/* A5 erros: aviso no topo ----------------------------------------------------
+ * `#alerta-erro` fica vazio no topo de todo <main> e não ocupa espaço. Ele não usa
+ * display: none, porque uma região aria-live escondida no momento da troca pode não ser
+ * lida pelo leitor de tela. Um erro num pedido do htmx entra aqui (`_erro.html` com
+ * `fragmento`), com a borda de perigo à esquerda, como `.aviso-pagina`. */
 
 .alerta-erro:not(:empty) {
   margin: 0 0 1.5rem;
@@ -5582,6 +5848,8 @@ button.botao {
 .erro--aviso .erro__numero {
   font-size: 1.9rem;
 }
+
+/* A5 erros: interruptor de falhas de teste e página não encontrada ---------- */
 
 .falhas {
   display: grid;
@@ -5632,6 +5900,11 @@ button.botao {
   }
 }
 
+/* A5 erros: relatório e "O que será enviado" ------------------------------------
+ * A prévia mostra o texto exato de cada arquivo do relatório num <pre> que rola por
+ * dentro (horizontal e vertical) e recebe o foco pelo Tab, então a página nunca rola
+ * para o lado, nem a 390 px. */
+
 .visualmente-oculto {
   position: absolute;
   width: 1px;
@@ -5666,7 +5939,7 @@ button.botao {
 .previa__cifra {
   margin: 0 0 0.9rem;
   max-width: 70ch;
-  overflow-wrap: anywhere; 
+  overflow-wrap: anywhere; /* o nome do arquivo em <code> não estoura a 390 px */
 }
 
 .previa__indice {
@@ -5715,6 +5988,11 @@ button.botao {
   margin-top: 1.5rem;
 }
 
+/* ───────── B5 Calendário: Minha conta, Calendário ─────────
+ * O título leva o "?" ao lado, como Hoje (U1). O endereço da assinatura é longo e sem espaço:
+ * quebra em qualquer ponto, para não abrir rolagem lateral a 390 px. Os botões de baixar e os
+ * dois formulários (trocar, revogar) ficam numa fileira que quebra. */
+
 .titulo-com-ajuda {
   display: flex;
   align-items: center;
@@ -5725,6 +6003,8 @@ button.botao {
   margin: 0;
 }
 
+/* Baixar e Assinar lado a lado numa tela larga (C2): a página cabe em 1440 x 900 também com o
+ * endereço recém-criado à vista. */
 .calendario__grade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -5753,6 +6033,13 @@ button.botao {
 .calendario__acoes form {
   margin: 0;
 }
+/* B1 Contrato ---------------------------------------------------------------
+ * A lista de contratos e a página de um contrato, na linguagem de Hoje (U1): título em
+ * serifa com o "?" (as explicações e as legendas moram no popover `.ajuda`), as abas do
+ * contrato com o desenho da barra do topo e a contagem em pílula, seções em `.painel`,
+ * tabelas compactas com o cabeçalho da Agenda, e a Visão geral numa tela de 1440 x 900.
+ * As abas são links com aria-current, não um tablist. Abaixo de 48rem as tabelas viram
+ * cartões pela regra `.ocorrencias` de Hoje. */
 
 .contrato__migalha {
   margin: 0 0 0.15rem;
@@ -5763,6 +6050,8 @@ button.botao {
   margin-bottom: 0.35rem;
 }
 
+/* Renomear (23/11/2026): o botão ao lado do "?" abre um cartão por cima da página, sem empurrar
+ * as abas; num telefone o cartão ocupa a largura da tela. */
 .contrato__renomear {
   position: relative;
 }
@@ -5814,6 +6103,7 @@ button.botao {
   color: var(--cor-texto);
 }
 
+/* Precisa de atenção: uma pílula; com item aberto, no laranja dos avisos. */
 .contrato__atencao {
   display: inline-block;
   padding: 0.1rem 0.7rem;
@@ -5831,6 +6121,10 @@ button.botao {
   border-color: var(--estado-breve-bg);
 }
 
+/* As abas do contrato: o desenho da barra do topo (`.nav`), sobre o fundo da página. Vale para
+ * todo `.abas` sem desenho próprio (Contrato, Caixa, Revisão, Admin). As pílulas da Caixa (B5) vêm
+ * antes na folha; aqui o preenchimento, o canto e a borda delas são desfeitos, senão a aba atual sai
+ * com o texto verde-escuro sobre o fundo verde-escuro (W2D, achado da simulação de 15/11/2026). */
 .abas {
   margin: 0 0 0.85rem;
   border-bottom: 1px solid var(--cor-borda);
@@ -5896,12 +6190,15 @@ button.botao {
   border: 1px solid var(--cor-borda);
 }
 
+/* Painéis empilhados de uma aba: o espaço entre eles é o da Agenda. */
 .contrato__conteudo > .painel + .painel,
 .obrigacoes-lista > .painel + .painel,
 .contrato-visao__esquerda > .painel + .painel {
   margin-top: 0.75rem;
 }
 
+/* Tabela dentro de um painel: sem borda nem sombra próprias, cabeçalho da Agenda, linhas
+ * baixas. As colunas quebram linha (o rótulo de um dever pode ser longo). */
 .painel .ocorrencias--compacta {
   border: 0;
   border-radius: 0;
@@ -5952,6 +6249,7 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* O título de uma seção de cartas (Opcionalidades, Riscos): o do painel, sem o painel. */
 .contrato__titulo-secao {
   padding: 0 0 0.25rem;
 }
@@ -5960,6 +6258,7 @@ button.botao {
   margin-top: 1rem;
 }
 
+/* O popover de ajuda das telas do contrato: termo à esquerda, frase à direita. */
 .ajuda__lista {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -5981,6 +6280,7 @@ button.botao {
   margin: 0;
 }
 
+/* Lista de contratos. */
 .contratos-lista tbody th {
   padding: 0.4rem 0.75rem;
   font-size: inherit;
@@ -6027,6 +6327,11 @@ button.botao {
   margin-top: 0.85rem;
 }
 
+/* Visão geral: seis contadores numa fileira (os de Hoje, com a borda de cor no alto), e
+ * embaixo, à esquerda (7/10), os próximos vencimentos com as ativas por grupo embaixo deles, e à
+ * direita (3/10) os fatos do negócio, sozinhos (S12, decisão 7). Com os grupos na coluna da direita
+ * a Visão geral do contrato B de verdade media 1044 px a 1440 x 900, e a esquerda tinha uns 400 px
+ * vazios embaixo dos cinco próximos (simulação do S10). */
 .contadores--contrato {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
@@ -6047,6 +6352,8 @@ button.botao {
   align-items: start;
 }
 
+.contrato-visao--sem-fatos { grid-template-columns: minmax(0, 1fr); }
+
 .contrato-visao .col-data { width: 6.75rem; }
 .contrato-visao .col-sentido { width: 7.75rem; }
 .contrato-visao .col-estado { width: 7.5rem; }
@@ -6057,6 +6364,9 @@ button.botao {
   padding: 0 1rem 0.6rem;
 }
 
+/* Um fato numa ficha: o nome e o valor na mesma linha (o nome à esquerda, quebrando se for longo; o
+ * valor à direita, até 60% da largura), e embaixo a origem. Com o nome sobre o valor cada fato
+ * tinha 96 px e cinco não cabiam ao lado dos próximos vencimentos (S12, decisão 7). */
 .fatos__item {
   display: grid;
   grid-template-columns: minmax(0, 1fr) fit-content(60%);
@@ -6095,6 +6405,7 @@ button.botao {
   font-variant-numeric: tabular-nums;
 }
 
+/* O trecho em até duas linhas na tela, na largura toda do fato; impresso, inteiro. */
 .fatos__origem {
   grid-column: 1 / -1;
   margin: 0.15rem 0 0;
@@ -6109,6 +6420,9 @@ button.botao {
   overflow: hidden;
 }
 
+/* Os fatos além de `FATOS_NA_VISAO` (S12, decisão 7), no padrão de "Ver todos os nomes" do evento
+ * (S10, decisão 18): o resumo é um link de texto, e a lista aberta continua a de cima. Impressa,
+ * vem aberta e inteira (`@media print`). */
 .fatos__mais {
   padding: 0 1rem 0.6rem;
 }
@@ -6123,6 +6437,13 @@ button.botao {
   padding: 0.35rem 0 0;
 }
 
+/* Com "Ver todos os fatos", numa tela larga, o painel dos fatos tem a altura da coluna da esquerda
+ * (no mínimo 28rem, o bastante para cinco fatos quando a esquerda é curta), e a lista inteira rola
+ * por dentro dele (`.fatos__rolagem`, que recebe o foco pelo Tab). Assim abrir a lista não aumenta
+ * a página: o painel fica posto sobre a coluna, fora do cálculo da altura da fileira, e só a lista
+ * dentro dele cresce. Uma lista com altura máxima debaixo do resumo era o plano, mas na Visão geral
+ * fechada do pior caso sobram 16 px abaixo de 900 (S12, decisão 7). A rolagem não passa para a
+ * página no fim da lista. Com cinco fatos ou menos nada abre, e o painel tem a altura do que mostra. */
 @media screen and (min-width: 64.01rem) {
   .contrato-visao__lateral:has(.fatos__mais) {
     position: relative;
@@ -6165,6 +6486,8 @@ button.botao {
   border-top: 0;
 }
 
+/* Embaixo dos próximos vencimentos, a coluna larga leva os seis grupos em duas colunas, na ordem de
+ * leitura (três fileiras em vez de seis). Numa tela estreita, uma coluna como antes. */
 @media (min-width: 64.01rem) {
   .grupos-resumo {
     display: grid;
@@ -6182,6 +6505,7 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* Eventos: os dois painéis lado a lado, e o arquivo de fatos numa linha embaixo. */
 .contrato-eventos {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -6235,12 +6559,15 @@ button.botao {
   }
 }
 
+/* Aba Obrigações: as tabelas dos grupos têm as mesmas colunas, então a mesma
+ * largura em cada uma (sem isso cada grupo alinha de um jeito). Abaixo de 48rem
+ * elas viram cartões pela regra `.ocorrencias`, e a largura fixa sai. */
 @media (min-width: 48.01rem) {
   .obrigacoes-tabela {
     table-layout: fixed;
   }
 
-  
+  /* Só o cabeçalho da tabela do grupo: a tabela dos marcos, dentro dela, tem o seu. */
   .obrigacoes-tabela > thead th:nth-child(1) { width: 4.5rem; }
   .obrigacoes-tabela > thead th:nth-child(3) { width: 9rem; }
   .obrigacoes-tabela > thead th:nth-child(4) { width: 28%; }
@@ -6325,6 +6652,8 @@ button.botao {
   margin-bottom: 0.75rem;
 }
 
+/* Os marcos de um dever: uma linha a mais, logo abaixo da dele, com a tabela recolhida.
+ * A linha do dever perde a borda de baixo, para as duas se lerem como uma. */
 .obrigacao-linha:has(+ .obrigacao-marcos) td {
   border-bottom: 0;
 }
@@ -6355,6 +6684,7 @@ button.botao {
   font-size: 0.875rem;
 }
 
+/* Quebra só a palavra que não cabe; `anywhere`, da tabela de fora, partia "Ninguém". */
 .marcos-tabela td {
   overflow-wrap: break-word;
 }
@@ -6364,6 +6694,8 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* A data e a situação de um marco (`_marco_situacao.html`), a mesma na tabela acima e no título
+ * do marco na tela Obrigação (W2A): vence com o chip e Mais, "previsto para" ou o motivo. */
 .situacao-do-marco {
   display: inline-flex;
   flex-wrap: wrap;
@@ -6394,6 +6726,9 @@ button.botao {
   }
 }
 
+/* Opcionalidades e Riscos: uma carta por faculdade ou limite. A borda da esquerda diz o
+ * que é: verde para a escolha livre, a cor de atrasada para o risco, cinza para o limite.
+ * Duas colunas quando cabem duas de 26rem, uma abaixo disso. */
 .faculdades {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
@@ -6504,6 +6839,13 @@ button.botao {
   margin-left: 0.35rem;
 }
 
+/* A Visão geral impressa numa folha A4: sem abas, botões, links de navegação nem o "?"
+ * (o popover fechado já não aparece). O menu e o Sair já somem pela regra de impressão
+ * geral. Na folha (cerca de 49rem de largura) os seis contadores ficam numa linha, a
+ * tabela dos próximos vencimentos ocupa a largura toda, os grupos vêm embaixo dela em duas
+ * colunas e os fatos depois, todos, com o trecho inteiro. A tabela pode quebrar entre linhas,
+ * nunca dentro de uma: com `break-inside: avoid` na tabela inteira ela pulava para a
+ * segunda folha (medido no contrato A de demonstração). */
 @media print {
   .contrato__painel .abas,
   .contrato__painel .botao,
@@ -6553,7 +6895,9 @@ button.botao {
     border-top: 0;
   }
 
-  
+  /* "Ver todos os fatos" sai aberto e inteiro no papel, sem o resumo, que lá não abre nada
+   * (S12, decisão 7). `::details-content` é a caixa do conteúdo do `<details>`; fechado, o
+   * navegador a esconde com `content-visibility: hidden`. */
   .contrato__painel .fatos__mais > summary {
     display: none;
   }
@@ -6572,7 +6916,9 @@ button.botao {
     font-size: 0.9rem;
   }
 
-  
+  /* Só na página do contrato: a altura mínima de uma tela (100vh) empurrava o
+   * rodapé para uma segunda folha; menos margem em volta do conteúdo; e sem
+   * "Minha conta", que no papel não leva a lugar nenhum. */
   body:has(.contrato__painel) {
     min-height: 0;
   }
@@ -6582,7 +6928,8 @@ button.botao {
     padding-bottom: 0.75rem;
   }
 
-  
+  /* Com as margens da impressão a folha fica abaixo de 48rem, e a regra de Hoje
+   * transformaria a tabela em cartões, mais altos. No papel ela continua tabela. */
   .contrato__painel .ocorrencias {
     display: table;
   }
@@ -6614,6 +6961,11 @@ button.botao {
   }
 }
 
+/* B2 Portfólio --------------------------------------------------------------
+   A faixa de totais usa os contadores de Hoje (mesmas classes, mesmas cores), mais dois
+   blocos: "Precisa de atenção" e a fração verificada por pessoa. Os cartões ficam numa
+   grade que se ajusta à largura: três por linha a 1440 px, um no celular. */
+
 .portfolio__situacao {
   margin: 0.35rem 0 0;
   font-weight: 600;
@@ -6629,6 +6981,7 @@ button.botao {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
+/* A cor de cada contador vai na borda de cima do item, como na fileira de Hoje (U1). */
 .contadores__item--sem_prazo.contadores__item--com-itens {
   border-top-color: var(--cor-texto-suave);
 }
@@ -6661,6 +7014,9 @@ button.botao {
   color: var(--cor-texto-suave);
 }
 
+/* Os cartões ficam abaixo do filme (W2B, opção A da coordenação): quatro numa fileira a 1440 px
+   (cada um com ~20rem), três ou dois abaixo disso, um no celular. Compactos: o nome e a rodada
+   numa linha, os cinco contadores em três colunas, os três dados em linhas de 0.85rem. */
 .cartoes-contrato {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr));
@@ -6693,6 +7049,7 @@ button.botao {
   overflow-wrap: anywhere;
 }
 
+/* Alvo de clique de 24 px no mínimo (WCAG 2.2, 2.5.8), sem mudar a linha do texto. */
 .cartao-contrato__nome {
   display: inline-block;
   min-height: 1.5rem;
@@ -6720,6 +7077,10 @@ button.botao {
   font-variant-numeric: tabular-nums;
 }
 
+/* Os cinco contadores do cartão, três e dois: o número em cima e o rótulo embaixo. O contador do
+   U1 põe número e rótulo lado a lado, que num cartão estreito cortava o rótulo. O rótulo é o de
+   Hoje, inteiro (decisão 1 do B2), mas em caixa normal e sem espaçamento: em caixa alta
+   "AGUARDANDO" não cabia na coluna de um cartão de 20rem e partia no meio da palavra (W2B). */
 .contadores--cartao {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.4rem;
@@ -6799,6 +7160,7 @@ button.botao {
   font-size: 0.85rem;
 }
 
+/* Links do cartão, do topo e "Registrar evento": alvo de 24 px no mínimo (WCAG 2.2, 2.5.8). */
 .cartao-contrato__links a,
 .portfolio__topo .hoje-topo__link,
 .filme__registrar {
@@ -6807,10 +7169,21 @@ button.botao {
   min-height: 1.5rem;
 }
 
+/* O WebKit desenha o seletor nativo com 20 px de altura: não aplica `line-height` ao seletor
+   estilizado (teste do próprio WebKit, LayoutTests/fast/forms/menulist-restrict-line-height.html)
+   e, medido no W2B, ignora o padding vertical e o `min-height`. Uma altura explícita vale nos dois
+   motores. */
 .portfolio__topo .filtros-hoje__seletor {
   height: 1.75rem;
 }
 
+/* O filme (B2, tarefa 2): SVG desenhado no servidor, só com classes. Cores do deck: a faixa do
+   prazo em creme, o previsto em contorno verde-escuro, o realizado em verde, o atraso em
+   vermelho e a linha de hoje tracejada em âmbar escuro. Numa tela estreita o SVG mantém uma
+   largura mínima legível e a moldura rola para os lados; a tabela em <details> é a outra leitura. */
+
+/* W2B: o filme é o primeiro bloco do Portfólio. O título e o subtítulo dividem uma linha, a
+   legenda ocupa outra; as frases que explicam estão no "?" (regra do U1). */
 .filme {
   margin-bottom: 1.25rem;
 }
@@ -6930,6 +7303,7 @@ button.botao {
   stroke-width: 1;
 }
 
+/* Faixa com uma ponta só datada: a borda tracejada diz que o outro lado está em aberto. */
 .filme__faixa--aberta {
   stroke-dasharray: 4 3;
 }
@@ -7048,6 +7422,9 @@ a.filme__barra:focus-visible .filme__alvo {
   color: var(--cor-texto-suave);
 }
 
+/* A página do ano (/portfolio/ano/{ano}): os números da barra no alto, com as cores da legenda do
+   filme (vermelho em atraso, verde realizadas), e a lista de Hoje embaixo. */
+
 .ano__volta {
   margin: 0 0 0.35rem;
 }
@@ -7106,10 +7483,14 @@ a.filme__barra:focus-visible .filme__alvo {
   }
 }
 
+/* A quebra por grupo (B2, tarefa 4): "Sem área" / "Sem responsável" fica por último e em texto
+   suave, para não parecer um grupo da equipe; um número de atrasadas acima de zero leva a cor de
+   atrasada da legenda do ciclo. A tabela rola dentro da caixa numa tela estreita. */
 .portfolio__grupos {
   min-width: 34rem;
 }
 
+/* `.tabela th/td` alinha à esquerda com mais especificidade que `.tabela__numero`. */
 .portfolio__grupos .tabela__numero {
   text-align: right;
 }
@@ -7144,6 +7525,16 @@ a.filme__barra:focus-visible .filme__alvo {
     box-shadow: none;
   }
 }
+
+/* Impressão para o Comitê (B2, tarefa 5). Na tela, "Imprimir para o Comitê" fica na linha do
+   título (U2). Ele nasce `hidden` e o gestao.js o mostra: `.pilula` e `.botao` definem `display`,
+   então o atributo precisa desta regra para valer.
+   No papel: sem menu (bloco de impressão do topo), sem filtros, sem botões, sem os links de
+   navegação do cartão e sem o <details> da tabela (fechado, imprimiria só o "Ver o filme em
+   tabela"). Cartão, faixa de totais, raia do filme e tabela de grupos não se partem entre
+   páginas. `print-color-adjust: exact` mantém a faixa creme do prazo, as barras e as bordas
+   coloridas dos contadores: sem ele o navegador pode imprimir só o contorno (fonte no ADR do
+   B2). */
 
 [data-imprimir][hidden] {
   display: none;
@@ -7192,6 +7583,13 @@ a.filme__barra:focus-visible .filme__alvo {
   }
 }
 
+
+/* B4 Integrações ------------------------------------------------------------ */
+
+/* Quatro painéis da demonstração (U1). Na tela larga, a API ocupa a largura toda (cada
+   operação numa linha), Exportações e Eventos de saída ficam lado a lado e Adaptadores
+   embaixo. A ordem do documento, e com ela a do Tab e do leitor de tela, continua a da
+   especificação. */
 .integracoes-topo {
   margin-bottom: 0.9rem;
 }
@@ -7219,6 +7617,7 @@ a.filme__barra:focus-visible .filme__alvo {
   }
 }
 
+/* Uma linha de texto dentro do painel, alinhada ao título. */
 .integracoes__linha {
   margin: 0;
   padding: 0 1rem 0.5rem;
@@ -7229,6 +7628,7 @@ a.filme__barra:focus-visible .filme__alvo {
   color: var(--cor-texto-suave);
 }
 
+/* Seção vazia: uma linha, como em Hoje. */
 .integracoes__vazia {
   margin: 0;
   padding: 0.1rem 1rem 0.65rem;
@@ -7240,6 +7640,7 @@ a.filme__barra:focus-visible .filme__alvo {
   overflow-x: auto;
 }
 
+/* Tabelas da demonstração: cabeçalho em caixa alta miúda sobre o creme, linhas compactas. */
 .integracoes__tabela {
   font-size: 0.84rem;
 }
@@ -7291,6 +7692,7 @@ a.pilula {
   font-size: 0.85rem;
 }
 
+/* Retransmitir (admin): destino e botão numa linha, a consequência embaixo. */
 .integracoes__retransmitir {
   display: flex;
   flex-wrap: wrap;
@@ -7324,6 +7726,7 @@ a.pilula {
   color: var(--cor-texto-suave);
 }
 
+/* Exportações para BI: o dicionário de dados fica fechado até alguém abrir. */
 .integracoes__dicionario {
   margin: 0 1rem 0.75rem;
   font-size: 0.85rem;
@@ -7344,6 +7747,7 @@ a.pilula {
   margin-top: 0.75rem;
 }
 
+/* O nome da coluna é o que se digita no Power BI: inteiro numa linha na tela larga. */
 .integracoes__colunas th code {
   white-space: nowrap;
 }
@@ -7352,6 +7756,7 @@ a.pilula {
   text-align: left;
 }
 
+/* Situação de um adaptador: os mesmos pares AA da situação das ocorrências. */
 .integracoes__estado {
   display: inline-block;
   padding: 0.05rem 0.55rem;
@@ -7376,6 +7781,7 @@ a.pilula {
   background: var(--estado-dispensada-bg);
 }
 
+/* O popover "Como ler esta tela": um título por painel. */
 .ajuda__subtitulo {
   margin: 1rem 0 0.35rem;
   font-size: 1rem;
@@ -7387,6 +7793,8 @@ a.pilula {
   max-width: 75ch;
 }
 
+/* A lista de eventos dentro do painel: duas linhas por evento (o que é e quando, à esquerda;
+   a situação e o link, à direita; os ids embaixo), que empilham abaixo de 48rem. */
 .saida__lista {
   list-style: none;
   margin: 0;
@@ -7505,6 +7913,7 @@ a.pilula {
   }
 }
 
+/* Abaixo de 40rem cada linha vira um cartão: o nome da coluna antes do valor. */
 @media (max-width: 40rem) {
   .integracoes__tabela thead {
     position: absolute;
@@ -7565,6 +7974,8 @@ a.pilula {
     font-size: 0.78rem;
   }
 }
+
+/* B7 Revisão */
 
 .revisao-cartoes {
   display: grid;
@@ -7664,6 +8075,10 @@ a.pilula {
   color: var(--selo-caducou-fg);
 }
 
+/* B7 Revisão: a página de um contrato (tarefa 2). Tudo o que muda com uma resposta
+ * mora em #fila; o item leva tabindex="-1" para receber o foco de "#item-<chave>". */
+
+/* O selo como link (tela Obrigação): sublinhado para dizer que leva a algum lugar. */
 a.selo {
   text-decoration: underline;
   text-underline-offset: 0.15em;
@@ -7678,6 +8093,8 @@ a.selo:hover {
   padding-top: 0.75rem;
 }
 
+/* `minmax(0, 1fr)`: sem ele a coluna implícita cresce até a largura natural das abas e a página
+ * rola de lado a 390 px; as abas rolam dentro delas (`.abas__lista`). */
 .revisao-fila {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -7700,6 +8117,7 @@ a.selo:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* A fração à esquerda e as partes à direita, numa linha; abaixo de 48rem, uma sobre a outra. */
 .revisao-verificacao__linha {
   display: flex;
   flex-wrap: wrap;
@@ -7873,6 +8291,9 @@ a.selo:hover {
   }
 }
 
+/* B7 Revisão: reconfirmar em lote (tarefa 3). O formulário do lote fica na barra do contador;
+ * as caixas ficam em cada item, ligadas a ele pelo atributo `form`. */
+
 .revisao-lote {
   display: flex;
   flex-wrap: wrap;
@@ -7939,6 +8360,9 @@ a.selo:hover {
     padding: 0.75rem;
   }
 }
+
+/* B7 Revisão: opcionalidades e trechos dispensados (tarefa 4). "A leitura está certa" é um
+ * botão; "É outra coisa" abre, no próprio item, o formulário com classe, frase e motivo. */
 
 .revisao-item__tipo {
   padding: 0.1rem 0.5rem;
@@ -8007,6 +8431,10 @@ a.selo:hover {
   border-width: 2px;
 }
 
+/* B7 Revisão: contestáveis (tarefa 5). As leituras independentes ficam lado a lado, uma
+ * coluna por leitura, e empilham numa tela estreita; cada coluna mostra só os campos em que
+ * as leituras divergem, para que a diferença salte aos olhos. */
+
 .revisao-leituras {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
@@ -8073,6 +8501,9 @@ a.selo:hover {
   border-color: var(--cor-perigo);
   border-width: 2px;
 }
+
+/* B7 Revisão: exportar para o pipeline (tarefa 6). Caminhos de arquivo quebram em qualquer ponto
+ * para caber a 390 px; o LEIA-ME mantém as quebras de linha do arquivo e rola sozinho. */
 
 .exportar-tabela__caminho,
 .exportacao-pasta code,
@@ -8160,6 +8591,11 @@ a.selo:hover {
   outline-offset: 2px;
 }
 
+/* B7 Revisão: Acompanhamento na tela Obrigação (tarefa 7). O estado fica num cartão com uma
+ * faixa à esquerda, verde na agenda e de aviso fora dela (a faixa só reforça: o texto diz o
+ * estado). "Tirar da agenda" abre num <details>, que funciona com teclado e sem JavaScript, com
+ * o mesmo resumo em forma de botão de "É outra coisa" na Revisão. */
+
 .acompanhamento__cartao {
   max-width: 48rem;
   padding: 0.75rem 1rem;
@@ -8226,6 +8662,8 @@ a.selo:hover {
   border-width: 2px;
 }
 
+/* B7 Revisão no estilo da demonstração (U1): o topo de Hoje, painéis com o título pequeno no alto,
+ * as filas nas abas do Contrato e as explicações no "?" (`ajuda_da_revisao`). */
 .revisao-migalha {
   margin: 0 0 0.25rem;
 }
@@ -8259,6 +8697,9 @@ a.selo:hover {
   margin: 0 0 0.75rem;
 }
 
+/* O texto oculto da pílula ("sem resposta") tem `position: absolute`; sem um bloco de contenção
+ * dentro da lista que rola, ele escapa do recorte dela e alarga a página a 390 px (CSS Overflow 3:
+ * o recorte não vale para quem tem o bloco de contenção fora do elemento). */
 .revisao-abas .abas__lista {
   position: relative;
 }
@@ -8273,6 +8714,13 @@ a.selo:hover {
   margin: 0;
   color: var(--cor-texto-suave);
 }
+
+/* U2 Caixa de Entrada: categorias e solicitações na Agenda ------------------
+ * O selo de categoria abre a segunda linha da célula do dever, para o título ficar inteiro:
+ * contorno fino na cor do texto, para não disputar com o selo de situação (que é cheio). As
+ * três cores passam AA sobre branco. Os dois grupos de pílulas (quem cumpre, categoria) têm
+ * um fio entre eles, para não lerem como uma fileira só. "+ Nova entrada" e "Todas as
+ * solicitações" ficam ao lado do título, na mesma linha. */
 
 .filtros-hoje__grupo + .filtros-hoje__grupo {
   padding-left: 0.5rem;
@@ -8307,6 +8755,7 @@ a.selo:hover {
   color: var(--cor-perigo);
 }
 
+/* No celular o título, o "?", o botão e o link não cabem numa linha: quebram, sem rolar de lado. */
 .hoje-topo__titulo {
   flex-wrap: wrap;
 }
@@ -8320,6 +8769,12 @@ a.selo:hover {
   font-size: 0.82rem;
   white-space: nowrap;
 }
+
+/* U2 Performance e o Portfólio mais leve -----------------------------------
+ * As duas telas abrem como a Caixa de Entrada: título em serifa, "?" e "Situação em" numa linha,
+ * os filtros em pílulas à direita. Performance: a faixa de totais (do B2) na largura toda e,
+ * embaixo, o previsto por ano ao lado da quebra por grupo, dois painéis da demonstração. O
+ * Portfólio mantém `<h1>` sem classe (o B2 o lê assim) e recebe aqui o tamanho de `.titulo-tela`. */
 
 .portfolio__topo h1 {
   margin: 0;
@@ -8368,6 +8823,7 @@ a.selo:hover {
   text-transform: uppercase;
 }
 
+/* `.tabela th/td` alinha à esquerda com mais especificidade que `.tabela__numero`. */
 .performance .tabela .tabela__numero {
   text-align: right;
 }
@@ -8394,6 +8850,10 @@ a.selo:hover {
   }
 }
 
+/* U2 Riscos: as cartas da aba Riscos do contrato, de toda a carteira, numa lista só. Cada carta
+ * abre com o nome do contrato, link para a aba Riscos dele, numa linha pequena acima da cláusula.
+ * Com os dois tipos na tela, riscos e limites ficam lado a lado a partir de 64rem (uma carta por
+ * coluna); filtrada por um tipo, a seção ocupa a largura e as cartas fazem duas ou três colunas. */
 .tela-riscos .hoje-topo {
   margin-bottom: 0.9rem;
 }
@@ -8423,10 +8883,16 @@ a.selo:hover {
   color: var(--cor-primaria);
 }
 
+/* U2: a aba Extrator de cláusulas é a última da barra e tem pílula. O texto oculto dela
+ * (`.visualmente-oculto`, `position: absolute`) precisa de um bloco de contenção dentro da lista que
+ * rola, senão escapa do recorte e alarga a página a 390 px (o mesmo caso de `.revisao-abas`). */
 .nav__lista {
   position: relative;
 }
 
+/* U2 Extrator de cláusulas: Revisão, Importar rodada e Precisa de atenção são uma aba só, e cada
+ * tela delas abre com esta fileira de sub-abas. São pílulas da demonstração (`.pilula`) em forma de
+ * link: a atual cheia de verde, as outras em branco. Rola de lado no celular, sem alargar a página. */
 .extrator-abas {
   margin: 0 0 0.75rem;
 }
@@ -8478,6 +8944,8 @@ a.selo:hover {
   color: var(--cor-primaria);
 }
 
+/* B6 Acompanhamento ------------------------------------------------------ */
+/* A linha "Nesta página" no alto da Obrigação: atalhos para as seções, numa linha. */
 .nesta-pagina {
   display: flex;
   flex-wrap: wrap;
@@ -8490,6 +8958,8 @@ a.selo:hover {
   color: var(--cor-texto-suave);
 }
 
+/* Tarefas: a seção que a Obrigação (e depois a Ocorrência) hospeda. Tabela compacta como a
+ * Agenda de Hoje (U1), formulário numa linha só a 1440 px. */
 .tarefas__titulo {
   display: flex;
   align-items: center;
@@ -8515,6 +8985,8 @@ a.selo:hover {
   font-size: 0.86rem;
 }
 
+/* `thead th` empata com `.tabela thead th` (A4) e, mais abaixo no arquivo, vence: o cabeçalho
+ * fica o da Agenda de Hoje, não o verde de borda dupla das tabelas de cadastro. */
 .tarefas__tabela thead th {
   padding: 0.4rem 0.75rem;
   font-size: 0.6875rem;
@@ -8627,6 +9099,7 @@ a.selo:hover {
   margin: 0.5rem 0;
 }
 
+/* Detalhe de uma tarefa. */
 .tarefa__descricao {
   margin: 1rem 0 0;
   white-space: pre-line;
@@ -8661,12 +9134,14 @@ a.selo:hover {
   font-size: 0.9rem;
 }
 
+/* O botão Concluir de cada linha da seção. */
 .tarefas__col-acao { width: 7.5rem; }
 
 .tarefas__acao form {
   margin: 0;
 }
 
+/* As ações do detalhe: o passo natural primeiro, o resto recolhido. */
 .tarefa__aviso {
   margin: 0 0 0.75rem;
 }
@@ -8716,6 +9191,8 @@ a.selo:hover {
   margin-top: 0.5rem;
 }
 
+/* A lista /tarefas: pílulas de situação como links, a escolhida em verde (como a pílula
+ * marcada dos filtros de Hoje), e os painéis de Hoje. */
 .pilula[aria-current="true"] {
   background: var(--cor-primaria);
   border-color: var(--cor-primaria);
@@ -8740,6 +9217,8 @@ a.pilula:focus-visible {
   margin: 0.6rem 0 0.75rem;
 }
 
+/* Links das linhas de tarefa e de Minhas: a cor do texto, sublinhado só no foco e no passar
+ * do mouse, como o dever na Agenda. */
 .tarefas__tabela a,
 .minhas__item a {
   color: inherit;
@@ -8765,6 +9244,7 @@ a.pilula:focus-visible {
   margin: 0;
 }
 
+/* Abaixo de 48rem a tabela de tarefas vira cartões, com o nome da coluna antes do valor. */
 @media (max-width: 48rem) {
   .tarefas__tabela,
   .tarefas__tabela tbody,
@@ -8790,7 +9270,7 @@ a.pilula:focus-visible {
     border-bottom: 0;
   }
 
-  
+  /* Rótulo e valor lado a lado: um cartão de seis campos cabe em seis linhas curtas. */
   .tarefas__tabela td {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
@@ -8818,6 +9298,9 @@ a.pilula:focus-visible {
   }
 }
 
+/* Evidências (B6): a lista da seção que Obrigação, Ocorrência e Tarefa hospedam. Um item por
+ * linha, compacto: nome, tipo, de que trata; quem e quando embaixo, em letra menor. Anexar e
+ * Retirar ficam recolhidos em <details>, como Cancelar na tarefa. */
 .evidencias__lista {
   margin: 0 0 0.75rem;
   padding: 0;
@@ -8870,6 +9353,8 @@ a.pilula:focus-visible {
   text-decoration: line-through;
 }
 
+/* Os documentos de um evento numa linha de tabela (S7, `_evento_documentos.html`): o nome de um
+   arquivo ou uma URL inteira não estoura a coluna a 390 px. */
 .evento-documentos {
   overflow-wrap: anywhere;
 }
@@ -8932,6 +9417,9 @@ a.pilula:focus-visible {
   background: var(--cor-cartao);
 }
 
+/* Comentários (B6): a conversa de um alvo, a mais antiga em cima. Quem e quando numa linha
+ * pequena, o texto com as quebras de linha que a pessoa escreveu; Ocultar recolhido, como
+ * Retirar na evidência. O formulário fica embaixo da lista, numa linha a 1440 px. */
 .comentarios__lista {
   margin: 0 0 0.75rem;
   padding: 0;
@@ -8989,6 +9477,8 @@ a.pilula:focus-visible {
   margin: 0;
 }
 
+/* Responsável e substituto lado a lado (B6): as duas vagas que a Obrigação hospeda no
+ * cabeçalho e em cada marco. Numa tela estreita, uma embaixo da outra. */
 .equipe-do-alvo {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
@@ -9001,6 +9491,7 @@ a.pilula:focus-visible {
   min-width: 0;
 }
 
+/* "N escaladas" dentro do contador Atrasadas de Hoje: um link discreto, como a linha da cura. */
 .contador__sub--link {
   text-decoration: none;
 }
@@ -9010,6 +9501,7 @@ a.pilula:focus-visible {
   text-decoration: underline;
 }
 
+/* Escalonamento: dois painéis com a tabela compacta da Agenda de Hoje. */
 .escalonamento__barra {
   display: flex;
   flex-wrap: wrap;
@@ -9043,6 +9535,7 @@ a.pilula:focus-visible {
   color: inherit;
 }
 
+/* No papel, para o Comitê: só a situação e os grupos, sem filtros, botões nem a coluna Mais. */
 @media print {
   .tela-escalonamento .filtros-hoje,
   .tela-escalonamento .ajuda-botao,
@@ -9065,6 +9558,8 @@ a.pilula:focus-visible {
   }
 }
 
+/* Riscos ligados (B6): a lista da Obrigação, no formato das evidências. O selo Equipe é o par do
+ * selo IA do A2, na cor da equipe (a de "alterado"); o trecho citado em letra de citação. */
 .riscos__cabeca {
   display: flex;
   align-items: center;
@@ -9146,15 +9641,26 @@ a.pilula:focus-visible {
   background: var(--selo-alterado-bg);
 }
 
+/* A aba Tarefas do Contrato: a seção do contrato inteiro e, embaixo, o link para a lista. */
 .contrato-tarefas__lista {
   margin: 0.75rem 0 0;
   font-size: 0.86rem;
 }
 
+/* B8 Admin ------------------------------------------------------------------
+ * As abas do Admin na linguagem do Contrato (B1): título em serifa com o "?", a barra de
+ * abas `.abas` com a contagem em pílula, seções em `.painel`, tabelas compactas com o
+ * cabeçalho da Agenda. Saúde é uma grade de quatro painéis baixos, que cabe em 1440 x 900;
+ * abaixo de 64rem vira duas colunas e, no celular, uma. Os sinais usam os pares de estado
+ * que já passam AA (`--estado-*`), sem cor nova. */
+
 .admin__topo {
   margin-bottom: 0.35rem;
 }
 
+/* A barra de abas do Contrato (aba atual sublinhada em verde-claro). Escrita quando o bloco do
+ * Contrato ainda não desfazia as pílulas da Caixa (B5); desde o W2D ele desfaz, e estas regras
+ * repetem as dele (P-40 em `docs/gestao/PENDENCIAS.md`). */
 .admin__abas .abas__link {
   padding: 0.55rem 1rem 0.5rem;
   color: var(--cor-texto-suave);
@@ -9179,6 +9685,7 @@ a.pilula:focus-visible {
   background: var(--cor-aba-contagem-fundo);
 }
 
+/* O cabeçalho de linha de uma tabela do Admin é texto da linha, não título de coluna. */
 .admin__conteudo .ocorrencias--compacta tbody th {
   padding: 0.4rem 0.75rem;
   font-size: inherit;
@@ -9244,6 +9751,8 @@ a.pilula:focus-visible {
   min-width: 0;
 }
 
+/* O caminho quebra nas barras (o modelo põe um <wbr> depois de cada uma), nunca no meio de um
+ * nome de pasta, a não ser que um nome sozinho não caiba (C2, achado do B8). */
 .admin-dados__caminho {
   font-size: 0.8rem;
   overflow-wrap: break-word;
@@ -9256,6 +9765,7 @@ a.pilula:focus-visible {
   color: var(--cor-texto-suave);
 }
 
+/* Sinal de estado numa pílula: ok em verde, problema em vermelho, neutro em cinza. */
 .admin-sinal {
   display: inline-block;
   padding: 0 0.55rem;
@@ -9335,11 +9845,13 @@ a.pilula:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* "Fazer cópia agora" no topo do quadro, com a mesma folga do título. */
 .admin-copias__acao {
   align-self: center;
   margin: 0.4rem 1rem 0.3rem;
 }
 
+/* O comando de restaurar: um clique seleciona a linha inteira, para copiar sem arrastar. */
 .admin-comando {
   display: block;
   padding: 0.35rem 0.5rem;
@@ -9351,6 +9863,8 @@ a.pilula:focus-visible {
   border-radius: 4px;
 }
 
+/* Caixa de erros (tarefa 3): as pílulas de filtro são as da Caixa de Entrada (`.abas`), com o
+ * filtro atual em `aria-current="true"` (o `page` é do menu e da aba do Admin). */
 .admin-erros__filtros {
   margin: 0;
   border-bottom: 0;
@@ -9402,6 +9916,7 @@ a.pilula:focus-visible {
   font-size: 0.86rem;
 }
 
+/* O grupo e o formulário lado a lado em 1440; um embaixo do outro abaixo de 64rem. */
 .admin-erro {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -9440,6 +9955,7 @@ a.pilula:focus-visible {
   justify-self: start;
 }
 
+/* Procurar por id do pedido: rótulo, campo e botão numa linha. */
 .admin-pedido__form {
   display: flex;
   flex-wrap: wrap;
@@ -9458,6 +9974,9 @@ a.pilula:focus-visible {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
+/* Auditoria (tarefa 4): os dois filtros, o botão e as páginas numa barra só; cada linha da tabela
+ * numa linha de texto, para caberem 14 em 1440 x 900. Os detalhes compridos terminam em reticências
+ * e aparecem inteiros no `title`. */
 .admin-auditoria__barra {
   display: flex;
   flex-wrap: wrap;
@@ -9566,6 +10085,13 @@ a.pilula:focus-visible {
   }
 }
 
+/* B8 O que mudou e Privacidade ---------------------------------------------
+ * Duas telas de leitura na linguagem do Admin: título em serifa com o "?", seções em `.painel`.
+ * O que mudou: uma seção por versão num <details>, o título no <summary>, a lista em corpo de
+ * texto. Privacidade: a tabela de três colunas que, no celular, vira um bloco por dado. Só pares
+ * de cor que já passam AA (`--estado-feita-*`, `--cor-texto-suave` sobre o fundo); nenhuma cor
+ * nova. O rodapé ganha os links "O que mudou" e "Privacidade" na cor do próprio rodapé. */
+
 .rodape__link {
   color: var(--cor-texto-suave);
 }
@@ -9599,6 +10125,7 @@ a.pilula:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* `display: flex` tira o triângulo do <summary>; a seta abaixo o repõe e gira quando abre. */
 .novidades__resumo {
   display: flex;
   flex-wrap: wrap;
@@ -9764,6 +10291,11 @@ a.pilula:focus-visible {
   }
 }
 
+/* Entrar, o passo do código, o primeiro acesso e o Microsoft simulado: dois nomes repetidos
+ * mais adiante nesta folha desfaziam o formulário do A4 no cartão estreito. O `.formulario` em
+ * coluna flexível, com caixa própria, encolhia cada campo ao tamanho do rótulo, e o `.campo` da
+ * ficha da obrigação (A2) o partia em duas colunas: a caixa do login ficava com uns 20 px. No
+ * cartão vale o desenho do A4: sem caixa dentro da caixa, rótulo em cima e campo na largura toda. */
 .entrada__cartao .formulario {
   display: grid;
   gap: 1rem;
@@ -9781,6 +10313,12 @@ a.pilula:focus-visible {
   padding: 0;
   border-top: 0;
 }
+
+/* B8 PWA ---------------------------------------------------------------------
+ * O aviso "Nova versão. Recarregar": uma faixa pequena no canto de baixo, no verde do topo, com
+ * o botão claro do topo. A região existe vazia em toda página e só aparece com conteúdo.
+ * A página fora do ar (static/offline.html): o topo verde e um painel só. Pares de cor já
+ * medidos (`--cor-sobre-primaria` sobre `--cor-primaria`); nenhuma cor nova. */
 
 .nova-versao:empty {
   display: none;
@@ -9857,6 +10395,15 @@ a.pilula:focus-visible {
   white-space: nowrap;
 }
 
+/* D2 Sobre e arquitetura ----------------------------------------------------
+ * Tela compacta na linguagem do U1: título em serifa com o "?", a linha da versão em cinza, e duas
+ * colunas a partir de 64rem (7/10 o mapa e o diagrama, 3/10 a prontidão). Cada grupo da prontidão
+ * é um <details> com a contagem numa pílula, e cada item uma linha: o rótulo e o detalhe em cinza,
+ * cortado com reticências na tela larga (o texto inteiro fica no `title`). Abaixo de 64rem tudo
+ * empilha e o detalhe quebra linha; abaixo de 48rem a tabela do mapa vira um bloco por peça. Só
+ * pares de cor que já passam AA (`--cor-texto` e `--cor-texto-suave` sobre o cartão e o fundo,
+ * `--cor-cabecalho-tabela-texto` sobre `--cor-cabecalho-tabela`); nenhuma cor nova. */
+
 .sobre__topo {
   margin-bottom: 0.75rem;
 }
@@ -9902,6 +10449,8 @@ a.pilula:focus-visible {
   min-width: 0;
 }
 
+/* O diagrama: as pílulas de vista e o link para baixar numa linha, a imagem embaixo. O SVG tem
+ * 960 x 520 e encolhe com a coluna, sem passar do tamanho dele. */
 .sobre__diagrama {
   padding: 0.6rem 0.9rem 0.75rem;
 }
@@ -9942,6 +10491,8 @@ a.pilula:focus-visible {
   color: var(--cor-texto-suave);
 }
 
+/* `display: flex` tira o triângulo do <summary>; a seta abaixo o repõe e gira quando abre, como
+ * em O que mudou. */
 .sobre__resumo {
   display: flex;
   align-items: center;
@@ -10020,6 +10571,9 @@ details[open] > .sobre__resumo::before {
   color: var(--cor-texto-suave);
 }
 
+/* Na tela larga, um item numa linha só, para que as duas vistas caibam numa tela. O item recebe
+ * foco (tabindex) e, com o foco ou o mouse em cima, quebra linha e mostra o texto inteiro: o
+ * `title` sozinho não chega pelo teclado nem pelo toque (C2, achado do D2). */
 @media (min-width: 64rem) {
   .sobre__item {
     overflow: hidden;
@@ -10062,6 +10616,7 @@ details[open] > .sobre__resumo::before {
   color: var(--cor-primaria);
 }
 
+/* O nome da porta é um nome de código: inteiro, numa linha. */
 .sobre__tabela td:last-child code {
   white-space: nowrap;
   overflow-wrap: normal;
@@ -10071,6 +10626,7 @@ details[open] > .sobre__resumo::before {
   color: var(--cor-texto-suave);
 }
 
+/* Abaixo de 48rem cada peça do mapa vira um bloco: o nome da coluna antes do valor. */
 @media (max-width: 48rem) {
   .sobre__tabela thead {
     position: absolute;
@@ -10112,6 +10668,9 @@ details[open] > .sobre__resumo::before {
   }
 }
 
+/* W2D: um motivo do passe 5 dito em palavras simples (`_motivo.html`). Com o texto do cálculo na
+ * dica (`title`), um sublinhado pontilhado avisa que há mais ao passar o mouse; a cor e o tamanho
+ * são os de quem o contém. */
 .motivo[title] {
   text-decoration: underline dotted;
   text-decoration-color: var(--cor-texto-suave);
@@ -10119,6 +10678,10 @@ details[open] > .sobre__resumo::before {
   cursor: help;
 }
 
+/* W2D: o índice dos grupos no alto da aba Obrigações (`_contrato_aba_obrigacoes.html`). Uma pílula
+ * por grupo, na ordem da ficha: as seis cabem numa linha a 1440 px e quebram em linhas na tela
+ * estreita, sem rolar para os lados. O grupo com linhas é um link para o quadro; o vazio é texto,
+ * com a borda tracejada e sem a mudança do passar o mouse. */
 .indice-grupos {
   margin-bottom: 0.75rem;
 }
@@ -10147,6 +10710,9 @@ details[open] > .sobre__resumo::before {
   color: var(--cor-texto-suave);
 }
 
+/* ───────── C3/C4: documentos do contrato (aditivos, acessórios) ─────────
+ * A aba Documentos, o selo na tela Obrigação, a marca na agenda, o formulário Adicionar documento
+ * e "O que este documento muda" na prévia de Importar rodada. */
 .documentos__topo {
   display: flex;
   flex-wrap: wrap;
@@ -10361,6 +10927,7 @@ details[open] > .sobre__resumo::before {
   margin: 1rem 0;
 }
 
+/* ───────── Revisão da leitura: a folha de revisão hospedada (iframe sandbox) ───────── */
 .folha-revisao__topo {
   display: flex;
   flex-wrap: wrap;
@@ -10375,6 +10942,7 @@ details[open] > .sobre__resumo::before {
   color: var(--cor-texto-suave);
 }
 
+/* O aviso de rascunho não guardado fica sempre no DOM (aria-live), e só aparece com texto. */
 .folha-revisao__rascunho-aviso:empty {
   display: none;
 }
@@ -10401,6 +10969,7 @@ details[open] > .sobre__resumo::before {
   gap: 0.35rem;
 }
 
+/* Respostas da folha: o envio do arquivo de respostas e a prévia dele (aba Revisão da leitura). */
 .folha-revisao__envio {
   margin: 0.5rem 0 1rem;
 }
@@ -10410,6 +10979,10 @@ details[open] > .sobre__resumo::before {
   gap: 0.75rem;
 }
 
+/* ───────── S8 Linha do tempo: a aba do contrato com o histórico, um painel por mês ─────────
+ * Cada item numa linha na tela larga: a hora, o tipo, o título com o detalhe e quem fez. Abaixo
+ * de 48rem a hora e o tipo ficam numa linha, o texto e o autor embaixo, sem rolar para os lados.
+ * O chip do tipo usa o par cinza da situação dispensada, que já passa AA. */
 .linha-do-tempo > .painel + .painel {
   margin-top: 0.75rem;
 }
@@ -10501,7 +11074,8 @@ details[open] > .sobre__resumo::before {
 }
 
 @media (max-width: 48rem) {
-  
+  /* S10: as nove pílulas do filtro numa fileira só, que rola de lado dentro do próprio formulário;
+   * o grupo encolhe até a largura da tela (`min-width: 0` no item flex e no fieldset). */
   .linha-do-tempo__filtros {
     flex-wrap: nowrap;
   }
@@ -10531,6 +11105,11 @@ details[open] > .sobre__resumo::before {
   }
 }
 
+/* S1: estados do dia a dia --------------------------------------------------
+ * Os chips dos dois estados abertos novos, com os pares de :root. O segundo marcador
+ * (`ciclo.marcador`: "Aguardando: <quem>", "Em andamento", "Prazo renegociado") vai ao lado do
+ * chip da situação: contorno em vez de fundo, para não parecer uma segunda situação. Fora da Agenda
+ * ele quebra em linhas e se lê inteiro (S12, decisão 8); na Agenda corta com reticências (abaixo). */
 .chip--estado-aguardando_terceiro {
   color: var(--estado-espera-fg);
   background: var(--estado-espera-bg);
@@ -10541,6 +11120,12 @@ details[open] > .sobre__resumo::before {
   background: var(--estado-renegociado-bg);
 }
 
+/* O contorno é um `outline` para dentro, não uma borda: outline não ocupa espaço, então o marcador
+ * tem a altura do chip da situação. Na linha da Caixa ele é uma terceira linha de chip, sem
+ * preenchimento vertical (`.ocorrencias--agenda .chip`), e uma borda somaria 2 px a cada uma das
+ * oito linhas (critério 17 do S1). Na página da ocorrência o nome de um cartório inteiro passa da
+ * coluna de 157 px, então ali o marcador quebra, também no meio de uma palavra longa (S12, achado da
+ * simulação do S10). */
 .chip--marcador {
   vertical-align: bottom;
   white-space: normal;
@@ -10551,6 +11136,9 @@ details[open] > .sobre__resumo::before {
   color: var(--estado-dispensada-fg);
 }
 
+/* S12, decisão 9: o marcador que diz com quem é um botão, com a caixa do chip. O botão do navegador
+ * traz borda, margem, fonte do sistema e texto centrado; aqui fica só o chip. O foco troca o contorno
+ * fino por um anel de 2 px, e o passar do mouse engrossa o contorno por dentro (sem cor nova). */
 button.chip--marcador {
   margin: 0;
   border: 0;
@@ -10569,6 +11157,9 @@ button.chip--marcador:focus-visible {
   outline-offset: 1px;
 }
 
+/* O texto inteiro, num cartão pequeno na camada do topo. Sem âncora: o popover fica no centro da
+ * janela, a posição que o navegador dá a todo `[popover]`, e nunca sai dela nem faz a página crescer
+ * (U1). Clique fora, toque fora e Esc o fecham. */
 .marcador-inteiro {
   max-width: min(28rem, calc(100vw - 2rem));
   padding: 0.75rem 1rem;
@@ -10584,11 +11175,17 @@ button.chip--marcador:focus-visible {
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
 }
 
+/* No Histórico do detalhe: com quem ou a data combinada, numa linha antes do motivo. */
 .historico-ocorrencia__detalhe {
   display: block;
   font-weight: 600;
 }
 
+/* Na Agenda o marcador é secundário: a letra do selo de categoria e um preenchimento lateral menor,
+ * para que "Prazo renegociado" caiba inteiro na coluna Situação de 8,5rem. Alargar a coluna não dá:
+ * meio rem a mais corta o nome da obrigação a 1280 px (J2). Só o nome de com quem corta, numa linha
+ * de no máximo 18ch com reticências (menos que a coluna); o botão dele abre o texto inteiro
+ * (decisão 9 do S12), e o `title` e o DOM o guardam. */
 .ocorrencias--agenda .chip--marcador {
   max-width: 18ch;
   overflow: hidden;
@@ -10598,6 +11195,11 @@ button.chip--marcador:focus-visible {
   padding: 0 0.25rem;
 }
 
+/* S7 Página do evento (`evento.html`). A nota ocupa a fileira inteira dos dados: numa coluna de
+ * 14rem uma nota de duas frases quebrava em cinco linhas e esticava a fileira toda. Nem o cartão
+ * nem a seção de evidências, a última da página, deixam margem sobrando embaixo. Assim um evento
+ * com três documentos e cinco obrigações cabe em 1440 x 900 com folga para uma linha quebrada
+ * (critério 12 do S7, ADR U1). */
 .evento__ficha {
   margin-bottom: 1.5rem;
 }
@@ -10614,6 +11216,11 @@ button.chip--marcador:focus-visible {
   margin-bottom: 0;
 }
 
+/* Os outros nomes de um evento (S10, achado da simulação). Onze nomes de um grupo do passe 5 numa
+ * coluna de 14rem quebravam em onze linhas e empurravam as evidências para baixo da dobra. Acima de
+ * `TETO_DOS_OUTROS_NOMES` o servidor marca a célula `--recolhidos`: o texto fica em duas linhas, como
+ * o nome do evento em Aguardando evento, e "Ver todos os nomes" abre a lista na fileira inteira, no
+ * lugar do texto cortado. Sem a marca não há corte, então nenhum nome fica escondido sem a revelação. */
 .evento__apelidos--recolhidos .evento__apelidos-texto {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -10651,6 +11258,17 @@ button.chip--marcador:focus-visible {
   content: ", ";
 }
 
+/* S2 Pôr em dia em lote (`adr/S2-lote.md`, decisões 10 e 11). Nenhuma coluna nova (U1): a caixa entra
+ * na célula "Vence em", antes da data. A data ocupa 78 px dos 80 px que a coluna de 6,5rem deixa, e o
+ * nome da obrigação não tem um pixel a dar: a 1280 px ele precisa dos 342 px que tem para caber em
+ * duas linhas (J2, `test_caixa_nome_legivel.py`). Com o lote desenhado (`.agenda__rolagem--lote`, só
+ * para quem pode `operar`) a coluna das ações, onde "Marcar entregue" e "Mais" usam 175 dos 192 px,
+ * passa meio rem à coluna da data, que fica com 7rem. A célula da data troca o recuo: 1,5rem à
+ * esquerda, a calha onde a caixa fica pendurada por uma margem negativa, e 0,375rem à direita (o
+ * nome tem o recuo dele). Sobram 82 px para os 78 da data, e as datas de Atrasadas e de Próximos
+ * continuam alinhadas. No cartão do celular a caixa fica antes da data, na linha dela. "Marcar todas"
+ * e "Em lote…" dividem a linha do título de Atrasadas, na altura dela; o painel é um popover, na
+ * camada do topo, então a página não cresce. */
 @media (min-width: 48.01rem) {
   .agenda__rolagem--lote .ocorrencias--caixa .col-data { width: 7rem; }
   .agenda__rolagem--lote .ocorrencias--caixa .col-acoes { width: 13rem; }
@@ -10680,6 +11298,7 @@ button.chip--marcador:focus-visible {
   outline-offset: 2px;
 }
 
+/* O título de Atrasadas e, à direita, os dois controles, numa faixa com o fundo e a borda do título. */
 .lote-barra {
   display: flex;
   align-items: center;
@@ -10715,7 +11334,9 @@ button.chip--marcador:focus-visible {
   line-height: 1.4;
 }
 
-.lote-painel {
+/* O painel do lote: o formulário, numa caixa menor que a das legendas. */
+.lote-painel,
+.situacao-escolha {
   width: min(32rem, calc(100vw - 2rem));
   max-height: calc(100vh - 4rem);
   overflow: auto;
@@ -10727,8 +11348,59 @@ button.chip--marcador:focus-visible {
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
 }
 
-.lote-painel::backdrop {
+.lote-painel::backdrop,
+.situacao-escolha::backdrop {
   background: rgba(0, 0, 0, 0.35);
+}
+
+/* A escolha de situação da linha da Caixa (auditoria de 02/12/2026), no mesmo painel do lote. Ele
+ * mora numa célula que não quebra linha, então volta ao texto normal. */
+.situacao-escolha {
+  white-space: normal;
+  text-align: left;
+}
+
+.situacao-escolha__form .campo__rotulo {
+  display: block;
+}
+
+/* O número no título de Eventos que podem acontecer e de Sem prazo calculável (02/12/2026) leva o
+ * gancho dos contadores, mas tem a cara da contagem. */
+.contagem .contador__numero {
+  font: inherit;
+  color: inherit;
+}
+
+.situacao-escolha__titulo {
+  margin: 0;
+  font-weight: 600;
+}
+
+.situacao-escolha__dever {
+  margin: 0.25rem 0 1rem;
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+.situacao-escolha__form .campo__entrada {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.situacao-escolha__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.situacao-escolha__outras {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0 0;
+  border-top: 1px solid var(--cor-borda);
+  list-style: none;
+  display: grid;
+  gap: 0.4rem;
 }
 
 .lote-painel__titulo {
@@ -10750,6 +11422,9 @@ button.chip--marcador:focus-visible {
   color: var(--cor-texto-suave);
 }
 
+/* O `.campo` da ficha da Obrigação (A2) parte rótulo e valor em duas colunas e deixaria o motivo com
+ * uns 140 px; no painel vale o desenho do A4, como na Equipe e no Entrar: rótulo em cima, campo na
+ * largura toda, sem a borda e o recuo da ficha. */
 .lote-painel .campo {
   grid-template-columns: minmax(0, 1fr);
   gap: 0.3rem;
@@ -10767,6 +11442,7 @@ button.chip--marcador:focus-visible {
   gap: 0.5rem;
 }
 
+/* O resumo e a recusa no alto de Atrasadas, dentro da rolagem da Agenda. */
 .lote-resumo {
   margin: 0.5rem 1rem;
   font-size: 0.85rem;
@@ -10789,6 +11465,9 @@ button.chip--marcador:focus-visible {
   margin-left: 0.35rem;
 }
 
+/* S3 Faixa do tempo */
+/* As marcas da faixa da Caixa, uma por dia e raia, no traço da pílula da situação mais urgente
+   (agenda/faixa.py, GRUPO_DA_COR). Nenhum token novo: os sete --estado-*-fg das pílulas. */
 .faixa__marca--atraso {
   stroke: var(--estado-atrasada-fg);
 }
@@ -10817,19 +11496,20 @@ button.chip--marcador:focus-visible {
   stroke: var(--estado-dispensada-fg);
 }
 
+/* A faixa, uma grade só de cinco colunas (ADR S3, decisão 3): a cabeça (o título e "Em tabela") ·
+   nome · ponta de antes · desenho · ponta de depois. Cada fileira (o eixo e cada raia) herda as
+   quatro últimas por `subgrid`, então o x de Hoje é o mesmo em todas. 24 px por raia e nenhum vão
+   entre elas; o eixo só tem os rótulos, 14 px. A cabeça fica AO LADO das fileiras, nunca acima: o
+   botão tem 24 px de alvo, e numa fileira própria acima dos nomes ele custava 10 px a mais que o eixo.
+   Desde a auditoria de 02/12/2026 a faixa fica embaixo da Agenda, com os vãos de sempre. */
 .faixa {
   flex: none;
   display: grid;
   grid-template-columns: min-content 10rem 2rem minmax(0, 1fr) 2rem;
   column-gap: 0.5rem;
-  margin: 0 0 0.8rem;
+  margin: 1.25rem 0 0.8rem;  /* embaixo da grade da Agenda desde a auditoria de 02/12/2026 */
 }
 
-@media (min-width: 64.01rem) and (min-height: 36rem) {
-  .caixa-tela .faixa {
-    margin: -0.375rem 0 0.375rem;
-  }
-}
 
 .faixa__eixo,
 .faixa__raia {
@@ -10839,6 +11519,9 @@ button.chip--marcador:focus-visible {
   align-items: center;
 }
 
+/* A cabeça ocupa a primeira coluna ao lado do eixo e das seis raias (`RAIAS_NA_FAIXA` + 1 fileiras):
+   o título em cima, que quebra em duas linhas para a coluna ficar na largura do botão, e o botão
+   embaixo. Com menos raias as fileiras que sobram ficam vazias, de altura zero. */
 .faixa__cabeca {
   grid-column: 1;
   grid-row: 1 / span 7;
@@ -10865,10 +11548,14 @@ button.chip--marcador:focus-visible {
   grid-column: 3;
 }
 
+/* O eixo: só os rótulos, numa fileira de 14 px (a linha de base em y 11). */
 .faixa__desenho.faixa__desenho--eixo {
   height: 0.875rem;
 }
 
+/* O desenho: sem `viewBox`, a unidade é o px de CSS e o x é porcentagem da largura (decisão 2).
+   A altura vem daqui, nunca de `style=`. `overflow: visible` deixa inteira a marca do primeiro e do
+   último dia, que fica metade fora da borda; ela cai no vão da coluna, nunca fora da página. */
 .faixa__desenho {
   display: block;
   width: 100%;
@@ -10896,6 +11583,7 @@ button.chip--marcador:focus-visible {
   text-anchor: end;
 }
 
+/* Hoje como no filme do Portfólio: tracejado, na cor de "vence em breve". */
 .faixa__rotulo--hoje {
   fill: var(--estado-breve-fg);
   font-weight: 700;
@@ -10912,6 +11600,9 @@ button.chip--marcador:focus-visible {
   stroke-width: 1;
 }
 
+/* A marca: um traço grosso centrado no x, na cor do grupo (as regras acima, no `<a>`, herdadas
+   pelas duas linhas). O alvo do ponteiro é um traço largo e invisível: `pointer-events: stroke`
+   responde ao traço mesmo transparente. */
 .faixa__traco {
   stroke-width: 4;
 }
@@ -10927,6 +11618,8 @@ button.chip--marcador:focus-visible {
   stroke-width: 6;
 }
 
+/* O nome: link para a Caixa do contrato, uma linha só com reticências, o nome inteiro no `title`.
+   O alvo tem 24 px de altura (WCAG 2.2, 2.5.8). */
 .faixa__nome {
   display: block;
   min-width: 0;
@@ -10958,6 +11651,7 @@ button.chip--marcador:focus-visible {
   justify-content: flex-start;
 }
 
+/* O número das atrasadas de fora da janela, em vermelho, alvo de 24 x 24 px. */
 .faixa__numero {
   display: inline-flex;
   align-items: center;
@@ -10977,6 +11671,8 @@ button.chip--marcador:focus-visible {
   color: var(--cor-cabecalho-tabela-texto);
 }
 
+/* Abaixo de 48rem o nome ocupa a fileira inteira acima da raia, e somem os rótulos de mês e a data
+   do início, que não cabem entre o fim e Hoje (decisão 3). Os traços ficam. */
 @media (max-width: 48rem) {
   .faixa {
     grid-template-columns: 2rem minmax(0, 1fr) 2rem;
@@ -10990,7 +11686,7 @@ button.chip--marcador:focus-visible {
     grid-column: 1 / -1;
   }
 
-  
+  /* No telefone a cabeça volta a ser uma fileira acima do eixo, o título ao lado do botão. */
   .faixa__cabeca {
     grid-row: auto;
     flex-direction: row;
@@ -11012,6 +11708,8 @@ button.chip--marcador:focus-visible {
   }
 }
 
+/* "Em tabela", ao lado do título, na fileira do eixo: abre `#faixa-tabela` (decisão 10). Uma pílula
+   como o Fechar das legendas, com 24 px de alvo (WCAG 2.2, 2.5.8). */
 .faixa__abrir-tabela {
   flex: none;
   min-height: 1.5rem;
@@ -11031,6 +11729,7 @@ button.chip--marcador:focus-visible {
   border-color: var(--cor-destaque);
 }
 
+/* O popover da tabela: a moldura de `.ajuda` (fora do fluxo, rola por dentro). */
 .faixa-tabela__subtitulo {
   margin: 0 0 0.35rem;
   font-size: 0.95rem;
@@ -11056,10 +11755,12 @@ button.chip--marcador:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+/* O nome do contrato repetido na célula Obrigação: só no telefone, onde a coluna Contrato some. */
 .faixa-tabela__contrato {
   display: none;
 }
 
+/* A legenda da faixa no "?" (decisão 13): o mesmo traço das marcas, sobre o cartão da legenda. */
 .legenda-faixa {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
@@ -11082,6 +11783,13 @@ button.chip--marcador:focus-visible {
   height: 1.25rem;
 }
 
+/* No telefone a tabela continua tabela: este popover existe para o leitor de tela, e um Safari
+   anterior ao 17 tirava a semântica de uma tabela com o `display` trocado (ADR S3, decisão 10). Quatro
+   colunas não cabem em 390 px com um nome de contrato de verdade, então a coluna Contrato some inteira
+   (`display: none` na 2ª célula de cada linha; as outras não mudam de `display`) e o nome desce para a
+   segunda linha da célula Obrigação. Essa célula quebra em qualquer ponto (`overflow-wrap: anywhere`,
+   que, ao contrário de `break-word`, conta na largura mínima da coluna), e a pílula quebra entre
+   palavras, nunca dentro de uma. */
 @media (max-width: 48rem) {
   .faixa-tabela {
     padding: 1rem;
@@ -11108,7 +11816,7 @@ button.chip--marcador:focus-visible {
     color: var(--cor-texto-suave);
   }
 
-  
+  /* Em duas linhas a pílula redonda vira uma oval; o canto menor a mantém legível como etiqueta. */
   .faixa-tabela__tabela .chip {
     white-space: normal;
     overflow-wrap: normal;
@@ -11117,6 +11825,12 @@ button.chip--marcador:focus-visible {
   }
 }
 
+/* S4 Selo de revisão */
+
+/* "IA · 3 de 5 conferidos": a parte da leitura da IA que uma pessoa conferiu, por obrigação
+   (`telas.selo_da_revisao`). Reusa os pares do selo das células (`--selo-ia-*`, e
+   `--selo-conferido-*` com tudo conferido): nenhum par de contraste novo (ADR S4, decisão 3).
+   É um link; a cor fica a do selo também no hover, que só sublinha. O foco é o global. */
 .chip--revisao {
   color: var(--selo-ia-fg);
   background: var(--selo-ia-bg);
@@ -11134,12 +11848,23 @@ button.chip--marcador:focus-visible {
   background: var(--selo-conferido-bg);
 }
 
+/* Na Agenda da Caixa o selo mora na segunda linha do dever, que não quebra e corta com reticências
+   (ADR S4, decisão 4): a mesma letra e a mesma altura do selo de categoria ao lado, para que a linha
+   não cresça. Em A verificar vale o tamanho dos chips de `.lateral-lista__meta`. */
 .ocorrencias--agenda .chip--revisao {
   font-size: 0.6875rem;
   line-height: 1.35;
   padding: 0 0.35rem;
 }
 
+/* O selo nunca fica atrás da reticência (ADR S4, "O selo fica à vista"). As duas linhas que não
+   quebram cortam o fim, e o selo vem depois do nome do contrato: um nome longo o empurrava para fora
+   (na Agenda, o do contrato F a 1440 px; em A verificar, qualquer nome, até "demo-cliente-d"). A
+   reticência esconde um elemento em linha inteiro, mesmo o que acaba um pouco antes da borda, e o
+   link escondido ainda recebe o foco do teclado, sem anel à vista. Com selo, a linha vira uma fileira
+   flexível: o selo e os chips antes dele não encolhem; o resto do fim (`*__resto`) encolhe primeiro
+   e o nome do contrato depois, cada um com a própria reticência. O nome inteiro segue no `title` (da
+   célula na Agenda, do nome em A verificar). Sem selo, a linha é a de antes. */
 .ocorrencias--agenda .ocorrencia__detalhe:has(> .chip--revisao),
 .lateral-lista__meta:has(> .chip--revisao) {
   display: flex;
@@ -11165,12 +11890,24 @@ button.chip--marcador:focus-visible {
   flex-shrink: 1000;
 }
 
+/* "Só a obrigação nº 7: <dever> · Ver o contrato inteiro": a Revisão filtrada a uma obrigação
+   (`obrigacao=`, ADR S4, decisão 8). Uma linha de filtro como a das causas, com o filete da cor
+   primária à esquerda para que se veja que a fila está recortada. Um nome de dever longo
+   quebra a linha, nunca alarga a página no telefone. */
 .revisao-filtro__obrigacao {
   padding-left: 0.6rem;
   border-left: 3px solid var(--cor-primaria);
   overflow-wrap: anywhere;
 }
 
+/* S12, decisão 12: o nome do contrato inteiro no celular. Abaixo de 48rem a linha da Agenda vira um
+   cartão da largura da tela, e a segunda linha do dever (e a de A verificar) quebra: o nome do contrato
+   ocupa uma linha só dele, inteiro, e os selos vêm embaixo. Cortados, dois nomes que começam do mesmo
+   jeito se liam iguais, e o que os distingue é o fim (achado da simulação do S10, "qual contrato é
+   este?"). Em A verificar o nome vem depois do chip da situação no
+   DOM; `order: -1` o põe na primeira linha, e nenhum controle muda de ordem para o teclado (o nome não
+   é focável). Os seletores repetem os do S4 para vencê-los pela ordem, com a mesma especificidade; de
+   48rem para cima nada muda (ADR S4, decisão 4 e "O selo fica à vista"). */
 @media (max-width: 48rem) {
   .ocorrencias--agenda .ocorrencia__detalhe,
   .ocorrencias--agenda .ocorrencia__detalhe:has(> .chip--revisao),
@@ -11204,7 +11941,10 @@ button.chip--marcador:focus-visible {
     order: -1;
   }
 
-  
+  /* O seletor de contrato tem a largura da opção mais longa, e um nome de uns 70 caracteres fazia o
+     formulário de filtros (e a página) passar de 390 px. Com `min-width: 0` o formulário cabe na tela e
+     o seletor, no formulário; fechado, ele corta o próprio texto, e a lista do sistema mostra cada nome
+     inteiro. */
   .hoje-topo > .filtros-hoje,
   .filtros-hoje__seletor {
     min-width: 0;
