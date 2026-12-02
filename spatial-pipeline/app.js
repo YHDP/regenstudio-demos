@@ -2119,6 +2119,19 @@ function pulseNewlyJoinedBuildings(newlyJoinedIds, durationMs = 800) {
 //  Hint-banner — transient toast in viewer
 // =====================================================================
 
+// "Eigen bestanden": show where the two files go. On a phone, where nothing can be dragged,
+// open the file chooser for the 3D model straight away (same click, so the browser allows it).
+function pointToOwnInput() {
+  const zone = document.querySelector('.drop-zone[data-kind="cityjson"]');
+  zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  zone.classList.add('attention');
+  setTimeout(() => zone.classList.remove('attention'), 4000);
+  showHintBanner('Kies links eerst <strong>① een 3D BAG-tegel</strong> (CityJSON, .json of .gz), daarna <strong>② een of meer bestemmingsplannen</strong> (IMRO-GML). Slepen of klikken kan allebei.');
+  if (window.matchMedia('(max-width: 720px)').matches) {
+    document.getElementById('file-cityjson').click();
+  }
+}
+
 let _hintBannerTimer = null;
 function showHintBanner(html, msFade = 10000) {
   const banner = document.getElementById('hint-banner');
@@ -2378,6 +2391,7 @@ function init() {
     } else if (action === 'own') {
       hideWelcome();
       markWelcomeSeen();
+      pointToOwnInput();
     }
   });
   document.getElementById('btn-show-welcome').addEventListener('click', showWelcome);

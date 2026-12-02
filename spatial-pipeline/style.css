@@ -1402,3 +1402,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .data-credit a { color: inherit; }
 .hint-banner { padding-right: 34px; }
 .modal-code-link { align-self: center; margin-left: 4px; color: var(--accent); font-size: 14px; font-weight: 500; }
+
+/* "Eigen bestanden" points here: a short outline pulse on the first input. */
+.drop-zone.attention { outline: 2px solid var(--accent); outline-offset: 2px; animation: attention-pulse 1s ease-in-out 3; }
+@keyframes attention-pulse { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .drop-zone.attention { animation: none; } }
