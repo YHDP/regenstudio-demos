@@ -870,7 +870,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   .flow-diagram, .wide-only { display: none; }
   main > #info { order: -1; }
   #viewer { order: -2; }
-  .data-credit { left: 8px; right: 8px; bottom: 4px; text-align: center; }
+  .data-credit { left: 8px; right: 8px; bottom: 4px; text-align: center; transform: none; white-space: normal; }
   #controls { border-right: none; border-top: 1px solid var(--border); }
   #info { border-left: none; border-top: 1px solid var(--border); }
   .modal-backdrop { padding: 12px; align-items: flex-start; }

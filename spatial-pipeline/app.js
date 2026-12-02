@@ -2127,7 +2127,7 @@ function pointToOwnInput() {
   zone.scrollIntoView({ behavior: 'smooth', block: 'center' });
   zone.classList.add('attention');
   setTimeout(() => zone.classList.remove('attention'), 4000);
-  showHintBanner('Kies links eerst <strong>① een 3D BAG-tegel</strong> (CityJSON, .json of .gz), daarna <strong>② een of meer bestemmingsplannen</strong> (IMRO-GML). Slepen of klikken kan allebei.');
+  showHintBanner('Kies bij Invoer eerst <strong>① een 3D BAG-tegel</strong> (CityJSON, .json of .gz), daarna <strong>② een of meer bestemmingsplannen</strong> (IMRO-GML). Slepen of klikken kan allebei.');
   if (window.matchMedia('(max-width: 720px)').matches) {
     document.getElementById('file-cityjson').click();
   }
