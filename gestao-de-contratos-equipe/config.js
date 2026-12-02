@@ -5,7 +5,7 @@
 // (RLS) e pelo login de cada pessoa. A chave de serviço nunca vai para o navegador; a página se
 // recusa a rodar com ela.
 window.GESTAO_CONFIG = Object.freeze({
-  url: 'https://__PROJETO__.supabase.co',
-  anonKey: '__CHAVE_PUBLICA__',
+  url: 'https://gtwvgdjsbnytcyobygbm.supabase.co',
+  anonKey: 'sb_publishable_-t1p0K8bsy6TJ4FAPa4J6g_K1QnxRTX',
   bucket: 'gestao-paginas'
 });
