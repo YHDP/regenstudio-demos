@@ -1,5 +1,7 @@
 # Spatial Pipeline
 
+Live demo: <https://demos.regenstudio.world/spatial-pipeline/>
+
 > 3D BAG-gebouwen en IMRO-bestemmingsplannen gekoppeld in je browser, geëxporteerd als glTF-geometrie plus JSON-LD-attributen.
 >
 > De demo combineert Nederlandse 3D BAG-gebouwen met een of meer IMRO-bestemmingsplannen (IMRO2008 en IMRO2012, automatisch herkend) tot één doorzoekbare linked-data-laag. Je krijgt twee bestanden: `model.glb` met de geometrie en een BAG-id per pand, en `attributes.jsonld` met de attributen, op te zoeken via datzelfde id. Je eigen bestanden worden niet geüpload.

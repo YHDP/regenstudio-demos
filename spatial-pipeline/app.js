@@ -323,11 +323,101 @@ function detectIMRONamespace(doc) {
   return null;
 }
 
-// gml:posList lives under gml/3.2 (IMRO2012) or gml/3.1.1 (IMRO2008). Try both.
-function getPosLists(el) {
-  let list = el.getElementsByTagNameNS(NS_GML_32, 'posList');
-  if (list.length === 0) list = el.getElementsByTagNameNS(NS_GML, 'posList');
-  return list;
+// GML geometry lives under gml/3.2 (IMRO2012) or gml/3.1.1 (IMRO2008); match on
+// local name so both work. A ring can be one posList (gml:LinearRing) or a
+// gml:Ring made of several curve segments, some of them arcs. Each segment's
+// points are joined in order into one ring; arcs are drawn as circle segments.
+const GML_NAMESPACES = new Set([NS_GML_32, NS_GML]);
+const isGml = (n, name) => n.nodeType === 1 && GML_NAMESPACES.has(n.namespaceURI) && n.localName === name;
+
+function gmlChildren(el, name) {
+  return [...el.children].filter(c => isGml(c, name));
+}
+
+function readCoords(el) {
+  const nums = el.textContent.trim().split(/\s+/).map(Number);
+  const dim = Number(el.getAttribute('srsDimension') || el.getAttribute('dimension')) || 2;
+  const pts = [];
+  for (let i = 0; i + 1 < nums.length; i += dim) {
+    if (Number.isFinite(nums[i]) && Number.isFinite(nums[i+1])) pts.push([nums[i], nums[i+1]]);
+  }
+  return pts;
+}
+
+// Points along the circle through a, b, c, from a via b to c.
+function densifyArc(a, b, c, step = 12) {
+  const d = 2 * (a[0]*(b[1]-c[1]) + b[0]*(c[1]-a[1]) + c[0]*(a[1]-b[1]));
+  if (Math.abs(d) < 1e-9) return [a, b, c];                       // collinear
+  const sq = p => p[0]*p[0] + p[1]*p[1];
+  const ux = (sq(a)*(b[1]-c[1]) + sq(b)*(c[1]-a[1]) + sq(c)*(a[1]-b[1])) / d;
+  const uy = (sq(a)*(c[0]-b[0]) + sq(b)*(a[0]-c[0]) + sq(c)*(b[0]-a[0])) / d;
+  const r = Math.hypot(a[0]-ux, a[1]-uy);
+  const ang = p => Math.atan2(p[1]-uy, p[0]-ux);
+  const TAU = 2 * Math.PI;
+  const norm = x => ((x % TAU) + TAU) % TAU;
+  const a0 = ang(a);
+  const ccw = norm(ang(b) - a0) < norm(ang(c) - a0);              // direction that passes b
+  const sweep = ccw ? norm(ang(c) - a0) : -norm(a0 - ang(c));
+  const n = Math.max(2, Math.ceil(Math.abs(sweep) * r / step));
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const t = a0 + sweep * i / n;
+    pts.push([ux + r * Math.cos(t), uy + r * Math.sin(t)]);
+  }
+  return pts;
+}
+
+// Coordinates of one ring element (gml:LinearRing or gml:Ring), in order.
+function readRing(ringEl) {
+  const ring = [];
+  const append = pts => {
+    for (const p of pts) {
+      const last = ring[ring.length - 1];
+      if (!last || last[0] !== p[0] || last[1] !== p[1]) ring.push(p);
+    }
+  };
+  const pointsOf = el => {
+    const pl = gmlChildren(el, 'posList');
+    if (pl.length) return readCoords(pl[0]);
+    return [...el.children].filter(c => isGml(c, 'pos')).flatMap(readCoords);
+  };
+  if (isGml(ringEl, 'LinearRing')) {
+    append(pointsOf(ringEl));
+  } else {
+    for (const seg of ringEl.getElementsByTagName('*')) {
+      if (!GML_NAMESPACES.has(seg.namespaceURI)) continue;
+      const kind = seg.localName;
+      if (kind === 'LineStringSegment' || kind === 'LineString') {
+        append(pointsOf(seg));
+      } else if (kind === 'Arc' || kind === 'ArcString') {
+        const pts = pointsOf(seg);
+        for (let i = 0; i + 2 < pts.length; i += 2) append(densifyArc(pts[i], pts[i+1], pts[i+2]));
+      }
+    }
+  }
+  const first = ring[0], last = ring[ring.length - 1];
+  if (ring.length > 1 && first[0] === last[0] && first[1] === last[1]) ring.pop();
+  return ring;
+}
+
+// Every polygon (gml:Polygon or gml:PolygonPatch) under el, as {exterior, interiors}.
+function readSurfaces(el) {
+  const out = [];
+  for (const node of el.getElementsByTagName('*')) {
+    if (!(isGml(node, 'Polygon') || isGml(node, 'PolygonPatch'))) continue;
+    const ringOf = boundary => {
+      const r = [...boundary.children].find(c => isGml(c, 'LinearRing') || isGml(c, 'Ring'));
+      return r ? readRing(r) : [];
+    };
+    const ext = gmlChildren(node, 'exterior')[0] || gmlChildren(node, 'outerBoundaryIs')[0];
+    if (!ext) continue;
+    const exterior = ringOf(ext);
+    if (exterior.length < 3) continue;
+    const interiors = [...gmlChildren(node, 'interior'), ...gmlChildren(node, 'innerBoundaryIs')]
+      .map(ringOf).filter(r => r.length >= 3);
+    out.push({ exterior, interiors });
+  }
+  return out;
 }
 
 function getGmlId(el) {
@@ -366,18 +456,7 @@ function extractPlanMeta(doc, nsUri) {
   const bpgs = doc.getElementsByTagNameNS(nsUri, 'Bestemmingsplangebied');
   if (bpgs.length === 0) return { naam: null, planId: null, datum: null, perimeter: [] };
   const bpg = bpgs[0];
-  const perimeter = [];
-  const posLists = getPosLists(bpg);
-  for (const pl of posLists) {
-    const nums = pl.textContent.trim().split(/\s+/).map(Number);
-    const ring = [];
-    for (let i = 0; i + 1 < nums.length; i += 2) {
-      if (Number.isFinite(nums[i]) && Number.isFinite(nums[i+1])) {
-        ring.push([nums[i], nums[i+1]]);
-      }
-    }
-    if (ring.length >= 3) perimeter.push(ring);
-  }
+  const perimeter = readSurfaces(bpg).map(sf => sf.exterior);
   return {
     naam:      textOf(bpg, nsUri, 'naam') || textOf(bpg, nsUri, 'datasetTitel'),
     planId:    textOf(bpg, nsUri, 'identificatie') || textOf(bpg, nsUri, 'lokaalID'),
@@ -396,20 +475,12 @@ function extractPlanObjects(doc, nsUri, tagName) {
     const artikelnr   = textOf(el, nsUri, 'artikelnummer');
     const lokaalID    = textOf(el, nsUri, 'lokaalID');
 
-    const polygons = [];
-    const posLists = getPosLists(el);
-    for (const pl of posLists) {
-      const nums = pl.textContent.trim().split(/\s+/).map(Number);
-      const ring = [];
-      for (let i = 0; i + 1 < nums.length; i += 2) {
-        if (Number.isFinite(nums[i]) && Number.isFinite(nums[i+1])) {
-          ring.push([nums[i], nums[i+1]]);
-        }
-      }
-      if (ring.length >= 3) polygons.push(ring);
-    }
+    // polygons[i] is the outer ring of surface i, holes[i] its inner rings.
+    const surfaces = readSurfaces(el);
+    const polygons = surfaces.map(sf => sf.exterior);
+    const holes    = surfaces.map(sf => sf.interiors);
 
-    out.push({ id, lokaalID, naam, hoofdgroep, artikelnummer: artikelnr, polygons });
+    out.push({ id, lokaalID, naam, hoofdgroep, artikelnummer: artikelnr, polygons, holes });
   }
   return out;
 }
@@ -519,12 +590,12 @@ function buildTurfPolys(plan, kind) {
   const list = kind === 'enkel' ? plan.enkelbestemmingen : plan.dubbelbestemmingen;
   const out = [];
   for (const bp of list) {
-    for (const ring of bp.polygons) {
-      const closed = ringIsClosed(ring) ? ring : [...ring, ring[0]];
+    bp.polygons.forEach((ring, rIdx) => {
+      const rings = [ring, ...(bp.holes?.[rIdx] ?? [])].map(r => ringIsClosed(r) ? r : [...r, r[0]]);
       try {
-        out.push({ plan, bp, kind, poly: turf.polygon([closed]) });
+        out.push({ plan, bp, kind, poly: turf.polygon(rings) });
       } catch (_) { /* malformed ring — skip */ }
-    }
+    });
   }
   return out;
 }
@@ -1207,19 +1278,22 @@ function renderBestemmingen(viewer, plans, ext, viewMode, hvResults) {
       for (let rIdx = 0; rIdx < bp.polygons.length; rIdx++) {
         const ring = bp.polygons[rIdx];
         if (ring.length < 3) continue;
-        const flat = new Float64Array(ring.length * 2);
-        for (let i = 0; i < ring.length; i++) {
-          flat[2*i  ] = ring[i][0];
-          flat[2*i+1] = ring[i][1];
+        const pts = [...ring];
+        const holeStarts = [];
+        for (const h of bp.holes?.[rIdx] ?? []) { holeStarts.push(pts.length); pts.push(...h); }
+        const flat = new Float64Array(pts.length * 2);
+        for (let i = 0; i < pts.length; i++) {
+          flat[2*i  ] = pts[i][0];
+          flat[2*i+1] = pts[i][1];
         }
-        const tris = globalThis.earcut(flat, [], 2);
+        const tris = globalThis.earcut(flat, holeStarts, 2);
         if (tris.length === 0) continue;
 
-        const positions = new Float32Array(ring.length * 3);
-        for (let i = 0; i < ring.length; i++) {
-          positions[3*i  ] =   ring[i][0] - cx;
+        const positions = new Float32Array(pts.length * 3);
+        for (let i = 0; i < pts.length; i++) {
+          positions[3*i  ] =   pts[i][0] - cx;
           positions[3*i+1] =   groundY;
-          positions[3*i+2] = -(ring[i][1] - cy);
+          positions[3*i+2] = -(pts[i][1] - cy);
         }
         const geom = new THREE.BufferGeometry();
         geom.setAttribute('position', new THREE.BufferAttribute(positions, 3));
