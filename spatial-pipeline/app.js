@@ -1962,6 +1962,7 @@ async function tryProcess() {
 
   const t1 = performance.now();
   log(`Klaar in ${((t1 - t0)/1000).toFixed(2)}s`);
+  document.getElementById('hover-hint').classList.remove('hidden');
 }
 
 function computeCoverageStats(buildings, joined, matchedPerPlan) {
@@ -2383,7 +2384,8 @@ function init() {
       hideWelcome();
       markWelcomeSeen();
     }
-    const action = e.target.dataset?.action;
+    // closest(): a click on the label's inner <span> must count as a click on the button.
+    const action = e.target.closest('[data-action]')?.dataset.action;
     if (action === 'sample') {
       hideWelcome();
       markWelcomeSeen();
