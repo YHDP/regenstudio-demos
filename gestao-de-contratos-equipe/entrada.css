@@ -1,7 +1,7 @@
 /* Copyright 2024-2026 Regen Studio B.V. — PolyForm Noncommercial 1.0.0 */
 [hidden] { display: none !important; }
 .entrada { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: radial-gradient(120% 90% at 50% 10%, #0B5A2E 0%, #003D1C 55%, #002312 100%); box-sizing: border-box; }
+  background: #FAF8F2; box-sizing: border-box; }
 .entrada:not([hidden]) .entrada__cartao { animation: abertura-sobe .45s ease-out both; }
 .entrada__cartao { width: 100%; max-width: 26rem; background: #fff; border: 1px solid #D9D3C3; border-radius: 10px;
   padding: 1.75rem 1.5rem; box-sizing: border-box; color: #1F2A22;
@@ -19,35 +19,56 @@
 .entrada__ajuda { margin: 1rem 0 0; font-size: .9rem; color: #4a574f; }
 .carregando { margin: 2rem 16px; color: #4a574f; font: 1rem/1.5 system-ui, sans-serif; }
 
-/* Abertura: o logo da re.green, depois a Regen Studio, depois o botão. */
+/* Abertura (lab c5): o logo da re.green se desenha e se preenche, a floresta cresce no horizonte,
+   depois o texto e o botão; a Regen Studio fica no chão. */
 @font-face { font-family: "KoHo Logo"; font-weight: 700; font-display: swap; src: url("../assets/fonts/koho-logo-700.woff2") format("woff2"); }
 @font-face { font-family: "KoHo Logo"; font-weight: 200; font-display: swap; src: url("../assets/fonts/koho-logo-200.woff2") format("woff2"); }
-.abertura { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
-  box-sizing: border-box; color: #F4EFDF; text-align: center;
-  background: radial-gradient(120% 90% at 50% 10%, #0B5A2E 0%, #003D1C 55%, #002312 100%);
+.abertura { height: 100vh; height: 100svh; min-height: 30rem; position: relative; overflow: hidden; text-align: center;
+  color: #1A2620; background: #FAF8F2; box-sizing: border-box;
   font: 1rem/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
-.abertura__palco { width: 100%; max-width: 34rem; display: flex; flex-direction: column; align-items: center; }
-.abertura__regreen { width: min(78vw, 26rem); height: auto; overflow: visible; }
-.abertura__letra { transform-box: fill-box; transform-origin: 50% 100%;
-  animation: abertura-letra .7s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--i) * .09s); }
-.abertura__produto { margin: 1.6rem 0 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.35rem;
-  letter-spacing: .02em; color: #F4EFDF; animation: abertura-surge .6s ease-out 1.15s both; }
-.abertura__autoria { margin-top: 2.6rem; display: flex; flex-direction: column; align-items: center; gap: .55rem;
-  animation: abertura-surge .7s ease-out 1.7s both; }
-.abertura__feito { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: #BFD3C2; }
-.abertura__regen { display: inline-flex; align-items: center; gap: .6rem; }
-.abertura__regen img { width: 34px; height: 34px; }
-.abertura__nome { font-family: "KoHo Logo", sans-serif; font-weight: 200; font-size: 1.35rem; letter-spacing: .08em; color: #F4EFDF; }
-.abertura__nome b { font-weight: 700; }
-.abertura__botao { margin-top: 2.8rem; font-family: inherit; font-size: 1.05rem; font-weight: 600; line-height: 1; color: #003D1C;
-  background: #F4EFDF; border: 0; border-radius: 999px; padding: 1rem 2rem; cursor: pointer;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, .25); transition: transform .15s ease, background .15s ease;
-  animation: abertura-surge .6s ease-out 2.4s both; }
-.abertura__botao:hover { background: #FFFFFF; transform: translateY(-1px); }
+.abertura__palco { position: relative; z-index: 3; height: 70%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 16px; box-sizing: border-box; }
+.abertura__regreen { width: min(70vw, 23rem); height: auto; overflow: visible; display: block; }
+.abertura__letra { fill: #68C153; stroke: #3E9A50; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 0; stroke-opacity: 0;
+  animation: abertura-traco 1.4s ease-in-out both, abertura-enche .6s ease-out both;
+  animation-delay: calc(var(--i) * .08s), calc(1.2s + var(--i) * .05s); }
+.abertura__regua { width: min(56vw, 17rem); height: 1px; background: #CFC8B5; margin: 1.4rem 0 1.1rem;
+  animation: abertura-regua .7s ease-out 1.9s both; }
+.abertura__produto { margin: 0; font-family: "Iowan Old Style", Palatino, Georgia, serif; font-size: 1.45rem; color: #003D1C;
+  animation: abertura-surge .6s ease-out 2.2s both; }
+.abertura__sub { margin: .35rem 0 0; color: #5B665F; font-size: .95rem; animation: abertura-surge .6s ease-out 2.2s both; }
+.abertura__botao { margin-top: 1.7rem; font-family: inherit; font-size: 1.02rem; font-weight: 600; line-height: 1; color: #F4EFDF;
+  background: #003D1C; border: 0; border-radius: 999px; padding: .95rem 1.9rem; cursor: pointer;
+  transition: transform .15s ease, background .15s ease; animation: abertura-surge .6s ease-out 2.7s both; }
+.abertura__botao:hover { background: #1B5E2B; transform: translateY(-1px); }
 .abertura__botao:focus-visible { outline: 3px solid #68C153; outline-offset: 3px; }
+.abertura__horizonte { position: absolute; left: 0; right: 0; bottom: 0; height: 28%; z-index: 1; }
+.abertura__arvore { position: absolute; bottom: 0; width: auto; aspect-ratio: .42; transform-origin: 50% 100%;
+  animation: abertura-cresce .8s cubic-bezier(.2, .8, .25, 1.1) both; animation-delay: calc(.2s + var(--i) * .04s); }
+.abertura__arvore--fundo { z-index: 0; height: 80% !important; bottom: 8%; }
+.abertura__arvore--fundo polygon { fill: #CFE6C6; }
+.abertura__arvore--frente { z-index: 1; }
+.abertura__arvore--frente polygon { fill: #8FCB7E; }
+.abertura__arvore--frente:nth-child(3n) polygon { fill: #68C153; }
+.abertura__chao { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; z-index: 2; background: #E7F1DF; border-top: 1px solid #C9DDBD; }
+.abertura__autoria { position: absolute; z-index: 3; bottom: 2.2%; left: 0; right: 0; margin: 0; display: flex; justify-content: center;
+  align-items: center; gap: .5rem; font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: #5B665F;
+  animation: abertura-aparece .7s ease-out 3.1s both; }
+.abertura__regen { display: inline-flex; align-items: center; gap: .5rem; }
+.abertura__regen img { width: 26px; height: 26px; }
+.abertura__nome { font-family: "KoHo Logo", sans-serif; font-weight: 200; font-size: 1.05rem; letter-spacing: .08em;
+  text-transform: none; color: #1A2620; }
+.abertura__nome b { font-weight: 700; }
 .abertura--saindo { animation: abertura-sai .35s ease-in both; }
-@keyframes abertura-letra { from { opacity: 0; transform: translateY(40%) scale(.85); } to { opacity: 1; transform: none; } }
+@media (max-width: 700px) {
+  .abertura__horizonte { height: 14%; bottom: 7%; } .abertura__chao { height: 7%; } .abertura__palco { height: 80%; }
+}
+@keyframes abertura-traco { from { stroke-dashoffset: 1; stroke-opacity: 1; fill-opacity: 0; } to { stroke-dashoffset: 0; stroke-opacity: 1; fill-opacity: 0; } }
+@keyframes abertura-enche { from { fill-opacity: 0; stroke-opacity: 1; } to { fill-opacity: 1; stroke-opacity: 0; } }
+@keyframes abertura-regua { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes abertura-cresce { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes abertura-surge { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes abertura-aparece { from { opacity: 0; } to { opacity: 1; } }
 @keyframes abertura-sobe { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes abertura-sai { to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
