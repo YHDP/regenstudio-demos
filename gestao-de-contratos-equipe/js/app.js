@@ -259,9 +259,15 @@
     });
     document.title = (doc.title || 'Gestão de Contratos').trim();
     if (membro) document.querySelectorAll('.pessoa__nome').forEach(function (n) { n.textContent = membro.nome; });
-    var alvo = fragmento && document.getElementById(fragmento.slice(1));
-    if (alvo) alvo.scrollIntoView(); else window.scrollTo(0, 0);
     if (window.GestaoAcoes) window.GestaoAcoes.iniciar(nome);
+    /* Depois de iniciar: acoes.js reescreve a faixa da cópia, que no celular ganha uma linha. A faixa fica presa no
+       alto, então o começo do alvo desce para baixo dela. */
+    var alvo = fragmento && document.getElementById(fragmento.slice(1));
+    if (alvo) {
+      alvo.scrollIntoView();
+      var faixa = document.querySelector('.clicavel-faixa');
+      if (faixa) window.scrollBy(0, -(faixa.offsetHeight + 12));
+    } else window.scrollTo(0, 0);
   }
 
   function navegar(nome, fragmento, empilhar) {
