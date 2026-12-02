@@ -298,10 +298,6 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   line-height: 1.45;
   color: var(--muted);
   margin: 0 0 10px;
-  padding: 8px 10px;
-  background: var(--accent-soft);
-  border-left: 2px solid var(--accent);
-  border-radius: 0 3px 3px 0;
 }
 .export-area .export-explainer strong { color: var(--fg); font-weight: 600; }
 
@@ -764,10 +760,8 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 
 .problem-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px 16px;
+  border-top: 1px solid var(--border);
+  padding: 10px 0 0;
 }
 
 .problem-card h3 {
@@ -838,11 +832,13 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   color: var(--muted);
   margin: 16px 0 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
 }
 
 .modal-card .privacy-note .dot {
+  flex: none;
+  margin-top: 7px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -864,6 +860,18 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .modal-secondary-link:hover { color: var(--accent); background: none; border: none; }
 
 @media (max-width: 720px) {
+  body { height: auto; min-height: 100vh; }
+  header { padding: 12px 16px 10px; }
+  .header-row { flex-wrap: wrap; row-gap: 6px; }
+  .brand-mark .brand-text, .brand-divider { display: none; }
+  main { grid-template-columns: 1fr; }
+  #viewer { height: 62vh; order: -1; }
+  #engine-panel, #lm-panel, #hint-banner, #hover-hint, #viewer-toolbar label { display: none !important; }
+  #controls { border-right: none; border-top: 1px solid var(--border); }
+  #info { border-left: none; border-top: 1px solid var(--border); }
+  .modal-backdrop { padding: 12px; align-items: flex-start; }
+  .modal-card { max-height: calc(100vh - 24px); }
+  .modal-card .modal-actions { position: sticky; bottom: -24px; background: white; padding: 12px 0 24px; margin-bottom: -24px; z-index: 1; flex-wrap: wrap; }
   .problem-grid { grid-template-columns: 1fr; }
   .flow-diagram { grid-template-columns: 1fr 1fr; }
   .modal-card { padding: 24px 22px; }
