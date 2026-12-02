@@ -982,7 +982,8 @@
       '.demo-erro{margin-top:.5rem}',
       '.demo-lista{margin:.5rem 0 1rem}',
       '.demo-geral{margin:1rem 0}',
-      '@media (max-width:560px){.demo-painel__item{grid-template-columns:1fr}.demo-painel__onde{grid-column:1}.demo-flutuante{bottom:12px;right:12px}}'
+      /* No celular o botão flutuante cobria botões dos formulários; "Ações da equipe" fica na faixa presa do alto. */
+      '@media (max-width:560px){.demo-painel__item{grid-template-columns:1fr}.demo-painel__onde{grid-column:1}.demo-flutuante{display:none}}'
     ].join('\n');
     var s = document.createElement('style');
     s.id = 'gestao-acoes-estilos';
