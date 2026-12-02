@@ -2,6 +2,8 @@
 
 Live demo: <https://demos.regenstudio.world/spatial-pipeline/>
 
+*In English:* Spatial Pipeline joins Dutch 3D BAG buildings with IMRO zoning plans in the browser and exports two open files: `model.glb` (glTF 2.0 geometry with a BAG id per building) and `attributes.jsonld` (JSON-LD attributes, looked up by that id). Nothing is uploaded. Open source under the MIT License; the documentation below is in Dutch.
+
 > 3D BAG-gebouwen en IMRO-bestemmingsplannen gekoppeld in je browser, geëxporteerd als glTF-geometrie plus JSON-LD-attributen.
 >
 > De demo combineert Nederlandse 3D BAG-gebouwen met een of meer IMRO-bestemmingsplannen (IMRO2008 en IMRO2012, automatisch herkend) tot één doorzoekbare linked-data-laag. Je krijgt twee bestanden: `model.glb` met de geometrie en een BAG-id per pand, en `attributes.jsonld` met de attributen, op te zoeken via datzelfde id. Je eigen bestanden worden niet geüpload.
@@ -130,7 +132,7 @@ Elk verzoek is een gewone GET op een vaste URL, zonder inhoud van je bestanden, 
 
 ## Licentie
 
-Open source onder de [MIT-licentie](LICENSE): je mag de code vrij gebruiken, aanpassen en verspreiden, ook commercieel, zolang de copyrightregel van Regen Studio B.V. (2024-2026) en de licentietekst meegaan. Dat geldt voor de code van deze demo (HTML, CSS en JavaScript in deze map). De meegeleverde bibliotheken en lettertypen houden hun eigen licentie (zie Stack). De andere demo's in deze repository vallen onder hun eigen licentie.
+Open source onder de [MIT-licentie](LICENSE): je mag de code vrij gebruiken, aanpassen en verspreiden, ook commercieel, zolang de copyrightregel van Regen Studio B.V. (2024-2026) en de licentietekst meegaan. Dat geldt voor de code van deze demo (HTML, CSS en JavaScript in deze map). De meegeleverde bibliotheken en lettertypen houden hun eigen licentie (zie Stack). De naam, het logo en de afbeeldingen van Regen Studio (`assets/images/`) vallen er niet onder: vervang die als je de code hergebruikt. De andere demo's in deze repository vallen onder hun eigen licentie.
 
 ## Mogelijke uitbreidingen
 

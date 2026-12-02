@@ -12,16 +12,16 @@
 
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://demos.regenstudio.world/spatial-pipeline/">
-<meta property="og:title" content="Spatial Pipeline | Regen Studio">
-<meta property="og:description" content="Koppelt 3D BAG-gebouwen aan IMRO-bestemmingsplannen in je browser. Geometrie gaat als glTF, attributen als JSON-LD, los van elkaar en per gebouw-id te koppelen. Geen upload.">
+<meta property="og:title" content="Spatial Pipeline: 3D BAG en bestemmingsplannen naar glTF en JSON-LD">
+<meta property="og:description" content="Koppelt 3D BAG-gebouwen aan IMRO-bestemmingsplannen in je browser. Geometrie gaat als glTF, attributen als JSON-LD, per gebouw-id te koppelen. Geen upload. Open source (MIT), code op GitHub.">
 <meta property="og:image" content="https://demos.regenstudio.world/spatial-pipeline/assets/images/share-linkedin.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="3D-model van Tiel: gebouwen en bestemmingsplannen in kleur, met de titel Spatial Pipeline van Regen Studio">
 <meta property="og:locale" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Spatial Pipeline | Regen Studio">
-<meta name="twitter:description" content="3D BAG en bestemmingsplannen naar glTF en JSON-LD, in je browser.">
+<meta name="twitter:title" content="Spatial Pipeline: 3D BAG en bestemmingsplannen naar glTF en JSON-LD">
+<meta name="twitter:description" content="3D BAG en bestemmingsplannen gekoppeld in je browser, als glTF en JSON-LD. Open source (MIT), code op GitHub.">
 <meta name="twitter:image" content="https://demos.regenstudio.world/spatial-pipeline/assets/images/share-linkedin.png">
 
 <link rel="icon" type="image/png" href="../assets/images/favicon.png">
@@ -42,7 +42,7 @@
 <!-- Welcome modal: first load + on demand via the "i" button -->
 <div id="welcome-modal" class="modal-backdrop" role="dialog" aria-labelledby="welcome-title" aria-modal="true">
   <div class="modal-card">
-    <div class="modal-eyebrow"><span class="bolt" aria-hidden="true"></span>Open data · open formaten · in je browser</div>
+    <div class="modal-eyebrow"><span class="bolt" aria-hidden="true"></span>Open data · open formaten · open source</div>
     <h1 id="welcome-title">Gebouwen en bestemmingsplannen in één 3D-model</h1>
     <p class="lead">
       Deze demo legt Nederlandse 3D BAG-gebouwen naast IMRO-bestemmingsplannen en zoekt per pand op welke bestemming en welke dubbelbestemmingen gelden. Het resultaat gaat als twee bestanden de deur uit: <strong>geometrie</strong> als glTF, met een BAG-id per pand, en <strong>attributen</strong> als JSON-LD linked data, op te zoeken via datzelfde id.
@@ -235,7 +235,7 @@
 
     <!-- Live attribuut uit een open bron. -->
     <div id="lm-panel" class="lm-panel" hidden aria-live="polite">
-      <div class="lm-eyebrow"><span class="lm-pulse" aria-hidden="true"></span>Live attribuut · luchtkwaliteit</div>
+      <div class="lm-eyebrow"><span class="lm-pulse" aria-hidden="true"></span>Voorbeeld: live open data naast het model</div>
       <div class="lm-row">
         <span class="lm-label">PM10</span>
         <span class="lm-value" id="lm-value">– µg/m³</span>

@@ -866,6 +866,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   main { grid-template-columns: 1fr; }
   #viewer { height: 62vh; order: -1; }
   #engine-panel, #lm-panel, #hint-banner, #hover-hint, #viewer-toolbar label { display: none !important; }
+  .view-modes { flex-wrap: wrap; }
   #controls { border-right: none; border-top: 1px solid var(--border); }
   #info { border-left: none; border-top: 1px solid var(--border); }
   .modal-backdrop { padding: 12px; align-items: flex-start; }
@@ -1333,7 +1334,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .hint-banner {
   position: absolute;
-  bottom: 50px;
+  bottom: 150px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--fg);
@@ -1375,3 +1376,5 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   font-size: 14px;
 }
 .hint-banner .close:hover { opacity: 1; background: none; border: none; color: white; }
+
+.lm-source a { color: inherit; }

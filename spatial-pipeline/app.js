@@ -2279,7 +2279,7 @@ async function refreshLuchtmeetnet() {
     document.getElementById('lm-value').textContent = `${pm10.value.toFixed(0)} µg/m³`;
     const d = new Date(pm10.timestamp);
     const stamp = d.toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    document.getElementById('lm-meta').textContent = `Luchtmeetnet · ${lmStationLabel} · ${stamp}`;
+    document.getElementById('lm-meta').textContent = `Luchtmeetnet · vast meetstation ${lmStationLabel} · ${stamp}`;
   } catch (e) {
     console.warn('luchtmeetnet:', e.message);
     // Panel blijft hidden bij fout — geen lege of foutieve waarde tonen.

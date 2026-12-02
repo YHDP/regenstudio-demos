@@ -9,6 +9,7 @@ All dependencies are self-hosted. The application makes **no runtime calls** to 
 | `addons/exporters/GLTFExporter.js` | GLTFExporter (three.js addon) | 0.170.0 | MIT | three.js examples/jsm |
 | `earcut.js` | earcut | 2.2.4 | ISC | https://github.com/mapbox/earcut |
 | `turf.min.js` | turf.js (full bundle) | 7.2.0 | MIT | https://github.com/Turfjs/turf |
+| `model-viewer.min.js` | @google/model-viewer (only on `viewer-2.html`) | 4.2.0 | Apache-2.0; bundled Lit parts BSD-3-Clause | https://github.com/google/model-viewer |
 
 ## Update procedure
 
