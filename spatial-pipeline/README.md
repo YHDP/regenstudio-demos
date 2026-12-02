@@ -61,7 +61,7 @@ python3 -m http.server 8765
 | Tweede viewer | [model-viewer](https://github.com/google/model-viewer) (Google), alleen op `viewer-2.html` | 4.2.0 | Apache-2.0; meegebundelde Lit-onderdelen BSD-3-Clause | `lib/model-viewer.min.js` |
 | Lettertypen | Inter, Playfair Display, KoHo | | SIL Open Font License 1.1 | `assets/fonts/` |
 
-Alle bibliotheken en lettertypen staan in deze repo; er wordt niets van een CDN geladen. Ze houden hun eigen licentie, los van de licentie van de demo zelf. Versies: [`lib/README.md`](lib/README.md).
+Alle bibliotheken en lettertypen staan in deze repo; er wordt niets van een CDN geladen. Ze houden hun eigen licentie, los van de MIT-licentie van de demo zelf. Versies: [`lib/README.md`](lib/README.md).
 
 ## Architectuur
 
@@ -130,7 +130,7 @@ Elk verzoek is een gewone GET op een vaste URL, zonder inhoud van je bestanden, 
 
 ## Licentie
 
-De code van de demo zelf (HTML, CSS en JavaScript in deze map, behalve `lib/` en `assets/fonts/`) valt onder de [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/), zoals de andere Regen Studio-demo's; copyright 2024-2026 Regen Studio B.V. Gebruik voor onderzoek, onderwijs, evaluatie en eigen projecten is vrij. Voor commercieel gebruik maak je een aparte afspraak met Regen Studio. De meegeleverde bibliotheken en lettertypen houden hun eigen licentie (zie Stack).
+Open source onder de [MIT-licentie](LICENSE): je mag de code vrij gebruiken, aanpassen en verspreiden, ook commercieel, zolang de copyrightregel van Regen Studio B.V. (2024-2026) en de licentietekst meegaan. Dat geldt voor de code van deze demo (HTML, CSS en JavaScript in deze map). De meegeleverde bibliotheken en lettertypen houden hun eigen licentie (zie Stack). De andere demo's in deze repository vallen onder hun eigen licentie.
 
 ## Mogelijke uitbreidingen
 

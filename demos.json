@@ -109,7 +109,7 @@
       "subtitle": "Dutch 3D buildings and zoning plans, joined in your browser",
       "description": "Drop a Dutch 3D BAG tile and one or more IMRO zoning plans: the pipeline works out which zoning applies to each building, keeps track of which plan each rule came from, and exports two open files. Geometry goes out as glTF with a building id per object, attributes as JSON-LD linked data, so any 3D engine can load the shapes and look up the details by id. Your files are processed in the browser and never uploaded.",
       "category": "Digital Society",
-      "tags": ["Spatial Data", "3D BAG", "IMRO", "Linked Data", "Open Data"],
+      "tags": ["Spatial Data", "3D BAG", "IMRO", "Linked Data", "Open Data", "Open Source"],
       "preview": "assets/images/previews/spatial-pipeline.svg",
       "accentColor": "#2a6d52",
       "path": "/spatial-pipeline/",

@@ -3,7 +3,7 @@
  * Dezelfde pipeline op actuele data, rechtstreeks uit de publieke bronnen,
  * zonder API-sleutel.
  *
- * (c) 2024-2026 Regen Studio B.V. — PolyForm Noncommercial License 1.0.0
+ * (c) 2024-2026 Regen Studio B.V. — MIT License (see LICENSE in this folder)
  *
  * CORS-status (geverifieerd 2026-05-11):
  *   - data.3dbag.nl                : Access-Control-Allow-Origin: *

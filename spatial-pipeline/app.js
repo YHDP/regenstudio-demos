@@ -1,7 +1,6 @@
 /*
  * Spatial Pipeline — main application module
- * (c) 2024-2026 Regen Studio B.V. — PolyForm Noncommercial License 1.0.0
- * https://polyformproject.org/licenses/noncommercial/1.0.0/
+ * (c) 2024-2026 Regen Studio B.V. — MIT License (see LICENSE in this folder)
  *
  * Pipeline:
  *   CityJSON (3D BAG)  ──┐

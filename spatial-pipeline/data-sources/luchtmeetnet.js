@@ -1,6 +1,6 @@
 /*
  * Luchtmeetnet open API — live PM10 bij het voorbeeldgebied.
- * (c) 2024-2026 Regen Studio B.V. — PolyForm Noncommercial License 1.0.0
+ * (c) 2024-2026 Regen Studio B.V. — MIT License (see LICENSE in this folder)
  *
  * Bron: api.luchtmeetnet.nl (RIVM). Anonieme open API, CORS-open (*),
  * geen authenticatie. License van de data: CC0.
