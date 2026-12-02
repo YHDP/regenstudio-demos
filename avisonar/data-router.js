@@ -151,7 +151,7 @@
     const div = document.createElement('div');
     div.className = 'avisonar-demo-banner';
     div.innerHTML =
-      '<strong>Demo</strong> · Frozen Xeno-Canto / iNaturalist (CC-BY) bird audio · No personal recordings · ' +
+      '<strong>Demo</strong> · Frozen iNaturalist bird audio (CC BY and CC0) · No personal recordings · ' +
       '<a href="./attributions.md">attributions</a> · ' +
       'For the real local-first version: <a href="mailto:info@regenstudio.world">info@regenstudio.world</a>';
     document.body && document.body.insertBefore(div, document.body.firstChild);

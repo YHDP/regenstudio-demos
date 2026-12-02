@@ -50,13 +50,14 @@
     {
       "id": "avisonar",
       "name": "AviSonar",
-      "subtitle": "Audit-grade biodiversity evidence from passive acoustic monitoring",
-      "description": "Listen for birds 24/7, identify species via BirdNET, surface site-level analytics — all on-device, local-first by design. This is a frozen demo dataset built from public-domain bird audio (iNaturalist CC-BY); the real version runs entirely on your computer with your own recordings.",
-      "category": "Circular Economy",
+      "subtitle": "Bird recordings as site-level biodiversity evidence",
+      "description": "Record birdsong on a site, identify species with BirdNET, mark machinery and traffic noise, and have a person check every detection before it counts. Site analytics follow from the checked detections. This frozen demo uses openly licensed bird audio from iNaturalist (CC BY and CC0); the real version runs on your own computer with your own recordings.",
+      "category": "Biodiversity",
       "tags": ["Bioacoustics", "Biodiversity", "ESG", "BirdNET"],
       "preview": "assets/images/previews/avisonar.svg",
       "accentColor": "#008545",
-      "path": "/avisonar/"
+      "path": "/avisonar/",
+      "public": true
     },
     {
       "id": "cpr-dpp-tracker",
