@@ -875,7 +875,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   #info { border-left: none; border-top: 1px solid var(--border); }
   .modal-backdrop { padding: 12px; align-items: flex-start; }
   .modal-card { max-height: calc(100vh - 24px); }
-  .modal-card .modal-actions { position: sticky; bottom: -24px; background: white; padding: 12px 0 24px; margin-bottom: -24px; z-index: 1; flex-wrap: wrap; }
+  .modal-card .modal-actions { flex-wrap: wrap; }
   .problem-grid { grid-template-columns: 1fr; }
   .flow-diagram { grid-template-columns: 1fr 1fr; }
   .modal-card { padding: 24px 22px; }
