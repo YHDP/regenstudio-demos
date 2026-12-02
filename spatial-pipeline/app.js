@@ -1414,17 +1414,33 @@ function colorForVoltage(kv, kind) {
 //  Side panel
 // =====================================================================
 
+// 3D BAG roof types, shown in Dutch in the object panel (the export keeps the source value).
+const DAK_TYPE_NL = {
+  'slanted': 'schuin',
+  'horizontal': 'plat',
+  'multiple horizontal': 'meerdere platte delen',
+  'could not be determined': 'onbekend',
+};
+
+// On a phone the object panel sits under the map: bring it into view after a tap.
+function revealInfoOnPhone() {
+  if (window.matchMedia('(max-width: 720px)').matches) {
+    document.getElementById('info').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
 function showBuildingAttributes(mesh) {
   const b = mesh.userData.building;
   const j = mesh.userData.join;
   const el = document.getElementById('info-content');
+  revealInfoOnPhone();
 
   const bagAttrs = b.attributes;
   const interesting = [
     ['identificatie', bagAttrs.identificatie],
     ['bouwjaar', bagAttrs.b3_oorspronkelijk_bouwjaar ?? bagAttrs.oorspronkelijkbouwjaar],
     ['bouwlagen', bagAttrs.b3_bouwlagen],
-    ['dak-type', bagAttrs.b3_dak_type],
+    ['dak-type', DAK_TYPE_NL[bagAttrs.b3_dak_type] ?? bagAttrs.b3_dak_type],
     ['hoogte-nok (m)', round1(bagAttrs.b3_h_nok)],
     ['hoogte-dak-50p (m)', round1(bagAttrs.b3_h_dak_50p)],
     ['gebruiksdoel', bagAttrs.gebruiksdoel],
@@ -1469,6 +1485,7 @@ function showBuildingAttributes(mesh) {
 function showBestemmingAttributes(mesh) {
   const meta = mesh.userData.bestemmingMeta;
   const el = document.getElementById('info-content');
+  revealInfoOnPhone();
   const p = meta.plan;
 
   let html = `<div class="bestemming">
@@ -1499,6 +1516,7 @@ function showContextFeatureAttributes(mesh) {
   const f = mesh.userData.contextFeature;
   const layer = mesh.userData.contextLayer;
   const el = document.getElementById('info-content');
+  revealInfoOnPhone();
 
   const kindLabel = layer.kind === 'hv-stations' ? 'HV-station' : 'context-laag-feature';
   const props = f.properties ?? {};
@@ -1714,6 +1732,7 @@ function buildJSONLDDocument(buildings, joined) {
   const ldContext = {
     "@vocab": "https://www.regenstudio.world/vocab/spatial-pipeline#",
     "geo":  "http://www.opengis.net/ont/geosparql#",
+    "dct":  "http://purl.org/dc/terms/",
     "imro": "http://www.geonovum.nl/imro/2012/1.1#",
     "bag":  "https://bag.basisregistraties.overheid.nl/def/bag#",
     "rdf":  "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
@@ -1786,6 +1805,10 @@ function buildJSONLDDocument(buildings, joined) {
 
   return {
     "@context": ldContext,
+    "dct:source": [
+      { "naam": "3D BAG", "uitgever": "TU Delft 3D Geoinformation", "licentie": "https://creativecommons.org/licenses/by/4.0/", "url": "https://3dbag.nl" },
+      { "naam": "Bestemmingsplannen (IMRO)", "uitgever": "ruimtelijkeplannen.nl", "url": "https://www.ruimtelijkeplannen.nl" },
+    ],
     "@graph": [...items, ...hvAnalysis],
   };
 }

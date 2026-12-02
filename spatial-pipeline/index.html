@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <title>Spatial Pipeline: 3D BAG en bestemmingsplannen naar glTF en JSON-LD</title>
-<meta name="description" content="Koppelt 3D BAG-gebouwen aan IMRO-bestemmingsplannen in je browser en exporteert een glTF-model plus JSON-LD-attributen die elke 3D-engine kan laden. Geen upload, open formaten.">
+<meta name="description" content="Koppelt 3D BAG-gebouwen aan IMRO-bestemmingsplannen in je browser en exporteert een glTF-model plus JSON-LD-attributen die gangbare 3D-engines kunnen laden. Geen upload, open formaten.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <meta property="og:type" content="website">
@@ -67,8 +67,9 @@
     </div>
 
     <div class="modal-actions">
-      <button class="btn-primary" data-action="sample" type="button">Voorbeelddata laden: Tiel (2 plannen, 1306 panden)</button>
+      <button class="btn-primary" data-action="sample" type="button">Voorbeelddata laden<span class="wide-only">: Tiel (2 plannen, 1306 panden)</span></button>
       <button data-action="own" type="button">Eigen bestanden inslepen</button>
+      <a class="modal-code-link" href="https://github.com/YHDP/regenstudio-demos/tree/main/spatial-pipeline" target="_blank" rel="noopener">Code op GitHub (MIT)</a>
     </div>
 
     <p class="privacy-note">
@@ -217,6 +218,8 @@
     </div>
 
     <div id="hover-hint">Klik op een gebouw of bestemmingsvlak →</div>
+
+    <div id="data-credit" class="data-credit">3D BAG © <a href="https://3dbag.nl" target="_blank" rel="noopener">TU Delft 3D Geoinformation</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a> · bestemmingsplannen: <a href="https://www.ruimtelijkeplannen.nl" target="_blank" rel="noopener">ruimtelijkeplannen.nl</a></div>
 
     <!-- Cursor tooltip bij hover op bestemmingsvlak of gebouw. -->
     <div id="cursor-tooltip" class="cursor-tooltip" hidden></div>

@@ -568,7 +568,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 #hover-hint {
   position: absolute;
-  bottom: 12px;
+  bottom: 150px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba(255,255,255,0.92);
@@ -867,6 +867,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   #viewer { height: 62vh; order: -1; }
   #engine-panel, #lm-panel, #hint-banner, #hover-hint, #viewer-toolbar label { display: none !important; }
   .view-modes { flex-wrap: wrap; }
+  .flow-diagram, .wide-only { display: none; }
+  main > #info { order: -1; }
+  #viewer { order: -2; }
+  .data-credit { left: 8px; right: 8px; bottom: 4px; text-align: center; }
   #controls { border-right: none; border-top: 1px solid var(--border); }
   #info { border-left: none; border-top: 1px solid var(--border); }
   .modal-backdrop { padding: 12px; align-items: flex-start; }
@@ -1334,7 +1338,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .hint-banner {
   position: absolute;
-  bottom: 150px;
+  bottom: 196px;
   left: 50%;
   transform: translateX(-50%);
   background: var(--fg);
@@ -1364,8 +1368,10 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 
 .hint-banner .close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
   display: inline-block;
-  margin-left: 12px;
   cursor: pointer;
   opacity: 0.6;
   background: none;
@@ -1378,3 +1384,21 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .hint-banner .close:hover { opacity: 1; background: none; border: none; color: white; }
 
 .lm-source a { color: inherit; }
+
+/* Data credit (3D BAG is CC-BY 4.0), bottom of the viewer. */
+.data-credit {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 4px;
+  font-size: 10px;
+  color: var(--muted);
+  background: rgba(255,255,255,0.8);
+  padding: 1px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+  z-index: 5;
+}
+.data-credit a { color: inherit; }
+.hint-banner { padding-right: 34px; }
+.modal-code-link { align-self: center; margin-left: 4px; color: var(--accent); font-size: 14px; font-weight: 500; }
