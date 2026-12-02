@@ -14,7 +14,7 @@
   var C = window.GESTAO_CONFIG || {};
   var CHAVE = 'gestao-equipe-sessao';
   var NOME_DA_TELA = /^[a-z0-9][a-z0-9-]{0,150}\.html$/;
-  var INICIO = 'index.html';
+  var INICIO = 'caixa-de-entrada.html';
   var sessao = null;
   var membro = null;
   var vez = 0;
