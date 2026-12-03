@@ -1,0 +1,125 @@
+/* ssn-online.css: the password gate, the review layer and the review page. Colours follow the knowledge base. */
+:root{--ssn-ink:#23201C;--ssn-soft:#6D6459;--ssn-rand:#E2DDD4;--ssn-paper:#FBFAF8;--ssn-petrol:#0C5D74;--ssn-navy:#243644;--ssn-lucht:#E6F2F7;--ssn-zon:#FFA92D;--ssn-r:14px}
+body.ssn-dicht{overflow:hidden}
+body.ssn-dicht>*:not(.ssn-poort){visibility:hidden}
+.ssn-poort{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--ssn-paper);color:var(--ssn-ink);font:400 16px/1.55 Inter,system-ui,sans-serif}
+.ssn-poort-vak{width:100%;max-width:400px;text-align:center}
+.ssn-poort h1{font:700 30px/1.15 "Playfair Display",Georgia,serif;margin:14px 0 10px}
+.ssn-poort p{margin:0 0 18px;color:var(--ssn-soft)}
+.ssn-logo{display:inline-block;width:56px;height:56px;border-radius:14px;background:var(--ssn-petrol) url("img/slim-strandnet-logo.png") center/72% no-repeat}
+.ssn-poort-form{display:grid;gap:10px;text-align:left}
+.ssn-poort-form label{font-size:13px;font-weight:600}
+.ssn-poort-form input,.ssn-verstuur input:not([type=checkbox]),.ssn-verstuur textarea,.ssn-opm textarea,.ssn-sam textarea{width:100%;font:inherit;font-size:16px;color:inherit;background:#fff;border:1px solid var(--ssn-rand);border-radius:10px;padding:10px 12px}
+.ssn-poort-form input:focus-visible,.ssn-verstuur :is(input,textarea):focus-visible,.ssn-opm textarea:focus-visible,.ssn-sam textarea:focus-visible{outline:2px solid var(--ssn-petrol);outline-offset:1px}
+.ssn-fout{min-height:1.4em;margin:0;color:#9B2C1F;font-size:14px}
+.ssn-knop{font:600 15px/1 Inter,system-ui,sans-serif;background:var(--ssn-navy);color:#fff;border:0;border-radius:999px;padding:12px 20px;cursor:pointer}
+.ssn-knop.licht{background:#fff;color:var(--ssn-navy);border:1px solid var(--ssn-rand)}
+.ssn-knop:disabled{opacity:.55;cursor:wait}
+.ssn-link{font:inherit;font-size:14px;color:var(--ssn-petrol);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+
+/* the dock: Review, the quiet clock, the filter */
+.ssn-dock{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 32px);font:400 14px/1.3 Inter,system-ui,sans-serif}
+.ssn-dock .ssn-knop{box-shadow:0 6px 20px rgba(27,40,51,.22)}
+.ssn-filterknop{font:500 13px/1 Inter,system-ui,sans-serif;background:#fff;color:var(--ssn-navy);border:1px solid var(--ssn-rand);border-radius:999px;padding:10px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(27,40,51,.12)}
+.ssn-filterknop[aria-pressed=true]{background:var(--ssn-lucht);border-color:var(--ssn-petrol);color:var(--ssn-petrol)}
+.ssn-klok{font:500 13px/1 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ssn-soft);background:rgba(255,255,255,.9);border-radius:999px;padding:10px 12px}
+.ssn-klok.om{color:var(--ssn-ink)}
+
+/* a comment field per item */
+.ssn-opm{margin:18px 0 4px;padding:14px 16px;border:1px solid var(--ssn-rand);border-radius:var(--ssn-r);background:#fff;font:400 14px/1.5 Inter,system-ui,sans-serif;color:var(--ssn-ink);text-align:left}
+.ssn-opm label{display:grid;gap:6px;margin-top:10px}
+.ssn-opm label span{font-size:13px;font-weight:600}
+.ssn-status{margin:0;font-size:13px;color:var(--ssn-soft)}
+.ssn-status.mens{color:#2E6B3F}
+.ssn-status.opnieuw{color:#8A5A00}
+.ssn-claude{display:inline-block;margin-left:6px;font-size:12px;color:var(--ssn-soft);border:1px solid var(--ssn-rand);border-radius:999px;padding:1px 8px}
+.ssn-oordeel{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ssn-oordeel button{font:500 13px/1 Inter,system-ui,sans-serif;background:#fff;color:var(--ssn-navy);border:1px solid var(--ssn-rand);border-radius:999px;padding:8px 12px;cursor:pointer}
+.ssn-oordeel button[aria-pressed=true]{background:var(--ssn-navy);border-color:var(--ssn-navy);color:#fff}
+.ssn-opm .ssn-start{margin-top:6px}
+
+/* the filter: items with a current human review step back */
+body.ssn-filter #main [data-item][data-rv=mens]{display:none!important}
+
+/* windows */
+.ssn-laag{position:fixed;inset:0;z-index:900;display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px 16px;background:rgba(27,40,51,.38);overflow-y:auto;font:400 15px/1.55 Inter,system-ui,sans-serif;color:var(--ssn-ink)}
+.ssn-vak{position:relative;width:100%;max-width:640px;background:var(--ssn-paper);border-radius:18px;padding:28px 26px 24px;box-shadow:0 20px 60px rgba(27,40,51,.3)}
+.ssn-vak h2{font:700 26px/1.15 "Playfair Display",Georgia,serif;margin:0 0 12px;padding-right:32px}
+.ssn-vak h3{font:600 14px/1.3 Inter,system-ui,sans-serif;margin:18px 0 8px;text-transform:uppercase;letter-spacing:.08em;color:var(--ssn-soft)}
+.ssn-vak p{margin:0 0 12px}
+.ssn-sluit{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:1px solid var(--ssn-rand);background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--ssn-navy)}
+.ssn-knoppen{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.ssn-noot{font-size:14px;background:var(--ssn-lucht);border-radius:10px;padding:10px 12px}
+.ssn-tel{font-weight:600}
+.ssn-samenvatting{max-height:40vh;overflow-y:auto;border-top:1px solid var(--ssn-rand);border-bottom:1px solid var(--ssn-rand);margin:8px 0 16px;padding:0 2px 12px}
+.ssn-sam{margin:10px 0}
+.ssn-sam-kop{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;font-size:14px}
+.ssn-sam-kop b{flex:1 1 200px}
+.ssn-tag{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--ssn-navy);color:#fff}
+.ssn-tag.licht{background:#fff;color:var(--ssn-soft);border:1px solid var(--ssn-rand)}
+.ssn-leeg{color:var(--ssn-soft);font-size:14px;padding-top:10px}
+.ssn-verstuur{display:grid;gap:12px}
+.ssn-verstuur label{display:grid;gap:6px}
+.ssn-verstuur label span{font-size:13px;font-weight:600}
+.ssn-verstuur em{font-style:normal;font-weight:400;color:var(--ssn-soft)}
+.ssn-verstuur .ssn-vink{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.ssn-vink input{margin-top:4px;width:18px;height:18px;flex:none}
+.ssn-privacy{font-size:13px;color:var(--ssn-soft)}
+.ssn-privacy a{color:var(--ssn-petrol)}
+
+/* a new version */
+.ssn-banner{position:fixed;left:16px;bottom:16px;z-index:59;max-width:min(420px,calc(100vw - 32px));background:#fff;border:1px solid var(--ssn-rand);border-radius:12px;padding:10px 14px;font:400 13px/1.45 Inter,system-ui,sans-serif;color:var(--ssn-soft);box-shadow:0 6px 20px rgba(27,40,51,.12)}
+
+/* the public build has no "Alles" switch */
+.ssn-publiek #modus{display:none}
+
+/* the review page */
+.rv-pagina{max-width:1200px;margin:0 auto;padding:32px 28px 120px;font:400 15px/1.55 Inter,system-ui,sans-serif;color:var(--ssn-ink)}
+.rv-pagina h1{font:700 36px/1.1 "Playfair Display",Georgia,serif;margin:6px 0 10px}
+.rv-pagina h2{font:700 22px/1.2 "Playfair Display",Georgia,serif;margin:36px 0 12px}
+.rv-intro{max-width:720px;color:var(--ssn-soft)}
+.rv-totaal{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:22px 0}
+.rv-tegel{background:#fff;border:1px solid var(--ssn-rand);border-radius:var(--ssn-r);padding:14px 16px}
+.rv-tegel b{display:block;font-size:13px;color:var(--ssn-soft);font-weight:600}
+.rv-tegel span{font-size:15px}
+.rv-balk{display:flex;height:8px;border-radius:999px;overflow:hidden;background:#EFEBE4;margin-top:8px}
+.rv-balk i{display:block;background:#2E6B3F}
+.rv-balk i.o{background:#D9A441}
+.rv-tabel-wrap{overflow-x:auto;border:1px solid var(--ssn-rand);border-radius:var(--ssn-r);background:#fff}
+.rv-tabel{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rv-tabel th,.rv-tabel td{padding:9px 12px;border-bottom:1px solid var(--ssn-rand);text-align:right;white-space:nowrap}
+.rv-tabel th:first-child,.rv-tabel td:first-child{text-align:left;white-space:normal;min-width:180px}
+.rv-tabel thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ssn-soft);font-weight:600}
+.rv-tabel tr:last-child td{border-bottom:0}
+.rv-tabel .rv-sub{display:block;font-size:12px;color:var(--ssn-soft)}
+.rv-kies{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.rv-kies button{font:500 13px/1 Inter,system-ui,sans-serif;background:#fff;color:var(--ssn-navy);border:1px solid var(--ssn-rand);border-radius:999px;padding:9px 13px;cursor:pointer}
+.rv-kies button[aria-pressed=true]{background:var(--ssn-navy);border-color:var(--ssn-navy);color:#fff}
+.rv-lijst{list-style:none;margin:0;padding:0;border-top:1px solid var(--ssn-rand)}
+.rv-lijst li{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;padding:10px 2px;border-bottom:1px solid var(--ssn-rand)}
+.rv-lijst a{flex:1 1 320px;color:var(--ssn-ink);text-decoration:none}
+.rv-lijst a:hover{text-decoration:underline}
+.rv-lijst .ssn-status{flex:0 1 auto}
+.rv-meer{margin-top:12px}
+.rv-kop{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 28px;border-bottom:1px solid var(--ssn-rand);background:var(--ssn-paper);font:400 14px/1.3 Inter,system-ui,sans-serif}
+.rv-kop .ssn-logo{width:40px;height:40px;border-radius:10px}
+.rv-kop b{font:700 21px/1 "Playfair Display",serif}
+.rv-kop nav{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto}
+.rv-kop nav a{color:var(--ssn-ink);text-decoration:none}
+.rv-kop nav a[aria-current]{font-weight:600;text-decoration:underline}
+@media (max-width:640px){
+ .rv-pagina{padding:22px 16px 140px}
+ .rv-pagina h1{font-size:28px}
+ .rv-kop{padding:12px 16px}
+ .rv-kop nav{margin-left:0;width:100%;gap:12px;font-size:13px}
+ .ssn-vak{padding:24px 18px 20px}
+ .ssn-dock{right:12px;bottom:12px}
+ .ssn-banner{left:12px;right:12px;bottom:74px;max-width:none}
+}
+@media (prefers-reduced-motion:reduce){.ssn-laag,.ssn-banner{animation:none}}
+/* beta-toegang (memo 2026-12-02_1209): een label naast de naam in de kop */
+.ssn-publiek .merk::after{content:"Beta";display:inline-block;margin-left:.5em;padding:.1em .55em;border-radius:99px;background:#FFA92D;color:#16323d;font:600 .7em/1.4 Inter,sans-serif;letter-spacing:.04em;vertical-align:middle}
+.ssn-poort-privacy{margin-top:14px;font-size:14px}.ssn-poort-privacy a{color:inherit}
+/* own moments (memo 2026-12-02_1431 M3): marked everywhere (not for an account that has every moment), and the filter "Jouw momenten" hides the others */
+body.ssn-mijnmark #main [data-item][data-mijn]{outline:2px solid var(--ssn-zon);outline-offset:2px;border-radius:6px}
+body.ssn-mijnfilter #main [data-item^="moment:"]:not([data-mijn]){display:none!important}

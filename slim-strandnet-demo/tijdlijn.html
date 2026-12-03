@@ -1,46 +1,1177 @@
 <!doctype html>
-<html lang="nl" data-pagina="tijdlijn">
+<html lang="nl" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://uemspezaqxmkhenimwuf.supabase.co; connect-src https://uemspezaqxmkhenimwuf.supabase.co; frame-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<title>Slim Strandnet · Kennisbank (demo)</title>
+<title>Tijdlijn · Slim Strandnet Kennisbank</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="ssn-online.css">
 <style>
-:root{--navy:#0C3B4C;--ink:#1F2A30;--ink-soft:#5B6670;--paper:#FBF8F2;--zon:#F2B705;--rand:#E2DBCF}
+:root{
+ color-scheme:light;
+ --paper:#FBFAF8; --ink:#23201C; --ink-soft:#6D6459; --rand:#E2DDD4; --kaart:#FFFFFF;
+ --lucht:#DCEDF5; --zee:#A9DBE7; --golf:#7FC3D3; --zand:#F1E3C4; --steen:#5D686F;
+ --navy:#243644; --navy-dark:#1B2833; --zon:#FFA92D; --koper:#B9B1A5;
+ --f-net:#005F8A; --f-recht:#93093F; --f-geld:#E71846; --f-mens:#C77700; --f-leren:#008545;
+ --t-net:#005F8A; --t-recht:#93093F; --t-geld:#A8102F; --t-mens:#8F5500; --t-leren:#006636;
+ --VL-11:#003F5C; --VL-01:#005F8A; --VL-05:#2F7FA8; --VL-14:#5E9FC2; --VL-10:#8DBFD9;
+ --VL-02:#93093F; --VL-12:#C2457A;
+ --VL-15:#A8102F; --VL-03:#E71846; --VL-06:#F07890;
+ --VL-21:#8F5500; --VL-08:#C77700; --VL-09:#E8A84A;
+ --VL-13:#006636; --VL-17:#3FAE6E;
+ --ease-out:cubic-bezier(.22,1,.36,1); --ease-settle:cubic-bezier(.34,1.28,.64,1);
+ --t-fast:180ms; --t-mid:420ms; --t-slow:1.9s;
+ --slot:48px; --hit:32px;
+}
+@media (pointer:coarse){ :root{--hit:44px} }
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px 16px}
-main{width:100%;max-width:420px}
-.merk{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-.merk img{width:44px;height:44px;border-radius:10px;background:var(--navy)}
-.merk b{font:700 24px/1.1 "Playfair Display",Georgia,serif}
-.merk span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
-h1{font:700 30px/1.2 "Playfair Display",Georgia,serif;margin:0 0 10px}
-p{margin:0 0 20px;color:var(--ink-soft)}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
-input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--rand);border-radius:10px;background:#fff}
-input:focus{outline:2px solid var(--navy);outline-offset:1px}
-button{margin-top:14px;width:100%;font:600 16px Inter,sans-serif;padding:12px 16px;border:0;border-radius:999px;background:var(--navy);color:#fff;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-#melding{min-height:1.5em;margin:12px 0 0;font-size:14px;color:#A8102F}
-small{display:block;margin-top:28px;font-size:12.5px;color:var(--ink-soft)}
+html{scroll-behavior:auto;overflow-x:clip}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+body{position:relative;overflow-x:clip}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;font-weight:700;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:inherit}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tn{font-variant-numeric:tabular-nums}
+
+
+#net{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+
+.tocht{position:relative;z-index:2;height:100vh;height:100dvh;min-height:620px;overflow:hidden}
+.tocht .raam{height:100%;max-width:1400px;margin:0 auto;padding:22px 40px 20px;display:grid;grid-template-columns:calc(50% - 64px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 24px}
+.tocht .raam>*{min-width:0}
+.merk{grid-column:1;grid-row:1;font:600 11.5px/1.4 Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 0 2px}
+.merk b{color:var(--ink);font-weight:700}
+.schacht{grid-column:1;grid-row:2;position:relative;overflow:hidden;min-height:0;margin:0 -40px 0 -16px}
+
+.stations{position:absolute;inset:0}
+.station{position:absolute;inset:0;height:100%;display:flex;flex-direction:column;justify-content:safe center;padding:14px 40px 36px 16px;overflow-y:auto;overflow-x:hidden;transition:opacity 420ms var(--ease-out),transform 640ms var(--ease-out)}
+.station:not(.huidig){opacity:0;pointer-events:none}
+.station.voor{transform:translateY(-40px)}.station.na{transform:translateY(40px)}
+.rechts{grid-column:2;grid-row:1/3;position:relative;min-height:0}
+#kabel{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+#kabel text{font-family:Inter,system-ui,sans-serif}
+.meter{position:absolute;right:0;top:0;display:flex;align-items:baseline;gap:10px;z-index:3;transition:opacity var(--t-mid) var(--ease-out)}
+.meter b{font:700 40px/1 'Playfair Display',serif;color:var(--navy-dark);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.meter span{font:400 12.5px/1.3 Inter;color:var(--ink-soft);max-width:14ch}
+
+.kaart{position:relative;background:var(--kaart);border:1px solid rgba(35,32,28,.08);border-radius:20px;box-shadow:0 1px 0 rgba(35,32,28,.04),0 26px 64px rgba(36,54,68,.09);width:100%;max-width:560px;padding:24px 32px 22px;transition:opacity 320ms var(--ease-out),transform 320ms var(--ease-out);transform-origin:50% 60%}
+.tocht.weg .kaart{opacity:0;transform:scale(.965) translateY(10px);pointer-events:none}
+.tocht.weg .merk,.tocht.weg .meter{opacity:0;transition:opacity 260ms}
+.kaart h1{font-size:clamp(30px,2.6vw,38px);line-height:1.08;letter-spacing:-.01em;max-width:16ch;color:var(--navy-dark)}
+.kaart h2{font-size:clamp(23px,2vw,27px);line-height:1.15;letter-spacing:-.005em;color:var(--navy-dark);outline:none}
+.kaart h2:focus-visible,.kaart h1:focus-visible{outline:2px solid var(--navy);outline-offset:4px;border-radius:3px}
+.kaart .lead{color:var(--ink-soft);font-size:14.5px;margin:8px 0 0;max-width:46ch}
+.kaart .lead b{color:var(--ink);font-weight:600}
+.voortgang{display:flex;align-items:center;gap:10px;font:500 11px/1 Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:14px}
+.voortgang i{display:inline-flex;gap:5px}
+.voortgang i b{width:18px;height:3px;border-radius:2px;background:var(--rand);display:block}
+.voortgang i b.aan{background:var(--navy)}
+
+.feiten{display:flex;gap:6px 18px;margin:12px 0 0;flex-wrap:wrap}
+.feiten div{display:flex;align-items:baseline;gap:5px}
+.feiten b{font:700 20px/1 'Playfair Display',serif;color:var(--navy-dark);font-variant-numeric:tabular-nums}
+.feiten span{font:500 11px/1.2 Inter;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+
+
+.nav{display:flex;align-items:center;gap:14px;margin:16px -32px 0;padding:10px 32px 0;flex-wrap:wrap;position:sticky;bottom:0;background:var(--kaart);z-index:2}
+.knop{padding:0 22px;height:46px;border-radius:999px;background:var(--navy);color:#fff;font:600 14px/1 Inter;display:inline-flex;align-items:center;gap:10px;transition:background var(--t-fast),transform var(--t-fast) var(--ease-settle),opacity var(--t-fast)}
+.knop:hover{background:var(--navy-dark);transform:translateY(-1px)}
+.knop:active{transform:scale(.98)}
+.knop:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.knop .pijl{display:inline-block;width:0;height:0;border-top:8px solid var(--zon);border-left:5.5px solid transparent;border-right:5.5px solid transparent}
+.terug{height:44px;padding:0 12px;border-radius:999px;font:500 13.5px/1 Inter;color:var(--ink-soft);display:inline-flex;align-items:center;gap:7px;transition:color var(--t-fast),background var(--t-fast)}
+.terug:hover{color:var(--ink);background:var(--paper)}
+.terug i{display:inline-block;width:0;height:0;border-bottom:7px solid currentColor;border-left:5px solid transparent;border-right:5px solid transparent}
+.nav .hint{color:var(--ink-soft);font-size:12.5px;margin-left:auto;font-variant-numeric:tabular-nums}
+
+.voorjou{margin:14px 0 0;padding:12px 16px 11px;border:1px solid color-mix(in srgb,var(--navy) 35%,var(--rand));border-radius:14px;background:color-mix(in srgb,var(--lucht) 45%,#fff)}
+.voorjou p{margin:0;font-size:14px;line-height:1.45;color:var(--ink)}
+.voorjou p b{font-weight:600}
+.voorjou .rij-wie{margin-top:8px}
+.voorjou .knoppen.naar{margin-top:12px}
+.voorjou p.eerder{margin-top:10px;font-size:12.5px;color:var(--ink-soft);display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}
+.voorjou p.eerder[hidden]{display:none}
+.eerder .opnieuw-alles{font:500 12.5px/1 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
+.gefilterd{margin-top:16px;padding-top:14px;border-top:1px solid var(--rand);font-size:14px;color:var(--ink)}
+.gefilterd b{font-weight:600}
+.gefilterd .knoppen{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.gefilterd .downloadknop{display:inline-flex;align-items:center;gap:7px;padding:0 16px 0 14px;height:46px;border-radius:999px;border:1px solid var(--navy);color:var(--navy);font:600 14px/1 Inter;transition:background var(--t-fast),color var(--t-fast)}
+.gefilterd .downloadknop:hover,.gefilterd .downloadknop[aria-expanded=true]{background:var(--navy);color:#fff}
+.toets{font:400 11.5px/1 Inter;color:var(--ink-soft);border:1px solid var(--rand);border-radius:4px;padding:3px 5px;margin-left:2px}
+
+.snel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 14px;font-size:12.5px;color:var(--ink-soft)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:0 11px;min-height:34px;border-radius:999px;border:1px solid var(--rand);background:var(--kaart);color:var(--ink);font:500 12.5px/1 Inter;transition:border-color var(--t-fast),background var(--t-fast),color var(--t-fast)}
+.chip:hover{border-color:var(--ink-soft)}
+.chip .n{color:var(--ink-soft);font-weight:400;font-size:11.5px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true],.chip[aria-checked=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip[aria-pressed=true] .n{color:rgba(255,255,255,.75)}
+
+.kiezer,.families{display:flex;flex-direction:column}
+.kz-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:6px}
+.kz-hint{margin:0;font:400 12.5px/1.35 Inter;color:var(--ink-soft)}
+.kz-thema{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:9px 0;border-top:1px solid var(--rand)}
+.kz-tkop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.kz-tkop small{flex-basis:100%;font:400 12px/1.35 Inter;color:var(--ink-soft);padding-left:2px}
+.kz-sporen{display:flex;flex-wrap:wrap;gap:6px;padding-left:18px}
+.kz-paar{display:inline-flex;align-items:stretch;border:1px solid color-mix(in srgb,var(--c) 55%,var(--rand));border-radius:999px;background:var(--kaart);overflow:hidden;transition:background var(--t-fast),border-color var(--t-fast)}
+.kz-hoofd{display:inline-flex;align-items:center;gap:7px;padding:0 7px 0 11px;min-height:34px;font:500 12.5px/1 Inter;color:var(--ink);text-align:left;transition:background var(--t-fast),color var(--t-fast)}
+.kz-hoofd:hover,.kz-plus:hover{background:var(--paper)}
+.kz-hoofd i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.kz-paar.thema .kz-hoofd{min-height:38px;font-size:13.5px;padding-left:13px}
+.kz-paar.thema .kz-hoofd i{width:10px;height:10px}
+.kz-hoofd b{font-weight:600}
+.kz-hoofd .n{color:var(--ink-soft);font:400 11.5px/1 Inter;font-variant-numeric:tabular-nums}
+.kz-hoofd .deel{font:600 11px/1 Inter;padding:3px 7px;border-radius:999px;border:1px solid var(--vul);color:var(--vul)}
+.kz-hoofd .deel:empty{display:none}
+.kz-plus{width:30px;flex:none;font:500 16px/1 Inter;color:var(--ink-soft);border-left:1px solid color-mix(in srgb,var(--c) 40%,var(--rand))}
+.kz-paar:has(> .kz-hoofd[aria-pressed=true]){background:var(--vul);border-color:var(--vul)}
+.kz-hoofd[aria-pressed=true],.kz-paar:has(> .kz-hoofd[aria-pressed=true]) .kz-plus{color:#fff}
+.kz-hoofd[aria-pressed=true] .n{color:rgba(255,255,255,.8)}
+.kz-hoofd[aria-pressed=true] i{background:#fff}
+.kz-paar:has(> .kz-hoofd[aria-pressed=true]) .kz-plus{border-left-color:rgba(255,255,255,.35)}
+.kz-hoofd[aria-pressed=true]:hover,.kz-paar:has(> .kz-hoofd[aria-pressed=true]) .kz-plus:hover{background:rgba(255,255,255,.14)}
+
+
+.keuzes{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.keuze{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;padding:14px 18px;border:1px solid var(--rand);border-radius:14px;background:var(--kaart);text-align:left;min-height:64px;transition:border-color var(--t-fast),background var(--t-fast),box-shadow var(--t-fast)}
+.keuze:hover{border-color:var(--ink-soft)}
+.keuze b{font:600 15px/1.25 Inter;color:var(--ink)}
+.keuze small{font:400 12.5px/1.4 Inter;color:var(--ink-soft);grid-column:1;max-width:40ch}
+.keuze .n{grid-column:2;grid-row:1/3;font:700 26px/1 'Playfair Display',serif;color:var(--navy-dark);font-variant-numeric:tabular-nums;text-align:right}
+.keuze .n small{display:block;font:400 11px/1.3 Inter;color:var(--ink-soft);margin-top:3px;max-width:none}
+.keuze[aria-checked=true]{border-color:var(--navy);background:var(--navy);box-shadow:0 8px 24px rgba(36,54,68,.16)}
+.keuze[aria-checked=true] b,.keuze[aria-checked=true] .n{color:#fff}
+.keuze[aria-checked=true] small,.keuze[aria-checked=true] .n small{color:rgba(255,255,255,.75)}
+
+
+.schuif{position:relative;padding-bottom:4px;--hist:46px;--thumb:32px;--ring:transparent;margin-top:18px}
+.schuif.klein{--hist:20px;margin-top:0}
+@media (pointer:coarse){ .schuif{--thumb:44px} }
+.schuif .hist{display:flex;align-items:flex-end;height:var(--hist);margin:0 0 5px}
+.schuif .hist i{flex:1;min-width:0;margin:0 1.5px;height:0;background:var(--navy);opacity:.42;border-radius:2px 2px 0 0;transition:height 300ms var(--ease-out),opacity 200ms}
+.schuif .hist i.uit{opacity:.12}
+.schuif .rail{position:relative;height:4px;margin:0 10px;background:var(--rand);border-radius:2px}
+.schuif .bereik{position:absolute;top:0;bottom:0;background:var(--navy);border-radius:2px;transition:left 160ms,right 160ms}
+.schuif input{position:absolute;left:0;width:100%;top:calc(var(--hist) + 7px - var(--thumb) / 2);height:var(--thumb);margin:0;appearance:none;-webkit-appearance:none;background:transparent;pointer-events:none;z-index:2}
+.schuif input::-webkit-slider-runnable-track{height:var(--thumb);background:transparent}
+
+.schuif input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:var(--thumb);height:var(--thumb);border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at center,#fff 0 9.5px,var(--navy) 9.5px 12px,#fff 12px 13.5px,var(--ring) 13.5px 15.5px,transparent 16px)}
+.schuif input::-moz-range-track{height:var(--thumb);background:transparent}
+.schuif input::-moz-range-thumb{pointer-events:auto;width:var(--thumb);height:var(--thumb);border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at center,#fff 0 9.5px,var(--navy) 9.5px 12px,#fff 12px 13.5px,var(--ring) 13.5px 15.5px,transparent 16px)}
+.schuif input:focus-visible{outline:none}
+.schuif input:focus-visible::-webkit-slider-thumb{--ring:var(--ink)}
+.schuif input:focus-visible::-moz-range-thumb{--ring:var(--ink)}
+.schuif .lees{display:flex;justify-content:space-between;font:500 12.5px/1 Inter;color:var(--ink-soft);margin:calc(var(--thumb) / 2 + 6px) 10px 0;font-variant-numeric:tabular-nums}
+.schuif .lees b{font-weight:600;color:var(--ink);font-size:14px}
+.schuif.klein .lees{display:none}
+.periodes{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.periodes .chip small{font-weight:400;color:inherit;opacity:.75;font-size:11.5px}
+
+
+.overzicht{margin-top:16px;border-top:1px solid var(--rand)}
+.overzicht .rij{display:grid;grid-template-columns:92px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rand);font-size:14px}
+.overzicht .rij .k{font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.overzicht .rij .v b{font-weight:600}
+.overzicht .rij .v small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px}
+.wijzig{font:500 12.5px/1 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 6px;border-radius:6px}
+.wijzig:hover{background:var(--paper)}
+.uitkomst{display:flex;align-items:baseline;gap:12px;margin-top:18px}
+.uitkomst b{font:700 54px/1 'Playfair Display',serif;color:var(--navy-dark);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.uitkomst span{color:var(--ink-soft);font-size:14px;max-width:24ch}
+
+
+#kabel .station-k{fill:var(--navy-dark)}
+#kabel .ring{fill:none;stroke:#fff;stroke-width:1.2}
+#kabel .onderschrift{font-size:10px;fill:var(--ink-soft);letter-spacing:.08em;text-transform:uppercase}
+#kabel .hoofdkabel{stroke:var(--navy);stroke-width:3;stroke-linecap:round;stroke-opacity:.9}
+#kabel .hoofdkabel.rest{stroke-opacity:.22;stroke-dasharray:1 6}
+#kabel .knoopdoos{fill:#fff;stroke:var(--navy);stroke-width:1.5;transition:fill var(--t-mid)}
+#kabel .knoopdoos.klaar{fill:var(--navy)}
+#kabel .knoopdoos.open{fill:var(--zon)}
+#kabel .knooplabel{font-size:10.5px;fill:var(--ink-soft);letter-spacing:.02em;transition:fill var(--t-mid)}
+#kabel .knooplabel.aan{fill:var(--ink);font-weight:600}
+#kabel .deksel{fill:var(--navy);transition:transform var(--t-mid) var(--ease-settle),opacity var(--t-mid);transform-box:fill-box;transform-origin:50% 100%}
+#kabel .deksel.open{transform:translateY(-6px) scaleY(.6);opacity:.35}
+#kabel .lading{fill:var(--zon);stroke:var(--navy-dark);stroke-width:1.4}
+
+
+
+#bocht{position:absolute;left:0;top:0;width:100%;pointer-events:none;overflow:visible;z-index:1}
+.rij-wie{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.wieuitleg{margin:14px 0 10px}
+#kabel .rest,#kabel .voetnoot{transition:opacity 300ms}
+body.kabel-door #kabel .rest,body.kabel-door #kabel .voetnoot{opacity:0}
+#bocht path{fill:none;stroke-width:3;stroke-linecap:butt;stroke-linejoin:round}
+#bocht .basis{stroke:var(--navy);stroke-opacity:.9}
+#bocht .lading{fill:var(--zon);stroke:var(--navy-dark);stroke-width:1.4;opacity:0}
+#bocht.teken .lading{opacity:1}
+
+
+#tijdlijn[hidden]{display:none}
+.tijdlijn{position:relative;z-index:2;max-width:1400px;margin:0 auto;padding:0 24px}
+
+.balk{position:sticky;top:0;z-index:6;background:rgba(251,250,248,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--rand);margin:0 -24px;padding:8px 24px 0}
+.balk .rij1{display:flex;align-items:center;gap:8px 14px;flex-wrap:nowrap;padding-bottom:8px}
+
+@media (max-width:1200px){ .balk .merkje{display:none} .balk .rij1{gap:8px 10px} }
+.balk .introknop{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--rand);color:var(--ink);font:500 13px/1 Inter}
+.balk .introknop:hover{border-color:var(--ink-soft)}
+
+.balk .reviewknop{flex:none;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px 0 12px;border-radius:999px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:600 13px/1 Inter;transition:background var(--t-fast)}
+.balk .reviewknop:hover{background:color-mix(in srgb,var(--navy) 82%,#000)}
+.balk .reviewknop .kort{display:none}
+.popup.menu.review{width:min(440px,calc(100vw - 48px))}
+.review .samen{font:400 14px/1.5 Inter;color:var(--ink);margin:4px 0 10px}
+.review .open{font:400 13px/1.45 Inter;color:var(--ink-soft);margin:0 0 12px}
+.review .open[hidden],.review .klaar-r[hidden]{display:none}
+.review .open button{font:500 13px/1 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;min-height:32px;padding:0 2px}
+.review .groot{width:100%;height:48px;justify-content:center;font-size:15px}
+.review .klaar-r{font:400 13.5px/1.45 Inter;color:var(--ink);margin:10px 0 0}
+.review .klaar-r b{font-weight:600;overflow-wrap:anywhere}
+.review ol{margin:14px 0 8px;padding-left:20px;font:400 13.5px/1.5 Inter;color:var(--ink)}
+.review ol li{margin:0 0 6px}
+.review .noot{font:400 12.5px/1.45 Inter;color:var(--ink-soft);margin:0}
+.balk .merkje{font:600 11.5px/1.2 Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+.balk .merkje b{color:var(--ink)}
+.wissel{display:inline-flex;border:1.5px solid var(--navy);border-radius:999px;padding:2px;background:var(--kaart)}
+.wissel button{padding:0 14px;height:32px;border-radius:999px;font:600 13px/1 Inter;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:background var(--t-fast),color var(--t-fast)}
+.wissel button .n{font-weight:400;font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
+.wissel button[aria-selected=true]{background:var(--navy);color:#fff}
+.balk .filterknop,.balk .legendaknop{display:inline-flex;align-items:center;gap:8px;padding:0 14px;height:36px;border-radius:999px;border:1px solid var(--navy);color:var(--navy);font:600 13px/1 Inter;transition:background var(--t-fast),color var(--t-fast)}
+.balk .legendaknop{border-color:var(--rand);color:var(--ink-soft);font-weight:500}
+.balk .filterknop:hover,.balk .filterknop[aria-expanded=true]{background:var(--navy);color:#fff}
+.balk .legendaknop:hover,.balk .legendaknop[aria-expanded=true]{border-color:var(--ink-soft);color:var(--ink)}
+.balk .filterknop i{display:inline-block;width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg) translate(1px,-1px)}
+
+.balk .meta{color:var(--ink-soft);font:400 12px/1.25 Inter;font-variant-numeric:tabular-nums;margin-left:auto;text-align:right;min-width:0;max-width:220px}
+.balk .filterknop .tekst{white-space:nowrap}
+.balk .meta b{color:var(--ink);font-weight:600}
+.balk .nieuwknop{display:inline-flex;align-items:center;gap:6px;padding:0 13px;height:36px;border-radius:999px;border:1px solid var(--rand);color:var(--ink-soft);font:500 13px/1 Inter;white-space:nowrap;transition:border-color var(--t-fast),color var(--t-fast)}
+.balk .nieuwknop:hover,.balk .nieuwknop[aria-expanded=true]{border-color:var(--ink-soft);color:var(--ink)}
+.balk .downloadknop{display:inline-flex;align-items:center;gap:7px;padding:0 14px 0 12px;height:36px;border-radius:999px;border:1px solid var(--rand);color:var(--ink-soft);font:500 13px/1 Inter;transition:border-color var(--t-fast),color var(--t-fast)}
+.balk .downloadknop:hover,.balk .downloadknop[aria-expanded=true]{border-color:var(--ink-soft);color:var(--ink)}
+.balk .downloadknop svg{display:block}
+.balk .uitklapknop{display:none}
+
+.balk .rij2{position:relative;min-height:var(--kop-h,52px);padding-top:6px;border-top:1px solid rgba(226,221,212,.7)}
+.balk .rij2.zonder{min-height:46px}
+.balk .rij2.zonder .koppen,.balk .rij2.zonder .legenda-kort{display:none}
+.koppen{position:absolute;inset:0;pointer-events:none}
+.laankop{position:absolute;left:var(--x);bottom:0;width:0;height:7px;pointer-events:auto;cursor:default}
+.laankop i{position:absolute;left:0;bottom:0;width:1px;height:100%;background:var(--c);opacity:.8}
+.laankop .nm{position:absolute;left:0;bottom:100%;transform-origin:0 100%;transform:rotate(calc(-1 * var(--hoek,45deg))) translateX(var(--schuif,0px));white-space:nowrap;font:500 10px/11px Inter;color:var(--ct);padding-left:8px;height:11px}
+
+.laankop .nm::before{content:"";position:absolute;left:-3px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:var(--c)}
+.laankop .nm::after{content:"";position:absolute;right:100%;bottom:-0.5px;width:var(--lijn,var(--schuif,0px));height:1px;background:var(--c);opacity:.75}
+
+.laankop .v{display:none;position:absolute;left:0;bottom:calc(100% + 1px);transform:translateX(-50%);white-space:nowrap;font:600 11px/1 Inter;color:var(--ct);background:var(--paper);box-shadow:0 0 0 3px var(--paper),0 2px 8px rgba(36,54,68,.12);border-radius:4px;padding:3px 6px;z-index:3}
+.laankop:hover .v{display:block}
+.laankop:hover .nm{font-weight:600}
+.laankop:hover i{width:2px;opacity:1}
+
+.legenda-kort{position:relative;max-width:calc(var(--railL,460px) - 36px);min-height:40px;padding-bottom:4px;display:flex;flex-wrap:wrap;gap:3px 12px;align-content:flex-start;align-items:center;font:400 11px/1.4 Inter;color:var(--ink-soft)}
+.legenda-kort .li{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.legenda-kort .li svg{display:block}
+.legenda-kort b.vet{font:700 13px/1 'Playfair Display',serif;color:var(--ink)}
+.legenda-kort .m{font:500 10.5px/1 Inter;color:var(--ink-soft);border:1px solid var(--koper);border-radius:3px;padding:1px 4px}
+.legenda-kort .ikring{width:11px;height:11px}
+
+.vb{position:absolute;right:0;top:6px;width:min(260px,calc(var(--railR,420px) - 36px));display:grid;gap:3px;font:500 11px/1.3 Inter;color:var(--ink);font-variant-numeric:tabular-nums}
+.vb .vt b{font-weight:700}
+.vb .vt.licht{color:var(--ink-soft);font-weight:400}
+.vb .staaf{display:block;height:5px;border-radius:3px;background:var(--rand);overflow:hidden}
+.vb .staaf i{display:block;height:100%;width:0;background:var(--navy);border-radius:3px;transition:width var(--t-mid) var(--ease-out)}
+.vb .staaf.licht{height:3px}
+.vb .staaf.licht i{background:var(--koper)}
+.uitklap{display:none}
+
+.popup.menu,.popup.nieuw{left:var(--menu-x,24px);top:var(--menu-y,calc(var(--balk-h,53px) + 8px))}
+.popup.menu{--pt:14px;--px:16px;width:min(340px,calc(100vw - 48px));padding:14px 16px 12px}
+.popup.menu .uitleg{font:400 12.5px/1.45 Inter;color:var(--ink-soft);margin:4px 0 10px}
+.popup.menu .fmt{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;width:100%;padding:8px 10px;border-radius:10px;text-align:left;min-height:44px}
+.popup.menu .fmt:hover,.popup.menu .fmt:focus-visible{background:var(--paper)}
+.popup.menu .fmt b{font:600 13.5px/1.2 Inter;color:var(--ink)}
+.popup.menu .fmt small{grid-column:2;font:400 11.5px/1.3 Inter;color:var(--ink-soft)}
+.popup.menu .fmt .ext{grid-row:1/3;font:600 10.5px/1 Inter;letter-spacing:.06em;color:var(--navy);border:1px solid var(--rand);border-radius:6px;padding:5px 6px;min-width:46px;text-align:center}
+.popup.menu .fmt.rap{border-top:1px solid var(--rand);border-radius:0 0 10px 10px;margin-top:4px;padding-top:12px}
+
+.popup.menu .klaar-blok{font:400 13.5px/1.5 Inter;color:var(--ink);margin:4px 0 0}
+.popup.menu .klaar-blok[hidden]{display:none}
+.popup.menu .klaar-blok p{margin:0 0 8px}
+.popup.menu .klaar-blok b{font-weight:600;overflow-wrap:anywhere}
+.popup.menu .klaar-blok .knop{height:40px;padding:0 18px;margin-top:4px}
+.popup.menu.klaar .fmt,.popup.menu.klaar .uitleg{display:none}
+
+.werkwijze{margin:14px 0 0;padding:12px 16px 11px;border:1px solid var(--rand);border-radius:14px;background:var(--paper)}
+.werkwijze h3{font:600 13px/1.3 Inter;letter-spacing:.02em;color:var(--navy-dark)}
+.werkwijze ol{margin:8px 0 0;padding:0;list-style:none;counter-reset:stap;display:flex;flex-direction:column;gap:6px}
+.werkwijze li{position:relative;padding-left:30px;font-size:13.5px;line-height:1.45;color:var(--ink);counter-increment:stap}
+.werkwijze li::before{content:counter(stap);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font:600 11px/20px Inter;text-align:center}
+.werkwijze .chip{margin-top:10px}
+.werkwijze .noot{margin:10px 0 0;font:400 12.5px/1.45 Inter;color:var(--ink-soft)}
+.wie-caption{font:400 11.5px/1.4 Inter;color:var(--ink-soft);margin:6px 0 0;flex-basis:100%}
+
+.review{margin:12px 0 0;border-top:1px solid var(--rand);padding-top:10px}
+.review .k{font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px}
+.vraagrij{display:grid;grid-template-columns:112px 1fr;gap:6px 8px;align-items:start;margin:6px 0}
+.vraagrij .vl{font:400 12.5px/1.3 Inter;color:var(--ink-soft);padding-top:7px}
+.pillen{display:flex;gap:5px;flex-wrap:wrap;align-items:center;min-width:0}
+.pillen button{min-height:30px;padding:0 11px;border:1px solid var(--rand);border-radius:999px;font:500 12.5px/1 Inter;color:var(--ink);background:var(--kaart);transition:background var(--t-fast),border-color var(--t-fast),color var(--t-fast)}
+.pillen button:hover{border-color:var(--ink-soft)}
+.pillen button[aria-checked=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pillen button[data-k=bij][aria-checked=true]{background:var(--t-leren);border-color:var(--t-leren)}
+.pillen button[data-k=klein][aria-checked=true]{background:var(--t-mens);border-color:var(--t-mens)}
+.pillen button[data-k=niet][aria-checked=true]{background:var(--steen);border-color:var(--steen)}
+.spoorkeuze{flex:1;min-width:0}
+.spoorkeuze summary{list-style:none;cursor:pointer;border:1px solid var(--rand);border-radius:10px;padding:5px 26px 5px 8px;min-height:30px;display:flex;flex-wrap:wrap;gap:4px;font:400 12px/1.3 Inter;position:relative}
+.spoorkeuze summary::-webkit-details-marker{display:none}
+.spoorkeuze summary::after{content:"";position:absolute;right:11px;top:9px;width:6px;height:6px;border-right:1.5px solid var(--ink-soft);border-bottom:1.5px solid var(--ink-soft);transform:rotate(45deg);transition:transform var(--t-fast)}
+.spoorkeuze[open] summary::after{transform:rotate(-135deg);top:12px}
+.spoorkeuze .chip{min-height:0;padding:1px 7px 1px 5px;font-size:11.5px;gap:5px;border-color:var(--rand)}
+.spoorkeuze .chip i,.spoorkeuze .sporen i{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.spoorkeuze .sporen{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;padding:6px 2px 2px}
+.spoorkeuze:not([open]) .sporen{display:none}
+.spoorkeuze .sporen label{display:flex;align-items:center;gap:7px;font:400 12px/1.3 Inter;min-height:26px;cursor:pointer}
+.spoorkeuze .sporen input{margin:0;accent-color:var(--navy)}
+.slot{display:flex;justify-content:flex-end;gap:14px;margin-top:8px;align-items:center}
+.slot button{font:500 13px/1 Inter;color:var(--navy);min-height:32px;padding:0 6px;border-radius:6px}
+.slot button:hover{background:var(--paper)}
+.slot .klopt[aria-pressed=true]{color:var(--t-leren);font-weight:600}
+.review .regel{font:400 11.5px/1.4 Inter;color:var(--ink-soft);margin:6px 0 0}
+.review .regel[hidden]{display:none}
+.review textarea,.lesreview textarea{width:100%;margin-top:8px;border:1px solid var(--rand);border-radius:10px;padding:8px 10px;font:400 13px/1.45 Inter;color:var(--ink);background:var(--kaart);resize:vertical;min-height:54px;display:block}
+.review textarea[hidden],.lesreview textarea[hidden]{display:none}
+.lesreview{margin-top:4px}
+.ok{font:500 11px/1 Inter;color:var(--ink-soft);display:inline-flex;align-items:center;gap:4px;letter-spacing:0;text-transform:none}
+.ok[hidden]{display:none}
+
+.waarschuw{font:400 12px/1.45 Inter;color:var(--t-geld);margin:8px 0 0;max-width:60ch}
+.waarschuw[hidden]{display:none}
+.detail .dles{padding:2px 0 8px;border-bottom:1px dashed var(--rand);margin-bottom:4px}
+.detail .dles:last-child{border-bottom:0;margin-bottom:0}
+.podium{position:sticky;top:var(--balk-h,53px);height:calc(100vh - var(--balk-h,53px));height:calc(100dvh - var(--balk-h,53px));overflow:hidden;margin:0 -24px;padding:0 24px;opacity:0;transition:opacity .5s var(--ease-out)}
+.tijdlijn.wakker .podium{opacity:1}
+.podium .binnen{position:relative;height:100%}
+#doek{position:absolute;inset:0;width:100%;height:100%;display:block}
+#meet{position:absolute;inset:0;visibility:hidden;pointer-events:none;overflow:hidden}
+.laag{position:absolute;inset:0;z-index:3}
+.laag:focus-visible{outline:none}
+.ev{position:absolute;left:0;top:0;width:100%;height:0;padding:0;margin:0;pointer-events:none;text-align:left}
+.ev .hit{position:absolute;left:0;top:0;width:var(--hit);height:var(--hit);margin:calc(var(--hit) * -.5) 0 0 calc(var(--hit) * -.5);border-radius:50%;pointer-events:auto;cursor:pointer}
+
+.ev .lbl{position:absolute;top:0;left:0;width:max-content;box-sizing:border-box;padding:3px 9px 4px;border:1px solid transparent;border-radius:6px;background:rgba(251,250,248,.94);color:var(--ink);pointer-events:auto;cursor:pointer;transition:background-color .15s,border-color .15s}
+.ev .lbl.l{text-align:right}
+.ev .lbl.stil{pointer-events:none}
+.ev .lbl .kick{display:flex;align-items:center;gap:6px;height:15px;margin-bottom:1px;font:600 9.5px/15px Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.ev .lbl.l .kick{justify-content:flex-end}
+.ev .lbl .kick .sp{color:var(--ct,var(--ink-soft));overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev .lbl .kick .sp::before{content:'';display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--rand);vertical-align:2px;margin-right:6px}
+.ev .lbl .pil{flex:none;display:inline-flex;align-items:center;gap:3px;height:14px;padding:0 5px;border:1px solid var(--rand);border-radius:7px;background:var(--paper);font:500 9px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:var(--ink-soft)}
+.ev .lbl .pil.m{border-color:#CDBFA8;color:#7A5A2E}
+.ev .lbl .pil svg{display:block}
+.ev .lbl .t{display:block;font:400 15px/20px 'Playfair Display',Georgia,serif;overflow-wrap:anywhere}
+
+.ev.kern .lbl .t{font-weight:700}
+.ev.kern .lbl::before{content:'';position:absolute;top:5px;bottom:5px;left:-1px;width:2.5px;border-radius:2px;background:var(--c)}
+.ev.kern .lbl.l::before{left:auto;right:-1px}
+.ev:hover .lbl,.ev:focus-visible .lbl,.ev.actief .lbl{background:color-mix(in srgb,var(--c) 7%,var(--paper));border-color:color-mix(in srgb,var(--c) 30%,var(--paper))}
+.ev:hover .lbl .t,.ev.actief .lbl .t{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--c) 55%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+.ev:focus-visible .lbl{outline:2px solid var(--navy);outline-offset:2px}
+.ev:focus{outline:none}
+.rij-f{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0 7px;font:500 11.5px/1 Inter,system-ui,sans-serif;color:var(--ink)}
+.rij-f::-webkit-scrollbar{display:none}
+
+.rij-f-rij{display:flex;align-items:flex-start;gap:8px}
+.rij-f-rij .rij-f{flex:1 1 auto;min-width:0}
+#reviewknop-2{display:none}
+.rij-f .lab{color:var(--ink-soft);white-space:nowrap;margin-right:2px}
+.fchip{flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 3px 0 9px;border:1px solid var(--rand);border-radius:12px;background:#fff;white-space:nowrap}
+.fchip.vast{padding-right:9px}
+.fchip .ikring{margin-right:1px}
+.fchip button{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink-soft);font:400 14px/1 Inter;cursor:pointer;padding:0}
+.fchip button:hover,.fchip button:focus-visible{background:var(--rand);color:var(--ink)}
+.fpreset{flex:none;height:24px;padding:0 10px;border:1px solid var(--navy);border-radius:12px;background:transparent;color:var(--navy);font:600 11.5px/1 Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+.fpreset:hover{background:color-mix(in srgb,var(--navy) 8%,transparent)}
+.tour{position:fixed;inset:0;z-index:60;pointer-events:none}
+.tour[hidden]{display:none}
+.tour-spot{position:fixed;border-radius:12px;box-shadow:0 0 0 2px var(--navy),0 0 0 9999px rgba(36,32,28,.16);transition:left .25s var(--ease-out),top .25s var(--ease-out),width .25s var(--ease-out),height .25s var(--ease-out)}
+.tour-kaart{position:fixed;width:min(320px,calc(100vw - 24px));box-sizing:border-box;background:var(--kaart);border:1px solid var(--rand);border-radius:14px;padding:12px 14px 12px;box-shadow:0 14px 40px rgba(36,54,68,.2);pointer-events:auto;font:400 13.5px/1.45 Inter,system-ui,sans-serif;color:var(--ink);transition:left .25s var(--ease-out),top .25s var(--ease-out)}
+.tour-kaart p{margin:0}
+.tour-tel{font:600 10.5px/1.4 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:4px!important}
+.tour-pijl{position:absolute;width:12px;height:12px;background:var(--kaart);border:1px solid var(--rand);transform:rotate(45deg)}
+.tour-kaart.onder .tour-pijl{top:-7px;border-right:0;border-bottom:0}
+.tour-kaart.boven .tour-pijl{bottom:-7px;border-left:0;border-top:0}
+.tour-knoppen{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tour-knoppen span{flex:1}
+.tour-skip,.tour-vorige{font:500 12.5px/1 Inter;color:var(--ink-soft);padding:0 6px;min-height:34px;border-radius:8px}
+.tour-skip:hover,.tour-vorige:hover{color:var(--ink);background:var(--paper)}
+.tour-volgende{height:34px;padding:0 14px;font-size:13px}
+@media (prefers-reduced-motion:reduce){ .tour-spot,.tour-kaart{transition:none} }
+html.rust .tour-spot,html.rust .tour-kaart{transition:none}
+.strook{position:absolute;z-index:6;cursor:pointer;touch-action:none;border-radius:6px}
+.strook:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.leeg{position:absolute;left:0;right:0;top:40%;text-align:center;z-index:7;color:var(--ink-soft);font-size:14px;padding:0 24px}
+.leeg[hidden]{display:none}
+.ruimte{width:1px;pointer-events:none}
+
+.algemeen{position:relative;z-index:3;max-width:760px;margin:40px auto 0;padding:20px 22px 22px;background:var(--kaart);border:1px solid var(--rand);border-radius:14px;margin-bottom:120px}
+.algemeen h3{font-size:19px;line-height:1.25;color:var(--navy-dark);margin:0 0 6px}
+.algemeen p.sub{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--ink-soft)}
+.algemeen p.klein{font-size:12.5px;margin:8px 0 0}
+.algemeen textarea{width:100%;border:1px solid var(--rand);border-radius:10px;padding:9px 11px;font:400 13.5px/1.45 Inter;color:var(--ink);background:var(--kaart);resize:none;overflow:hidden;min-height:88px;display:block;margin-top:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+
+.popup{--pt:16px;--px:20px;position:fixed;z-index:45;top:calc(var(--balk-h,53px) + 8px);left:max(24px,calc((100vw - 1400px) / 2 + 24px));width:min(600px,calc(100vw - 48px));background:var(--kaart);border:1px solid var(--rand);border-radius:16px;box-shadow:0 18px 50px rgba(36,54,68,.18);padding:16px 20px 14px;max-height:calc(100vh - var(--balk-h,53px) - 24px);overflow:auto;transform-origin:20px 0;animation:popin .22s var(--ease-out)}
+.popup[hidden]{display:none}
+@keyframes popin{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+
+.popup h3{font:600 15px/1.3 Inter;margin:calc(-1 * var(--pt)) calc(-1 * var(--px)) 2px;padding:var(--pt) var(--px) 4px;display:flex;align-items:center;gap:10px;position:sticky;top:calc(-1 * var(--pt));z-index:2;background:var(--kaart);border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.popup h3 .sluit{margin-left:auto;font-size:22px;color:var(--ink-soft);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.popup h3 .sluit:hover{background:var(--paper)}
+.popup .blok{padding:10px 0 8px;border-bottom:1px solid var(--rand)}
+.popup .blok:last-of-type{border-bottom:0}
+.popup .k{font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:7px;display:flex;align-items:baseline;gap:10px}
+.popup .k small{text-transform:none;letter-spacing:0;font-size:12px;margin-left:auto}
+.popup .rij{display:flex;flex-wrap:wrap;gap:6px}
+.popup .chip{min-height:36px}
+.popup .apart{font:500 12.5px/1 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 6px;border-radius:6px}
+.popup .schuif{margin-top:2px}
+
+.popup .voet{display:flex;align-items:center;gap:12px;padding:12px 20px 14px;flex-wrap:wrap;position:sticky;bottom:-14px;margin:0 -20px -14px;background:var(--kaart);border-top:1px solid var(--rand)}
+.popup .voet .tel{font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.popup .voet .tel b{color:var(--ink);font-weight:600;font-size:15px}
+.popup .voet .klaar{margin-left:auto;height:40px;padding:0 18px}
+.popup .voet .opnieuw{font:400 12px/1 Inter;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;min-height:36px}
+.popup .voet .opnieuw:hover{color:var(--ink)}
+
+.wie-label{display:block;font:600 13px/1.3 Inter;color:var(--navy-dark);margin:0 0 6px}
+.wie-select{display:block;width:100%;max-width:380px;height:42px;border:1px solid var(--ink-soft);border-radius:10px;padding:0 38px 0 14px;font:500 14px/1 Inter;color:var(--ink);background:var(--kaart) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2323201C' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;-webkit-appearance:none;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;cursor:pointer}
+.wie-select:hover{border-color:var(--navy)}
+.wie-select:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.popup .wie-select{max-width:none}
+.chip.ikmark{gap:8px}
+.ikring{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);flex:none}
+
+.chip.ikmark.uit{color:var(--ink-soft);border-style:dashed;cursor:default}
+.chip.ikmark.uit .ikring{border-color:var(--ink-soft)}
+.wie-rest{flex-basis:100%;font:400 12px/1.4 Inter;color:var(--ink-soft);margin-top:4px}
+.legenda-lijst{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:start;font-size:13.5px;margin:0}
+.legenda-lijst dt{display:flex;align-items:center;justify-content:center;min-height:24px;padding-top:1px}
+.legenda-lijst dd{margin:0;color:var(--ink)}
+.legenda-lijst dd small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:1px}
+.legenda-lijst .fams{display:flex;flex-wrap:wrap;gap:4px 12px}
+.legenda-lijst .fams span{display:inline-flex;align-items:center;gap:5px;color:var(--ct)}
+.legenda-lijst .fams i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.legenda-lijst b.vet{font:700 15px/1 'Playfair Display',serif}
+.legenda-lijst svg{display:block}
+
+
+.lessen{position:relative;z-index:2;padding:18px 0 140px}
+.lessen[hidden]{display:none}
+.lessen .kop{display:flex;flex-direction:column;gap:4px;margin:6px 0 14px}
+.lessen .kop h2{font-size:26px;color:var(--navy-dark)}
+.lessen .kop .sub{color:var(--ink-soft);font-size:13.5px;max-width:60ch}
+.lesfilters{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 14px;position:relative;z-index:3}
+.lesfilters .zoek{height:40px;border:1px solid var(--rand);border-radius:999px;padding:0 14px;font:400 13.5px/1 Inter;color:var(--ink);background:var(--kaart);min-width:220px;flex:1 1 220px;max-width:360px}
+.lesfilters .zoek::placeholder{color:var(--ink-soft)}
+.lesfilters select{height:40px;border:1px solid var(--rand);border-radius:999px;padding:0 34px 0 14px;font:500 13px/1 Inter;color:var(--ink);background:var(--kaart) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236D6459' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;-webkit-appearance:none;max-width:260px}
+.lesfilters .tel{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;margin-left:auto}
+.lesfilters .wis{font:500 12.5px/1 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 6px}
+.leslijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.les{background:var(--kaart);border:1px solid var(--rand);border-radius:16px;padding:18px 20px 16px;display:flex;flex-direction:column;gap:8px;scroll-margin-top:calc(var(--balk-h,53px) + 16px);transition:box-shadow .4s,border-color .4s}
+.les.licht{border-color:var(--navy);box-shadow:0 0 0 3px color-mix(in srgb,var(--navy) 18%,transparent)}
+.les .dat{font:500 11px/1.4 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.les .dat .sp{display:inline-flex;gap:4px}
+.les .dat .sp i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
+.les h3{font-size:18px;line-height:1.25}
+.les{cursor:pointer}
+.les[hidden]{display:none}
+.les h3 .open{display:flex;align-items:flex-start;gap:10px;width:100%;font:inherit;line-height:inherit;color:inherit;text-align:left;border-radius:3px}
+.les h3 .open:hover>span{text-decoration:underline;text-decoration-color:var(--rand);text-underline-offset:3px}
+.les h3 .open:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.detail .vak{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 0}
+.detail .vak[hidden],.detail .gebs[hidden]{display:none}
+.detail .vak button{font:500 11px/1.25 Inter;padding:4px 9px;border-radius:999px;border:1px solid var(--rand);color:var(--ink-soft);min-height:28px}
+.detail .vak button:hover{border-color:var(--ink-soft);color:var(--ink)}
+.detail .gebs{display:flex;flex-direction:column;gap:4px;margin-top:12px;border-top:1px solid var(--rand);padding-top:10px}
+.detail .gebs .k{font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.detail .gebs button{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:baseline;text-align:left;font:400 13px/1.35 'Playfair Display',Georgia,serif;color:var(--navy);padding:5px 6px;border-radius:8px;min-height:36px}
+.detail .gebs button:hover{background:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.detail .gebs button .d{font:400 11px/1.3 Inter;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.detail .gebs button .pijl{display:inline-block;width:0;height:0;border-left:7px solid var(--zon);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:4px;vertical-align:0}
+.lessen .leeg2{padding:40px 0;color:var(--ink-soft);font-size:14px}
+
+
+.vragen{position:relative;z-index:2;padding:18px 0 140px;max-width:760px}
+.vragen[hidden]{display:none}
+.vragen .kop{display:flex;flex-direction:column;gap:4px;margin:6px 0 16px}
+.vragen .kop h2{font-size:26px;color:var(--navy-dark)}
+.vragen .sub{color:var(--ink-soft);font-size:13.5px;max-width:62ch;margin:0}
+.vragen h3.vkop{font:600 12px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:22px 0 10px}
+.vragen h3.vkop:first-child{margin-top:4px}
+.vraag{background:var(--kaart);border:1px solid var(--rand);border-radius:16px;padding:16px 20px 16px;display:flex;flex-direction:column;gap:8px;margin:0 0 10px;scroll-margin-top:calc(var(--balk-h,53px) + 16px)}
+.vraag .dat{font:500 11px/1.4 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.vraag .dat .nr{color:var(--ink);font-weight:600}
+.vraag .vv{font:400 17px/1.35 'Playfair Display',Georgia,serif;color:var(--ink);margin:0}
+.vraag .vc{font:400 12.5px/1.4 Inter;color:var(--ink-soft);margin:0}
+.vraag .vc button{display:inline;text-align:left;font:400 12.5px/1.4 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;border-radius:4px}
+.vraag .vc button:hover{background:var(--paper)}
+.vraag .vc button .pijl{display:inline-block;width:0;height:0;border-left:6px solid var(--zon);border-top:4px solid transparent;border-bottom:4px solid transparent;margin-left:4px}
+.vraag label{font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin-top:4px}
+.vraag textarea{width:100%;border:1px solid var(--rand);border-radius:10px;padding:8px 10px;font:400 13.5px/1.45 Inter;color:var(--ink);background:var(--kaart);resize:vertical;min-height:58px;display:block;margin-top:4px}
+.vraag.beantwoord{border-color:color-mix(in srgb,var(--t-leren) 45%,var(--rand))}
+.vragen .blokv{margin:28px 0 0;padding-top:18px;border-top:1px solid var(--rand)}
+.vragen .blokv h3{font-size:19px;line-height:1.25;color:var(--navy-dark);margin:0 0 6px}
+.vragen .blokv p{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--ink)}
+.vragen .blokv p.sub{color:var(--ink-soft)}
+.vragen .blokv ul{margin:6px 0 0;padding-left:20px;font-size:13.5px;line-height:1.55}
+.vragen .blokv textarea{width:100%;border:1px solid var(--rand);border-radius:10px;padding:9px 11px;font:400 13.5px/1.45 Inter;color:var(--ink);background:var(--kaart);resize:vertical;min-height:72px;display:block;margin-top:6px}
+.vragen .blokv .knoppen{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.vragen .blokv .downloadknop{display:inline-flex;align-items:center;gap:7px;padding:0 16px 0 14px;height:44px;border-radius:999px;border:1px solid var(--navy);color:var(--navy);font:600 13.5px/1 Inter}
+.vragen .blokv .downloadknop:hover,.vragen .blokv .downloadknop[aria-expanded=true]{background:var(--navy);color:#fff}
+
+.nieuwlijst{display:flex;flex-direction:column;gap:6px;margin:10px 0 0}
+.nieuwlijst:empty{display:none}
+.nieuwrij{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start;padding:10px 14px;border:1px solid var(--rand);border-radius:12px;background:var(--kaart)}
+.nieuwrij .d{font:500 11px/1.4 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.nieuwrij .t{font:400 14px/1.35 'Playfair Display',Georgia,serif;color:var(--ink);grid-column:1}
+.nieuwrij .w{font:400 12.5px/1.4 Inter;color:var(--ink-soft);grid-column:1}
+.nieuwrij .weg{grid-column:2;grid-row:1/4;font:500 12px/1 Inter;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 6px;border-radius:6px;align-self:center}
+.nieuwrij .weg:hover{color:var(--t-geld);background:var(--paper)}
+.popup.nieuw{width:min(520px,calc(100vw - 48px))}
+.popup.nieuw .uitleg{font:400 13px/1.45 Inter;color:var(--ink-soft);margin:2px 0 10px;max-width:56ch}
+.popup.nieuw label{display:block;font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:10px 0 4px}
+.popup.nieuw input,.popup.nieuw textarea{width:100%;border:1px solid var(--rand);border-radius:10px;padding:9px 11px;font:400 13.5px/1.45 Inter;color:var(--ink);background:var(--kaart);display:block;min-height:44px}
+.popup.nieuw textarea{resize:vertical;min-height:64px}
+.popup.nieuw .fout{font:400 12.5px/1.4 Inter;color:var(--t-geld);margin:6px 0 0}
+.popup.nieuw .fout[hidden]{display:none}
+.popup.nieuw .nieuwlijst{margin:12px 0 4px}
+
+
+.detail{position:fixed;right:20px;bottom:20px;width:min(420px,calc(100vw - 32px));background:var(--kaart);border:1px solid var(--rand);border-radius:14px;padding:18px 20px 18px;z-index:40;transform:translateY(16px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity var(--t-mid) var(--ease-out),transform var(--t-mid) var(--ease-out),visibility 0s linear var(--t-mid);box-shadow:0 18px 50px rgba(36,54,68,.18);max-height:calc(100vh - var(--balk-h,53px) - 32px);max-height:calc(100dvh - var(--balk-h,53px) - 32px);overflow:auto} 
+
+.detail.les{left:50%;top:50%;right:auto;bottom:auto;width:min(760px,calc(100vw - 48px));max-height:min(84vh,calc(100dvh - 2 * var(--balk-h,53px) - 32px));padding:26px 32px 24px;transform:translate(-50%,-47%);box-shadow:0 0 0 100vmax rgba(35,32,28,.32),0 24px 60px rgba(36,54,68,.22);z-index:46}
+.detail.les.open{transform:translate(-50%,-50%)}
+
+.detail.les .sluit{position:sticky;top:-14px;float:none;margin:-14px -20px -36px auto}
+@media (max-width:640px){ .detail.les .sluit{top:-8px;margin:-8px -10px -44px auto} }
+.detail.les #d-titel{font-size:26px;line-height:1.2}
+.detail.les #d-sam{font-size:16px;line-height:1.6}
+@media (max-width:640px){ .detail.les{top:calc(var(--balk-h,53px) + 8px);width:calc(100vw - 24px);max-height:calc(100dvh - var(--balk-h,53px) - 20px);padding:20px 18px 18px;transform:translate(-50%,12px)} .detail.les.open{transform:translate(-50%,0)} .detail.les #d-titel{font-size:21px} }
+.detail.open{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity var(--t-mid) var(--ease-out),transform var(--t-mid) var(--ease-out),visibility 0s}
+
+.detail .sluit{position:sticky;top:-12px;float:right;margin:-12px -14px -24px 0;z-index:2;font-size:22px;color:var(--ink-soft);background:var(--kaart);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.detail .sluit:hover{background:var(--paper)}
+
+.terugtl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font:600 13px/1.3 Inter;color:var(--navy);background:var(--paper);border:1px solid var(--rand);border-radius:999px;padding:6px 14px;margin:0 0 12px;text-align:left;cursor:pointer;max-width:calc(100% - 44px)}
+.terugtl small{font-weight:400;font-size:12px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30em}
+.terugtl:hover{border-color:var(--navy)}
+.terugtl[hidden]{display:none}
+#les-terug{position:sticky;top:calc(var(--balk-h,53px) + 8px);z-index:5;box-shadow:0 4px 14px rgba(36,54,68,.12)}
+.detail .dat{font:500 11px/1.4 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-right:30px}
+.detail .dat .vlag{color:var(--ink);letter-spacing:.06em}
+.detail .dat .vlag svg{display:inline-block;vertical-align:-1px;margin-right:2px}
+.detail .dat .misser{color:var(--ink);border:1px solid var(--ink-soft);border-radius:3px;padding:1px 5px}
+.detail h3{font-size:18px;line-height:1.25;margin:8px 0 10px;padding-right:20px;outline:none}
+.detail h3:focus-visible{outline:2px solid var(--navy);outline-offset:3px;border-radius:3px}
+.detail p{font-size:13.5px;color:var(--ink);margin:0 0 12px}
+.detail .sp{display:flex;flex-wrap:wrap;gap:6px}
+.detail .sp span{font:500 11px/1.25 Inter;padding:4px 9px;border-radius:999px;border:1px solid var(--c);color:var(--ct);display:inline-flex;gap:5px;align-items:center}
+.detail .sp span i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.detail .erbij{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);margin:10px 0 0}
+.detail .erbij b{color:var(--ink);font-weight:600}
+.detail .buiten{font-size:12.5px;color:var(--ink-soft);margin:8px 0 0;font-style:italic}
+.detail .dlessen{margin:12px 0 0;border-top:1px solid var(--rand);padding-top:10px}
+.detail .dlessen .k{font:500 11px/1.3 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.detail .dlessen button.naar{display:block;width:100%;text-align:left;font:400 13.5px/1.35 'Playfair Display',Georgia,serif;color:var(--navy);padding:6px 6px;border-radius:8px;min-height:36px}
+.detail .dlessen button.naar:hover{background:var(--paper);text-decoration:underline;text-underline-offset:3px}
+.detail .dlessen button.naar .pijl{display:inline-block;width:0;height:0;border-left:7px solid var(--zon);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:6px}
+
+
+.detail .dbalk,.detail .dmedia{display:none}
+.detail.groot{left:50%;top:50%;right:auto;bottom:auto;width:min(980px,calc(100vw - 48px));max-height:min(88vh,calc(100dvh - 2 * var(--balk-h,53px) - 24px));padding:0;transform:translate(-50%,-47%);box-shadow:0 0 0 100vmax rgba(35,32,28,.32),0 24px 60px rgba(36,54,68,.22);z-index:46;
+ display:grid;grid-template-columns:1fr 1fr;align-content:start;
+ grid-template-areas:"balk balk" "dat review" "titel review" "sam review" "sp review" "erbij review" "buiten review" "lessen lessen";grid-template-rows:auto auto auto auto auto auto minmax(max-content,1fr) auto}
+.detail.groot.metfoto{grid-template-columns:1.1fr 1fr;grid-template-areas:"balk balk" "media dat" "media titel" "media sam" "media sp" "media erbij" "media buiten" "media review" "lessen lessen";grid-template-rows:auto auto auto auto auto auto auto minmax(max-content,1fr) auto}
+
+.detail.groot.open{transform:translate(-50%,-50%)}
+.detail.groot{padding-bottom:18px}
+.detail.groot .dlessen{margin-bottom:-18px}
+.detail.groot .dbalk{grid-area:balk;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;background:var(--kaart);border-bottom:1px solid var(--rand);padding:10px 14px;min-height:56px}
+.detail.groot .dbalk[hidden]{display:none}
+.detail.groot .dbalk .blad{margin-left:auto;display:flex;gap:6px}
+.detail.groot .dbalk .blad button{font:500 12.5px/1 Inter;color:var(--ink);border:1px solid var(--rand);border-radius:999px;padding:0 12px;height:32px;background:var(--kaart)}
+.detail.groot .dbalk .blad button:hover:not(:disabled){border-color:var(--ink-soft)}
+.detail.groot .dbalk .blad button:disabled{opacity:.4;cursor:default}
+.detail.groot .sluit{grid-area:balk;position:sticky;top:10px;z-index:4;float:none;justify-self:start;align-self:center;margin:10px 0 10px 14px;width:auto;height:34px;padding:0 14px;border:1.5px solid var(--navy);border-radius:999px;color:var(--navy);font:600 13px/1 Inter}
+.detail.groot .sluit:hover{background:var(--navy);color:#fff}
+.detail.groot #d-dat{grid-area:dat;padding:18px 24px 0}
+.detail.groot #d-titel{grid-area:titel;font-size:24px;line-height:1.22;margin:8px 0 10px;padding:0 24px}
+.detail.groot #d-sam{grid-area:sam;font-size:14.5px;line-height:1.55;padding:0 24px;margin:0 0 12px}
+.detail.groot #d-sp{grid-area:sp;padding:0 24px}
+.detail.groot #d-erbij{grid-area:erbij;padding:0 24px}
+.detail.groot #d-buiten{grid-area:buiten;padding:0 24px;align-self:start}
+.detail.groot #d-review{grid-area:review;align-self:start;margin:14px 24px 18px;border-top:1px solid var(--rand);padding-top:12px}
+.detail.groot:not(.metfoto) #d-review{margin:0;border-top:0;border-left:1px solid var(--rand);padding:18px 24px;align-self:stretch}
+.detail.groot .dmedia{grid-area:media;display:block;padding:18px 0 18px 22px;align-self:start}
+.detail.groot .dmedia[hidden]{display:none}
+.dmedia .foto{display:block;position:relative;width:100%;aspect-ratio:4/3;background:#161616;border-radius:10px;overflow:hidden;cursor:zoom-in;padding:0}
+.dmedia .foto img{width:100%;height:100%;object-fit:contain;display:block}
+.dmedia .foto .n{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font:600 11.5px/1 Inter;border-radius:999px;padding:4px 9px}
+.dmedia .fstrook{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 0}
+.dmedia .fstrook button{width:64px;height:48px;padding:0;border-radius:6px;overflow:hidden;border:2px solid transparent;opacity:.7}
+.dmedia .fstrook button img{width:100%;height:100%;object-fit:cover;display:block}
+.dmedia .fstrook button[aria-current="true"]{opacity:1;border-color:var(--navy)}
+.dmedia .fstrook button:hover{opacity:1}
+.dmedia .bij{font:400 12.5px/1.45 Inter;color:var(--ink-soft);margin:6px 0 0}
+.detail.groot .dlessen{grid-area:lessen;margin:4px 0 0;border-top:1px solid var(--rand);background:var(--paper);padding:14px 24px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.detail.groot .dlessen[hidden]{display:none}
+.detail.groot .dlessen .k{grid-column:1/-1;margin-bottom:0}
+.detail.groot .dles{background:var(--kaart);border:1px solid var(--rand);border-radius:12px;padding:8px 10px 8px;margin:0}
+.detail.groot .dles:last-child{border-bottom:1px solid var(--rand)}
+.detail .dles .naar[aria-expanded] .pijl{transition:transform var(--t-fast,.15s)}
+.detail .dles .naar[aria-expanded="true"] .pijl{transform:rotate(90deg)}
+.detail .dles .lt{font:400 13px/1.5 Inter;color:var(--ink);margin:4px 6px 4px}
+.detail .dles .lt[hidden]{display:none}
+.detail .dles .lt .naartab{display:inline-block;font:500 12.5px/1.3 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;margin-top:6px;padding:4px 0;min-height:32px}
+
+.fotogroot{position:fixed;inset:0;z-index:60;background:rgba(14,14,14,.92);display:flex;align-items:center;justify-content:center;padding:24px 64px}
+.fotogroot[hidden]{display:none}
+.fotogroot figure{margin:0;max-width:100%;max-height:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+.fotogroot img{max-width:min(1100px,100%);max-height:calc(100dvh - 120px);object-fit:contain;border-radius:6px}
+.fotogroot figcaption{font:400 14px/1.45 Inter;color:#eee;text-align:center;max-width:60em}
+.fotogroot button{color:#fff;background:rgba(255,255,255,.12);border-radius:50%;width:44px;height:44px;font-size:24px;display:flex;align-items:center;justify-content:center}
+.fotogroot button:hover{background:rgba(255,255,255,.24)}
+.fotogroot button[hidden]{display:none}
+.fotogroot .fg-sluit{position:absolute;top:14px;right:14px}
+.fotogroot .fg-pijl{position:absolute;top:50%;transform:translateY(-50%)}
+.fotogroot .fg-pijl.links{left:12px} .fotogroot .fg-pijl.rechts{right:12px}
+
+
+@media (max-width:760px){
+ .algemeen{margin:28px 0 104px;padding:16px 16px 18px}
+ 
+ .nav{margin:22px -18px 0;padding:10px 18px 0;position:static}
+ 
+ .tocht{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+ .tocht .raam{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 160px auto;gap:0;padding:12px 16px 10px;height:auto;min-height:100vh;min-height:100dvh}
+ .merk{grid-row:1;font-size:10px;letter-spacing:.1em}
+ .rechts{grid-column:1;grid-row:2;margin:6px -4px 0 0}
+ .schacht{grid-row:3;margin:0 -16px;overflow:visible}
+ .stations{position:relative;inset:auto}
+ .station{padding:8px 16px 10px;justify-content:flex-start;height:auto}
+ .station.huidig{position:relative;inset:auto;max-height:none;overflow:visible}
+ .station:not(.huidig){position:absolute;inset:0;height:100%}
+ .meter{display:none}
+ .kaart{max-width:none;border-radius:16px;padding:20px 18px 18px}
+ .kaart h1{font-size:28px}
+ .kaart h2{font-size:22px}
+ .keuze{padding:12px 14px}
+ .keuze .n{font-size:22px}
+ .overzicht .rij{grid-template-columns:76px 1fr auto;gap:8px}
+ .uitkomst b{font-size:44px}
+ .nav{gap:8px}
+ .nav .hint{flex-basis:100%;margin-left:0}
+ .tijdlijn{padding:0 16px}
+ .balk{margin:0 -16px;padding:6px 16px 0}
+ 
+ .balk .rij1{gap:6px;flex-wrap:nowrap;padding-bottom:6px;min-width:0}
+ .balk .rij1 .wissel{flex:0 1 auto;min-width:0}
+ .balk .rij1 .wissel button{flex:0 1 auto;min-width:0;overflow:hidden;justify-content:center}
+ .balk .rij1 .wissel .lang{display:none}
+ .balk .merkje,.balk .meta,.balk .legendaknop{display:none}
+ .balk .downloadknop{padding:0 10px;height:44px;gap:0;flex:none}
+ .balk .introknop{width:44px;height:44px;padding:0;justify-content:center}
+ .balk .introknop .tekst{display:none}
+ #reviewknop{display:none}
+ .balk #reviewknop-2{display:inline-flex;height:40px;padding:0 13px 0 10px;gap:5px;margin-bottom:6px}
+ .balk .reviewknop .kort{display:inline}
+ .balk .downloadknop span{display:none}
+ .balk .filterknop{flex:none}
+ .balk .uitklapknop{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;border:1px solid var(--rand);color:var(--ink-soft);margin-left:auto;flex:none}
+ .balk .uitklapknop i{display:inline-block;width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);transition:transform var(--t-fast)}
+ .balk .uitklapknop[aria-expanded=true] i{transform:rotate(-135deg) translate(-1px,-1px)}
+ 
+ .balk .rij2{min-height:var(--kop-h,24px);border-top:0;padding-top:2px}
+ .balk .rij2.zonder{min-height:18px}
+ .balk .rij2 .legenda-kort{display:none}
+ .laankop{height:5px;--hoek:52deg}
+ .laankop .nm{font:500 9px/10px Inter;height:10px;padding-left:7px}
+ .laankop .nm::before{width:5px;height:5px;bottom:-2.5px;left:-2.5px}
+ .laankop .v{display:none!important}
+ .vb{left:calc(var(--railEnd,120px) + 16px);right:0;top:1px;width:auto;grid-template-columns:auto 1fr;align-items:center;gap:2px 8px;font-size:11px}
+ .nav .hint .enter{display:none}
+ .balk .nieuwknop{display:none}
+ .uitklap .nieuwknop{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--rand);border-radius:999px;font:500 13px/1 Inter;color:var(--ink);margin:4px 10px 4px 0}
+ .vb .vt{grid-column:1;grid-row:1/3}
+ .vb .vt.licht{display:none}
+ .vb .staaf{height:4px}
+ .vb .staaf.licht{height:2px}
+ 
+ .uitklap{display:block;position:absolute;left:0;right:0;top:100%;background:rgba(251,250,248,.97);border-bottom:1px solid var(--rand);box-shadow:0 14px 30px rgba(36,54,68,.14);padding:8px 16px 12px;max-height:60vh;overflow:auto}
+ .uitklap[hidden]{display:none}
+ .uitklap-sporen{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
+ .uitklap-sporen li{display:flex;gap:7px;align-items:center;font:400 12px/1.25 Inter;color:var(--ct);min-height:26px}
+ .uitklap-sporen li i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+ .uitklap .legenda-kort{position:static;max-width:none;margin:0 0 6px}
+ .uitklap .apart{font:500 12.5px/1 Inter;color:var(--navy);text-decoration:underline;text-underline-offset:3px;min-height:36px}
+ .vraagrij{grid-template-columns:1fr;gap:2px}
+ .vraagrij .vl{padding-top:0}
+ .spoorkeuze .sporen{grid-template-columns:1fr}
+ .popup.menu,.popup.nieuw{left:0;top:auto;width:100vw}
+ .wissel button{padding:0 7px;font-size:12px;gap:4px}
+ .wissel button .n{display:none}
+ .balk .filterknop{padding:0 11px;font-size:12.5px;gap:6px}
+ .balk .filterknop .tekst{display:none}
+ .balk .legendaknop{padding:0 9px;font-size:12px}
+ .podium{margin:0 -16px;padding:0 16px}
+ .ev .lbl{padding:2px 7px 3px}
+ .rij-f{gap:5px;font-size:11px;padding-bottom:6px;flex-wrap:wrap;overflow:visible}
+ .rij-f .lang{display:none}
+ .rij-f .lab{display:none}
+ .fchip,.fpreset{height:22px}
+ .ev .lbl .t{font-size:13.5px;line-height:17px}
+ .ev .lbl .kick{font-size:9px;gap:5px;height:14px;line-height:14px}
+ .popup{--pt:14px;--px:16px;top:auto;bottom:0;left:0;width:100vw;max-height:calc(100dvh - 60px);border-radius:18px 18px 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));transform-origin:50% 100%;animation:sheetin .26s var(--ease-out)}
+ .popup .voet{bottom:calc(-14px - env(safe-area-inset-bottom));margin:0 -16px calc(-14px - env(safe-area-inset-bottom));padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+ @keyframes sheetin{from{transform:translateY(24px);opacity:0}}
+ .lessen .kop h2,.vragen .kop h2{font-size:22px}
+ .vraag{padding:14px 16px}
+ .vraag .vv{font-size:16px}
+ .lesfilters .zoek{min-width:0;flex-basis:100%;max-width:none}
+ .lesfilters select{flex:1 1 calc(50% - 5px);min-width:0;max-width:none;padding:0 28px 0 12px;background-position:right 11px center}
+ .lesfilters .tel{flex-basis:100%;margin-left:0}
+ .detail{right:12px;left:12px;bottom:12px;width:auto;max-height:62vh}
+ 
+ .detail.groot,.detail.groot.metfoto{display:block;left:12px;right:12px;top:calc(var(--balk-h,53px) + 8px);bottom:auto;width:auto;max-height:calc(100dvh - var(--balk-h,53px) - 20px);transform:translateY(12px)}
+ .detail.groot.open{transform:none}
+ .detail.groot .dbalk{padding:8px 10px}
+ .detail.groot .sluit{position:sticky;top:11px;margin:-45px 0 11px 10px;display:inline-flex}
+ .detail.groot .dmedia{padding:14px 16px 4px}
+ .detail.groot #d-dat{padding:14px 16px 0} .detail.groot #d-titel{font-size:21px;padding:0 16px} .detail.groot #d-sam,.detail.groot #d-sp,.detail.groot #d-erbij,.detail.groot #d-buiten{padding:0 16px}
+ .detail.groot #d-review,.detail.groot:not(.metfoto) #d-review{margin:14px 16px 16px;border-left:0;border-top:1px solid var(--rand);padding:12px 0 0}
+ .detail.groot .dlessen{grid-template-columns:1fr;padding:14px 16px 16px}
+ .fotogroot{padding:56px 8px}
+ .fotogroot .fg-pijl{top:auto;bottom:12px;transform:none}
+}
+
+@media (max-width:760px), (pointer:coarse){
+ .chip,.popup .chip{min-height:44px;padding:0 14px}
+ .kz-hoofd{min-height:44px;padding:0 6px 0 11px;gap:6px}
+ .kz-paar.thema .kz-hoofd{min-height:44px}
+ .wijzig{min-height:44px;padding:0 10px}
+ .kz-plus{width:38px}
+ .kz-sporen{padding-left:10px}
+ .balk .filterknop,.balk .legendaknop{height:44px}
+ .wissel button{height:40px}
+ .detail .sluit,.popup h3 .sluit{width:44px;height:44px;right:4px;top:2px}
+ .detail .sluit{top:-12px;margin:-14px -16px -30px 0}
+ .popup h3 .sluit{margin-right:-6px}
+ .detail .dat{padding-right:40px}
+ .uitklap .apart,.popup .apart{min-height:44px}
+ 
+ .vraag .vc button{display:inline-flex;align-items:center;min-height:44px;padding:0 4px}
+ 
+ .vraag textarea,.vragen .blokv textarea,.popup.nieuw input,.popup.nieuw textarea,.review textarea,.lesreview textarea,.lesfilters .zoek,.lesfilters select,.wie-select{font-size:16px}
+ .wie-select{height:44px}
+ .detail .gebs button,.detail .dlessen button{min-height:44px}
+ 
+ .pillen button{min-height:44px;min-width:44px;padding:0 14px;text-align:center}
+ .spoorkeuze summary{min-height:44px;padding:9px 32px 9px 10px}
+ .spoorkeuze summary::after{top:calc(50% - 5px)}
+ .spoorkeuze[open] summary::after{top:calc(50% - 2px)}
+ .spoorkeuze .sporen label{min-height:44px}
+ .spoorkeuze .sporen input{width:20px;height:20px}
+ .slot button{min-height:44px;padding:0 10px}
+ .nav .hint .enter{display:none}
+}
+
+@media (prefers-reduced-motion:reduce){
+ *{transition-duration:120ms!important;transition-timing-function:linear!important;animation-duration:1ms!important;animation-iteration-count:1!important}
+ .stations{transition:none!important}
+ .podium{transition:opacity 120ms linear!important}
+}
+html.rust *{transition-duration:120ms!important;transition-timing-function:linear!important;animation:none!important}
+html.rust .stations{transition:none!important}
+html.rust .podium{transition:opacity 120ms linear!important}
+
+.kb{--kb-h:64px}
+.kb #intro,.kb #net,.kb #bocht,.kb #introknop,.kb .balk .merkje,.kb .wissel,.kb .nieuwknop,.kb .reviewknop,.kb #voortgang2,.kb [data-tour],.kb .tour,
+.kb #algemeen-kaart,.kb #pf-opnieuw,.kb #lessen,.kb #vragen,.kb #d-review,.kb .dles .naartab,.kb .popup .blok:has(#pf-wie){display:none!important}
+.dtools-k{margin-top:16px}.dtools{display:flex;flex-direction:column;gap:6px;margin-top:6px}.dtools a{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--rand);border-radius:10px;color:var(--ink);text-decoration:none;font:500 14px/1.3 Inter,sans-serif;background:var(--kaart)}.dtools a:hover{border-color:var(--navy)}.dtools a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.kb .terugtl small{white-space:normal;overflow:visible;max-width:none}
+.dblad{margin:14px 24px 0}.dbladknop{font:600 14px/1 Inter;padding:11px 16px;border-radius:999px;border:1px solid var(--navy);background:var(--navy);color:#fff;cursor:pointer}.dbladknop:hover{background:var(--ink)}.dbladknop:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+
+.kbkop{position:sticky;top:0;z-index:30;height:var(--kb-h);background:rgba(251,250,248,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--rand)}
+.kbkop .binnen{max-width:1400px;height:100%;margin:0 auto;padding:0 28px;display:flex;align-items:center;gap:18px}
+.kb-merk{display:flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap;flex:none;color:var(--ink)}
+.kb-merk .logo{width:40px;height:40px;border-radius:10px;background:#0C5D74 url("img/slim-strandnet-logo.png") center/72% no-repeat;flex:none}
+.kb-merk b{font:700 21px/1.12 'Playfair Display',Georgia,serif}
+.kb-merk span{font:400 12px Inter,system-ui,sans-serif;color:var(--ink-soft);letter-spacing:.14em;text-transform:uppercase}
+.kb-nav{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
+.kb-nav::-webkit-scrollbar{display:none}
+.kb-nav a{padding:8px 13px;border-radius:999px;text-decoration:none;font:400 15px/1.6 Inter,system-ui,sans-serif;color:var(--ink-soft);white-space:nowrap}
+.kb-nav a:hover{color:var(--ink)}
+.kb-nav a[aria-current=page]{background:var(--navy);color:#fff}
+.kb-zoek{flex:none}.kb-zoek input{width:190px;padding:9px 15px;border:1px solid var(--rand);border-radius:999px;background:#fff;font:400 15px Inter,system-ui,sans-serif}
+.kbkop a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+@media (max-width:1500px){.kb-zoek input{width:160px}.kb-nav a{padding:8px 10px}}
+@media (max-width:1100px){.kb-zoek input{width:130px}}
+.kb-terug{position:fixed;left:16px;bottom:16px;z-index:60;padding:11px 18px;border-radius:999px;background:var(--navy);color:#fff;font:600 14px/1.2 Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(27,40,51,.3)}.kb-terug:hover{background:var(--ink)}.kb-terug:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
+.kb-modus{display:inline-flex;flex:none;border:1px solid var(--rand);border-radius:999px;padding:2px;background:var(--kaart)}
+.kb-modus button{height:28px;padding:0 11px;border-radius:999px;font:500 12px/1 Inter,system-ui,sans-serif;color:var(--ink-soft);white-space:nowrap;transition:background var(--t-fast),color var(--t-fast)}
+.kb-modus button:hover{color:var(--ink)}
+.kb-modus button[aria-pressed=true]{background:var(--lucht);color:var(--navy-dark);font-weight:600}
+
+.kb.kb-in{--kb-h:0px}.kb-in #kbkop{display:none!important}  
+
+.kb .balk{top:var(--kb-h)}
+.kb .detail.groot{max-height:min(88vh,calc(100dvh - 2 * var(--kb-h) - 24px))}
+
+.kb .detail.groot:not(.metfoto){width:min(720px,calc(100vw - 48px));grid-template-columns:1fr;grid-template-areas:"balk" "dat" "titel" "sam" "sp" "erbij" "buiten" "lessen";grid-template-rows:auto auto auto auto auto auto minmax(max-content,1fr) auto}
+@media (max-width:760px){
+ .kb{--kb-h:110px}
+ 
+ .kbkop .binnen{padding:10px 16px 8px;flex-wrap:wrap;align-content:center;gap:8px}
+ .kb-merk span{display:none}
+ .kb-zoek{flex:1;min-width:0}.kb-zoek input{width:100%;height:44px}
+ .kb-nav{order:3;flex-basis:100%}
+ .kbkop{backdrop-filter:none;background:var(--paper)}  
+ .kb-modus{position:fixed;left:12px;bottom:12px;z-index:40;box-shadow:0 6px 20px rgba(27,40,51,.25)}  
+ .kb-nav a{padding:8px 10px}
+ .kb-modus button{height:40px;padding:0 12px}
+ .kb .detail.groot,.kb .detail.groot.metfoto{top:calc(var(--kb-h) + 8px);max-height:calc(100dvh - var(--kb-h) - 20px)}
+ .kb .detail.groot:not(.metfoto){width:auto}
+}
+
+.kb #popup-download .fmt.rap,.kb #popup-download [data-fmt=json],.kb #pd-klaar p+p{display:none!important}
+
+@media (min-width:761px){
+ .kb #popup-filter{width:min(1240px,calc(100vw - 48px));left:50%;transform:translateX(-50%);animation:none}
+ .kb #popup-filter:not([hidden]){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:32px}
+ .kb #popup-filter h3,.kb #popup-filter .blok:first-of-type,.kb #popup-filter .voet{grid-column:1/-1}
+ .kb #popup-filter .blok{border-bottom:0}
+ .kb #popup-filter .blok:first-of-type{border-bottom:1px solid var(--rand);padding-bottom:14px}
+ .kb #pf-kiezer{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 16px}
+ .kb #pf-kiezer .kz-top{grid-column:1/-1;margin-bottom:10px}
+ .kb #pf-kiezer .kz-thema{border-top:0;border-left:3px solid var(--c);padding:2px 0 2px 12px;gap:8px}
+ .kb #pf-kiezer .kz-sporen{flex-direction:column;align-items:flex-start;padding-left:0;gap:6px}
+}
+
 </style>
 </head>
-<body>
-<main>
- <div class="merk"><img src="img/slim-strandnet-logo.png" alt=""><div><b>Slim Strandnet</b><span>Kennisbank</span></div></div>
- <form id="slot" hidden autocomplete="off">
-  <h1>Afgesloten demo</h1>
-  <p>Deze demo is alleen voor genodigden. Vul het wachtwoord in dat je apart hebt gekregen.</p>
-  <label for="ww">Wachtwoord</label>
-  <input id="ww" type="password" autocomplete="current-password" required autofocus>
-  <button type="submit">Openen</button>
-  <p id="melding" role="status" aria-live="polite"></p>
-  <small>Alle titels, teksten en beelden in deze demo zijn gesimuleerd. Het wachtwoord gaat nergens heen: je browser opent er de inhoud mee.</small>
- </form>
- <noscript><p>Deze demo heeft JavaScript nodig.</p></noscript>
-</main>
-<script src="poort.js"></script>
+<body class="kb" data-pagina="tijdlijn">
+<canvas id="net" aria-hidden="true"></canvas>
+<header class="kbkop" id="kbkop"><div class="binnen">
+ <a class="kb-merk" href="index.html#/"><i class="logo" aria-hidden="true"></i><b>Slim Strandnet</b><span>Kennisbank</span></a>
+ <nav class="kb-nav" aria-label="Kennisbank"><a href="index.html#/">Home</a><a href="index.html#/whitepapers">Whitepapers</a><a href="index.html#/leeragenda">Onderzoeksvragen</a><a href="index.html#/toolbox">Toolbox</a><a href="index.html#/lessen">Lessen</a><a href="#" aria-current="page">Tijdlijn</a></nav>
+ <form class="kb-zoek" role="search"><input name="q" type="search" placeholder="Zoeken" aria-label="Zoek in de kennisbank"></form>
+ <div class="kb-modus" id="kb-modus" role="group" aria-label="Welke momenten je ziet"><button type="button" data-modus="publiek" aria-pressed="false" title="Alleen de momenten die openbaar zijn">Publiek</button><button type="button" data-modus="alles" aria-pressed="true" title="Ook de interne momenten">Alles</button></div>
+</div></header>
+
+<section class="tocht" id="intro" aria-label="Kies wat je wilt zien">
+ <div class="raam">
+  <div class="merk" data-inhoud="tl_merk"></div>
+  <div class="schacht" id="schacht">
+   <div class="stations" id="stations">
+
+    <section class="station huidig" data-stap="1" aria-labelledby="k1">
+     <div class="kaart">
+      <h1 id="k1" tabindex="-1" data-inhoud="tl_kop"></h1>
+      <p class="lead" data-inhoud="tl_lead"></p>
+      <div class="feiten"><div><b id="f-n">491</b><span>gebeurtenissen</span></div><div><b>15</b><span>sporen</span></div><div><b id="f-l">144</b><span>lessen</span></div><div><b id="f-v">16</b><span>open vragen</span></div></div>
+      <div class="voorjou" id="voorjou" role="group" aria-labelledby="vj-tekst">
+       <p id="vj-tekst"></p>
+       <div class="rij-wie"><button class="chip ikmark" type="button" id="vj-alleen"><span class="ikring" aria-hidden="true"></span>alleen waar ik bij was</button><button class="chip" type="button" id="vj-kern">alleen de kern</button><button class="chip" type="button" id="vj-zelf" data-ga="2">zelf een filter kiezen</button></div>
+       <div class="knoppen naar"><button class="knop" type="button" data-naar="vr">Naar je open vragen <span class="tel-vr"></span> <i class="pijl"></i></button></div>
+       <p class="eerder" id="vj-eerder" hidden><span id="vj-eerder-t"></span><button class="opnieuw-alles" type="button" id="vj-wis">Helemaal opnieuw beginnen</button></p>
+      </div>
+      <div class="werkwijze" id="werkwijze" aria-labelledby="ww-kop">
+       <h3 id="ww-kop">Zo ga je te werk</h3>
+       <ol>
+        <li>Het blad staat al op jou. Klik hierboven op 'alleen waar ik bij was' en je ziet de momenten die voor jou tellen; wil je meer zien, kies dan zelf een filter.</li>
+        <li>Mis je iets, of had je ergens een rol die er niet bij staat? Zoek het op via de sporen en de jaren, en zet het in een notitie.</li>
+        <li>Weinig tijd? Kijk dan alleen naar de kernmomenten. Dat zijn er <span id="ww-n">negen</span>.</li>
+       </ol>
+       <p class="noot">Je notities en antwoorden blijven in deze browser bewaard; je kunt tussendoor stoppen en later verder. Dit is werkmateriaal en niet openbaar: het bevat gemeentelijke stukken die niet gedeeld mogen worden. De titels en samenvattingen zijn nog niet allemaal nagelopen; zie je iets wat niet klopt, zet het dan in de notitie bij dat moment.</p>
+      </div>
+      <div class="nav"><button class="knop" type="button" data-ga="2">Begin <i class="pijl"></i></button><span class="hint"><span class="enter">of druk op <span class="toets">Enter</span></span></span></div>
+     </div>
+    </section>
+
+    <section class="station" data-stap="2" aria-labelledby="k2">
+     <div class="kaart">
+      <div class="voortgang"><span>Stap 1 van 5</span><i aria-hidden="true"><b class="aan"></b><b></b><b></b><b></b><b></b></i></div>
+      <h2 id="k2" tabindex="-1">Wie ben je?</h2>
+      <p class="lead">Kies je eigen naam. De momenten waar jij bij was krijgen dan een stil teken in de tijdlijn, en je kunt de tijdlijn tot die momenten beperken. Niemand kiezen mag ook.</p>
+      <div class="snel wieuitleg" id="wie-tel"></div>
+      <label class="wie-label" for="wie">Wiens momenten wil je zien?</label>
+      <select class="wie-select" id="wie"></select>
+      <p class="wie-caption">Het getal bij een naam telt de momenten binnen je huidige keuze van sporen, detail en jaren.</p>
+      <div class="rij-wie" style="margin-top:10px"><button class="chip ikmark" type="button" id="wie-alleen" aria-pressed="false"><span class="ikring" aria-hidden="true"></span>alleen waar ik bij was</button></div>
+      <p class="wie-rest" id="wie-rest" hidden></p>
+      <div class="nav"><button class="terug" type="button" data-ga="1"><i></i>Terug</button><button class="knop" type="button" data-ga="3">Volgende <i class="pijl"></i></button><span class="hint" id="hint2"></span></div>
+     </div>
+    </section>
+
+    <section class="station" data-stap="3" aria-labelledby="k3">
+     <div class="kaart">
+      <div class="voortgang"><span>Stap 2 van 5</span><i aria-hidden="true"><b class="aan"></b><b class="aan"></b><b></b><b></b><b></b></i></div>
+      <h2 id="k3" tabindex="-1">Welke sporen wil je volgen?</h2>
+      <p class="lead">Tik op een thema of een spoor om alleen dat te zien. Met + voeg je er een toe.</p>
+      <div class="snel" id="snel"><span>Of kies een vraag:</span></div>
+      <div class="families" id="families"></div>
+      <div class="nav"><button class="terug" type="button" data-ga="2"><i></i>Terug</button><button class="knop" type="button" data-ga="4" id="ga2">Volgende <i class="pijl"></i></button><span class="hint" id="hint3"></span></div>
+     </div>
+    </section>
+
+    <section class="station" data-stap="4" aria-labelledby="k4">
+     <div class="kaart">
+      <div class="voortgang"><span>Stap 3 van 5</span><i aria-hidden="true"><b class="aan"></b><b class="aan"></b><b class="aan"></b><b></b><b></b></i></div>
+      <h2 id="k4" tabindex="-1">Hoeveel detail wil je?</h2>
+      <p class="lead">Kies er één. Kern en missers zie je apart; bij Alle gebeurtenissen staan ze er allebei in.</p>
+      <div class="keuzes" id="keuzes" role="radiogroup" aria-label="Detailniveau"></div>
+      <div class="nav"><button class="terug" type="button" data-ga="3"><i></i>Terug</button><button class="knop" type="button" data-ga="5">Volgende <i class="pijl"></i></button><span class="hint" id="hint4"></span></div>
+     </div>
+    </section>
+
+    <section class="station" data-stap="5" aria-labelledby="k5">
+     <div class="kaart">
+      <div class="voortgang"><span>Stap 4 van 5</span><i aria-hidden="true"><b class="aan"></b><b class="aan"></b><b class="aan"></b><b class="aan"></b><b></b></i></div>
+      <h2 id="k5" tabindex="-1">Welke jaren?</h2>
+      <p class="lead">De staven tonen hoeveel er per jaar gebeurde binnen je keuze. Schuif de twee grepen naar de jaren die je wilt zien.</p>
+      <div class="schuif" id="schuif-1" role="group" aria-label="Periode, van jaar tot jaar"></div>
+      <div class="periodes" id="periodes" role="radiogroup" aria-label="Vaste periodes"></div>
+      <div class="nav"><button class="terug" type="button" data-ga="4"><i></i>Terug</button><button class="knop" type="button" data-ga="6">Volgende <i class="pijl"></i></button><span class="hint" id="hint5"></span></div>
+     </div>
+    </section>
+
+    <section class="station" data-stap="6" aria-labelledby="k6">
+     <div class="kaart">
+      <div class="voortgang"><span>Stap 5 van 5</span><i aria-hidden="true"><b class="aan"></b><b class="aan"></b><b class="aan"></b><b class="aan"></b><b class="aan"></b></i></div>
+      <h2 id="k6" tabindex="-1">Je keuze</h2>
+      <div class="overzicht">
+       <div class="rij"><span class="k">Wie</span><span class="v" id="s-wie"></span><button class="wijzig" type="button" data-ga="2">wijzig</button></div>
+       <div class="rij"><span class="k">Sporen</span><span class="v" id="s-sporen"></span><button class="wijzig" type="button" data-ga="3">wijzig</button></div>
+       <div class="rij"><span class="k">Detail</span><span class="v" id="s-detail"></span><button class="wijzig" type="button" data-ga="4">wijzig</button></div>
+       <div class="rij"><span class="k">Jaren</span><span class="v" id="s-jaren"></span><button class="wijzig" type="button" data-ga="5">wijzig</button></div>
+      </div>
+      <div class="uitkomst"><b id="s-n" class="tn">491</b><span id="s-uitleg">gebeurtenissen, van boven naar beneden op datum</span></div>
+      <div class="gefilterd" id="gefilterd">
+       <p id="gef-tekst"></p>
+       <div class="knoppen"><button class="knop" type="button" id="ga" data-ga="tl">Naar de tijdlijn <i class="pijl"></i></button><button class="knop" type="button" data-naar="vr">Naar je open vragen <span class="tel-vr"></span> <i class="pijl"></i></button><button class="downloadknop" id="downloadknop-intro" type="button" aria-expanded="false" aria-controls="popup-download" aria-label="Download je tijdlijn, lessen en antwoorden"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v8M3.8 6.6 7 9.8l3.2-3.2M2 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</button></div>
+      </div>
+      <div class="nav"><button class="terug" type="button" id="terug6" data-ga="5"><i></i>Terug</button><span class="hint" id="hint6"></span></div>
+     </div>
+    </section>
+
+   </div>
+  </div>
+  <div class="rechts" id="overzicht">
+   <svg id="kabel" aria-hidden="true"></svg>
+   <div class="meter" aria-hidden="true"><b id="n">491</b><span id="n-uitleg">gebeurtenissen op 15 sporen</span></div>
+   <span class="sr" id="live" aria-live="polite"></span>
+  </div>
+ </div>
+</section>
+
+<section class="tijdlijn" id="tijdlijn" hidden aria-label="Tijdlijn en lessen">
+ <div class="balk" id="balk">
+  <div class="rij1">
+   <button class="introknop" id="introknop" type="button" aria-label="Terug naar het intro"><span aria-hidden="true">←</span><span class="tekst">Intro</span></button>
+   <span class="merkje"><b>Slim Strandnet</b></span>
+   <div class="wissel" role="tablist" aria-label="Tijdlijn, open vragen of lessen">
+    <button type="button" role="tab" id="tab-tl" aria-selected="true" aria-controls="podium">Tijdlijn <span class="n" id="tab-tl-n"></span></button>
+    <button type="button" role="tab" id="tab-vr" aria-selected="false" aria-controls="vragen"><span class="lang">Open </span>Vragen <span class="n" id="tab-vr-n"></span></button>
+    <button type="button" role="tab" id="tab-les" aria-selected="false" aria-controls="lessen">Lessen <span class="n" id="tab-les-n"></span></button>
+   </div>
+   <button class="filterknop" id="filter-aanpassen" type="button" aria-expanded="false" aria-controls="popup-filter"><i></i><span class="tekst">Filter aanpassen</span></button>
+   <button class="legendaknop" id="legendaknop" type="button" aria-expanded="false" aria-controls="popup-legenda">Legenda</button>
+   <button class="downloadknop" id="downloadknop" type="button" aria-expanded="false" aria-controls="popup-download" aria-label="Download je tijdlijn, lessen en antwoorden"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v8M3.8 6.6 7 9.8l3.2-3.2M2 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Download</span></button>
+   <button class="nieuwknop" id="nieuwknop" type="button" aria-expanded="false" aria-controls="popup-nieuw">+ gebeurtenis</button>
+   <button class="uitklapknop" id="uitklapknop" type="button" aria-expanded="false" aria-controls="uitklap" aria-label="Sporen en legenda tonen"><i></i></button>
+   <div class="meta" id="tlmeta"></div>
+   <button class="reviewknop" id="reviewknop" type="button" aria-expanded="false" aria-controls="popup-review" aria-label="Review afsluiten"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.4 5.6 10.4 11.5 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tekst">Review afsluiten</span><span class="kort">Afsluiten</span></button>
+  </div>
+  <div class="rij-f-rij"><div class="rij-f" id="filterchips" role="group" aria-label="Actieve filters"></div><button class="reviewknop" id="reviewknop-2" type="button" aria-expanded="false" aria-controls="popup-review" aria-label="Review afsluiten"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.4 5.6 10.4 11.5 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="kort">Afsluiten</span></button></div>
+  <div class="rij2" id="rij2">
+   <div class="legenda-kort" id="legenda-kort" aria-label="Legenda in het kort"></div>
+   <div class="koppen" id="koppen" role="list" aria-label="De sporen, van links naar rechts zoals de banen eronder"></div>
+   <div class="vb" id="voortgang2" role="group" aria-label="Voortgang">
+    <span class="vt" id="vb-tekst"></span>
+    <span class="staaf" aria-hidden="true"><i id="vb-g"></i></span>
+    <span class="vt licht" id="vb-ltekst"></span>
+    <span class="staaf licht" aria-hidden="true"><i id="vb-l"></i></span>
+   </div>
+  </div>
+  <div class="uitklap" id="uitklap" hidden>
+   <ul class="uitklap-sporen" id="uitklap-sporen" aria-label="De sporen, in de volgorde van de banen"></ul>
+   <div class="legenda-kort" id="legenda-kort-2" aria-label="Legenda in het kort"></div>
+   <button class="nieuwknop" id="nieuwknop-2" type="button" aria-expanded="false" aria-controls="popup-nieuw">+ gebeurtenis toevoegen</button>
+   <button class="apart" type="button" id="uitklap-legenda" aria-expanded="false" aria-controls="popup-legenda">volledige legenda</button>
+   <button class="apart" type="button" data-tour>rondleiding</button>
+  </div>
+ </div>
+
+ <div class="spoorbaan" id="spoorbaan">
+ <div class="podium" id="podium" role="tabpanel" aria-labelledby="tab-tl">
+  <div class="binnen">
+   <canvas id="doek" aria-hidden="true"></canvas>
+   <div id="meet" aria-hidden="true"></div>
+   <div class="laag" id="laag" role="group" aria-label="Gebeurtenissen; een kernmoment wordt zo genoemd, de andere zijn gewone momenten; de pijltjes lopen door de tijd, Enter opent, Esc gaat terug naar de knoppen"></div>
+   <div class="strook" id="strook" tabindex="0" role="slider" aria-label="Alle jaren; pijltjes springen per jaar" aria-valuemin="2014" aria-valuemax="2026" aria-valuenow="2014" title="Alle jaren: klik of sleep om te springen"></div>
+   <div class="leeg" id="leeg" hidden>Niets gevonden in deze keuze. Kies ruimer via Filter aanpassen.</div>
+  </div>
+ </div>
+ <div class="ruimte" id="ruimte" aria-hidden="true"></div>
+ </div>
+ <section class="algemeen" id="algemeen-kaart" aria-labelledby="algemeen-kop">
+  <h3 id="algemeen-kop">Algemene opmerkingen over de tijdlijn</h3>
+  <p class="sub">Wat valt je op aan de tijdlijn als geheel? Wat ontbreekt, klopt niet of zou je anders indelen?</p>
+  <textarea id="algemeen" rows="3" placeholder="Je opmerking over de tijdlijn als geheel" aria-labelledby="algemeen-kop"></textarea>
+  <p class="sub klein">Dit komt mee in je review en in het feedbackrapport.</p>
+ </section>
+ <section class="sr-only" id="lijst" aria-label="Alle zichtbare gebeurtenissen als lijst per jaar"></section>
+
+ <section class="lessen" id="lessen" hidden role="tabpanel" aria-labelledby="tab-les">
+  <button class="terugtl" id="les-terug" type="button" hidden></button>
+  <div class="kop"><h2>De lessen</h2><div class="sub">Wat dit project een volgende gemeente te leren heeft: <span id="les-tot">144</span> lessen, op datum van het eerste moment waaruit ze komen. Elke les wijst terug naar haar momenten in de tijdlijn.</div><p class="waarschuw" id="les-opslag" hidden>Deze browser bewaart je antwoorden niet. Download ze via de knop Download voordat je de pagina sluit.</p></div>
+  <div class="lesfilters" id="lesfilters">
+   <input class="zoek" id="les-zoek" type="search" placeholder="Zoek in de lessen" aria-label="Zoek in de lessen">
+   <select id="les-vak" aria-label="Vakgebied"></select>
+   <select id="les-spoor" aria-label="Spoor"></select>
+   <button class="chip ikmark" id="les-ik" type="button" aria-pressed="false" hidden><span class="ikring" aria-hidden="true"></span><span></span></button>
+   <button class="wis" id="les-wis" type="button" hidden>wis de filters</button>
+   <span class="tel" id="les-tel"></span>
+  </div>
+  <ol class="leslijst" id="leslijst"></ol>
+ </section>
+
+ <section class="vragen" id="vragen" hidden role="tabpanel" aria-labelledby="tab-vr">
+  <div class="kop"><h2>Open vragen voor het gesprek</h2><p class="sub" id="vr-sub">Dit zijn de vragen die ik je in het interview wil stellen, over wat de stukken niet vertellen. Lees ze vooraf, dan kun je je voorbereiden. Een kort antwoord typen mag; wat je niet weet, laat je open en dan bespreken we het.</p><p class="waarschuw" id="vr-opslag" hidden>Deze browser bewaart je antwoorden niet. Download ze via de knop Download voordat je de pagina sluit.</p></div>
+  <div id="vr-lijst"></div>
+  <section class="blokv" aria-labelledby="mist-kop">
+   <h3 id="mist-kop">Wat mist er?</h3>
+   <p class="sub">Welke momenten waren voor jou belangrijk en staan niet in de kern? Een datum bij benadering en een regel over wat er gebeurde is genoeg.</p>
+   <textarea id="mist" rows="5" placeholder="Bijvoorbeeld: voorjaar 2024, het eerste gesprek met ... over ..." aria-labelledby="mist-kop"></textarea>
+   <h3 id="nieuw-kop" style="margin-top:22px">Ontbreekt er een gebeurtenis?</h3>
+   <p class="sub">Een moment dat in de tijdlijn hoort en er niet staat: een datum bij benadering, wat er gebeurde en wie erbij waren. Deze knop staat ook boven in de balk bij de tijdlijn; op een telefoon achter het pijltje rechts in de balk.</p>
+   <div class="nieuwlijst" id="nieuw-lijst"></div>
+   <div class="knoppen"><button class="chip" type="button" id="nieuwknop-3" aria-expanded="false" aria-controls="popup-nieuw">+ gebeurtenis toevoegen</button></div>
+  </section>
+  <section class="blokv" aria-labelledby="mee-kop">
+   <h3 id="mee-kop">Om mee te nemen</h3>
+   <ul class="mee">
+    <li>een anekdote die laat zien hoe het echt ging;</li>
+    <li>een getal dat het verhaal draagt: kosten, opbrengst, doorlooptijd, aantallen;</li>
+    <li>een document, foto of mail die ik misschien niet heb.</li>
+   </ul>
+  </section>
+  <section class="blokv" aria-labelledby="opname-kop">
+   <h3 id="opname-kop">Opname en toestemming</h3>
+   <p>Ik neem het gesprek graag op. Aan het begin vraag ik je drie dingen, los van elkaar: mag ik het opnemen, mag ik het transcript laten uitwerken met Claude, een AI-model van Anthropic (daarvoor gaat de tekst van het gesprek naar Anthropic), en mag ik je met naam noemen of citeren in het openbare eindproduct. Op elke vraag mag je apart ja of nee zeggen, en je kunt er later op terugkomen. De opname zet ik op mijn eigen computer om naar tekst. Mijn account bij Anthropic staat zo ingesteld dat die tekst niet wordt gebruikt om modellen te trainen en zo kort mogelijk wordt bewaard; dat beloof ik ook in mijn verwerkersovereenkomsten. Opname en transcript blijven in mijn eigen archief, worden niet gepubliceerd en worden na afloop van het project verwijderd.</p>
+  </section>
+  <section class="blokv" aria-labelledby="terug-kop">
+   <h3 id="terug-kop">Terugsturen</h3>
+   <p>Klik op de knop hieronder. Je krijgt een bestand met al je keuzes, notities en antwoorden; stuur dat naar mij terug als bijlage bij een antwoord op mijn mail. Liever op een andere manier? Ook goed.</p>
+   <p class="sub">Je notities en antwoorden blijven in deze browser bewaard; je kunt tussendoor stoppen en later verder. Dit is werkmateriaal en niet openbaar: het bevat gemeentelijke stukken die niet gedeeld mogen worden. De titels en samenvattingen zijn nog niet allemaal nagelopen; zie je iets wat niet klopt, zet het dan in de notitie bij dat moment.</p>
+   <textarea id="vrij" rows="3" placeholder="Nog iets wat je kwijt wilt?" aria-label="Nog iets wat je kwijt wilt?"></textarea>
+   <div class="knoppen"><button class="downloadknop" id="downloadknop-vr" type="button" aria-expanded="false" aria-controls="popup-download"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5v8M3.8 6.6 7 9.8l3.2-3.2M2 12.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Download</button></div>
+  </section>
+ </section>
+</section>
+
+<svg id="bocht" aria-hidden="true"><path class="basis" id="bochtpad" d=""/><circle class="lading" id="bochtlading" r="5.5"/></svg>
+
+<div class="popup" id="popup-filter" hidden role="dialog" aria-modal="true" aria-labelledby="pf-titel">
+ <h3 id="pf-titel">Filter aanpassen <button class="sluit" type="button" data-sluit aria-label="Sluiten">×</button></h3>
+ <div class="blok"><div class="k">Sporen</div><div class="kiezer" id="pf-kiezer"></div></div>
+ <div class="blok"><div class="k">Detail</div><div class="rij" id="pf-levels" role="radiogroup" aria-label="Detailniveau"></div><div class="rij" style="margin-top:8px"><button class="chip" type="button" id="pf-kern" aria-pressed="false">alleen kern</button></div></div>
+ <div class="blok"><div class="k">Jaren <small id="periode-tekst-3"></small></div><div class="schuif" id="schuif-3" role="group" aria-label="Periode, van jaar tot jaar"></div></div>
+ <div class="blok"><label class="k" for="pf-wie">Wiens momenten wil je zien?</label><select class="wie-select" id="pf-wie"></select><p class="wie-caption">Het getal bij een naam telt de momenten binnen je huidige keuze van sporen, detail en jaren.</p><div class="rij" style="margin-top:8px"><button class="chip ikmark" type="button" id="pf-alleen" aria-pressed="false"><span class="ikring" aria-hidden="true"></span>alleen waar ik bij was</button></div></div>
+ <div class="voet"><span class="tel" id="pf-tel"></span><button class="opnieuw" type="button" id="pf-opnieuw">intro opnieuw</button><button class="knop klaar" type="button" data-sluit>Klaar</button></div>
+</div>
+
+<div class="popup" id="popup-legenda" hidden role="dialog" aria-modal="true" aria-labelledby="pl-titel">
+ <h3 id="pl-titel">Legenda <button class="sluit" type="button" data-sluit aria-label="Sluiten">×</button></h3>
+ <dl class="legenda-lijst" id="legenda-lijst"></dl>
+ <button class="apart" type="button" data-tour>Rondleiding opnieuw bekijken</button>
+</div>
+<div class="tour" id="tour" hidden><div class="tour-spot" id="tour-spot"></div>
+ <div class="tour-kaart" id="tour-kaart" role="dialog" aria-modal="false" aria-labelledby="tour-tekst"><i class="tour-pijl" id="tour-pijl" aria-hidden="true"></i>
+  <p class="tour-tel" id="tour-tel"></p><p id="tour-tekst"></p>
+  <div class="tour-knoppen"><button type="button" class="tour-skip" id="tour-skip">Overslaan</button><span></span><button type="button" class="tour-vorige" id="tour-vorige">Vorige</button><button type="button" class="knop tour-volgende" id="tour-volgende">Volgende</button></div>
+ </div>
+</div>
+
+<div class="popup menu" id="popup-download" hidden role="dialog" aria-modal="true" aria-labelledby="pd-titel">
+ <h3 id="pd-titel">Download <button class="sluit" type="button" data-sluit aria-label="Sluiten">×</button></h3>
+ <p class="uitleg" id="pd-uitleg">Precies wat je nu ziet: de momenten in je filter en de lessen in je lessenfilter, met je eigen antwoorden, notities en aanvullingen.</p>
+ <div class="klaar-blok" id="pd-klaar" hidden role="status"><p>Het bestand <b id="pd-naam"></b> staat in je map Downloads.</p><p>Stuur dit bestand naar mij terug, als bijlage bij een antwoord op mijn mail. Werk je later nog verder, download het dan opnieuw en stuur de nieuwste versie.</p><button class="knop" type="button" data-sluit>Begrepen</button></div>
+ <button class="fmt" type="button" data-fmt="xlsx"><span class="ext">XLSX</span><b>Excel</b><small>drie tabbladen: Tijdlijn, Lessen en Vragen</small></button>
+ <button class="fmt" type="button" data-fmt="docx"><span class="ext">DOCX</span><b>Word</b><small>een kop per jaar, dan de lessen en je antwoorden</small></button>
+ <button class="fmt" type="button" data-fmt="json"><span class="ext">JSON</span><b>JSON</b><small>voor wie het verder verwerkt</small></button>
+ <button class="fmt" type="button" data-fmt="md"><span class="ext">MD</span><b>Markdown</b><small>platte tekst met koppen</small></button>
+ <button class="fmt rap" type="button" data-fmt="rapport"><span class="ext">MD</span><b>Feedbackrapport</b><small>alleen je antwoorden en notities, in de vorm van het interviewblad</small></button>
+</div>
+
+<div class="popup menu review" id="popup-review" hidden role="dialog" aria-modal="true" aria-labelledby="pr-titel">
+ <h3 id="pr-titel">Review afsluiten <button class="sluit" type="button" data-sluit aria-label="Sluiten">×</button></h3>
+ <p class="samen" id="pr-samen"></p>
+ <p class="open" id="pr-open" hidden><span id="pr-open-t"></span> <button type="button" id="pr-naar-vr">Naar de open vragen</button></p>
+ <button class="knop groot" type="button" id="pr-download">Download je review</button>
+ <p class="klaar-r" id="pr-klaar" hidden role="status">Het bestand <b id="pr-naam"></b> staat in je map Downloads.</p>
+ <ol>
+  <li>Klik op Download je review. Het bestand komt in je map Downloads.</li>
+  <li>Beantwoord de mail waarin je dit blad kreeg en voeg het bestand toe als bijlage.</li>
+  <li>Je kunt dit blad gewoon sluiten; je notities blijven op deze computer bewaard tot je ze wist.</li>
+ </ol>
+ <p class="noot">Dit blad verstuurt zelf niets: je review komt alleen bij ons als jij het bestand bij je mail voegt.</p>
+</div>
+
+<div class="popup nieuw" id="popup-nieuw" hidden role="dialog" aria-modal="true" aria-labelledby="pn-titel">
+ <h3 id="pn-titel">Ontbreekt er een gebeurtenis? <button class="sluit" type="button" data-sluit aria-label="Sluiten">×</button></h3>
+ <p class="uitleg">Een datum bij benadering, wat er gebeurde en wie erbij waren. Het komt in je antwoorden en in het feedbackrapport; in de tijdlijn zelf komt het na het gesprek.</p>
+ <label for="pn-d">Wanneer, bij benadering</label><input id="pn-d" type="text" placeholder="bijvoorbeeld voorjaar 2024" autocomplete="off">
+ <label for="pn-t">Wat gebeurde er?</label><textarea id="pn-t" rows="2"></textarea>
+ <label for="pn-w">Wie waren erbij? (rollen of organisaties)</label><input id="pn-w" type="text" autocomplete="off">
+ <p class="fout" id="pn-fout" hidden>Zet er eerst een regel bij over wat er gebeurde.</p>
+ <div class="nieuwlijst" id="nieuw-lijst-2"></div>
+ <div class="voet"><span class="tel" id="pn-tel"></span><button class="knop klaar" type="button" id="pn-toevoegen">Toevoegen</button></div>
+</div>
+
+<aside class="detail" id="detail-paneel" role="dialog" aria-modal="false" aria-labelledby="d-titel" inert>
+ <div class="dbalk" id="d-balk" hidden><span class="blad"><button type="button" id="d-vorig">‹ Vorig</button><button type="button" id="d-volgend">Volgend ›</button></span></div>
+ <button class="sluit" id="sluit" type="button" aria-label="Sluiten">×</button>
+ <button class="terugtl" id="d-terug" type="button" hidden></button>
+ <div class="dmedia" id="d-media" hidden><button type="button" class="foto" id="d-foto" aria-label="Foto groot bekijken"><img alt="" id="d-img"><span class="n" id="d-n"></span></button><div class="fstrook" id="d-strook"></div><p class="bij" id="d-bij"></p></div>
+ <div class="dat" id="d-dat"></div>
+ <h3 id="d-titel" tabindex="-1"></h3>
+ <p id="d-sam"></p>
+ <div class="sp" id="d-sp"></div>
+ <div class="erbij" id="d-erbij" hidden></div>
+ <div class="buiten" id="d-buiten" hidden></div>
+ <div class="review" id="d-review" hidden></div>
+ <div class="dlessen" id="d-lessen" hidden></div>
+ <div class="vak" id="d-vak" hidden></div>
+ <div class="gebs" id="d-gebs" hidden></div>
+</aside>
+
+<div class="fotogroot" id="fotogroot" hidden role="dialog" aria-modal="true" aria-label="Foto">
+ <button type="button" class="fg-sluit" id="fg-sluit" aria-label="Sluiten">×</button>
+ <button type="button" class="fg-pijl links" id="fg-vorig" aria-label="Vorige foto">‹</button>
+ <figure><img alt="" id="fg-img"><figcaption id="fg-bij"></figcaption></figure>
+ <button type="button" class="fg-pijl rechts" id="fg-volgend" aria-label="Volgende foto">›</button>
+</div>
+
+<script src="config.js"></script>
+<script src="iconen.js"></script>
+<script src="ssn-poort.js"></script>
 </body>
 </html>
