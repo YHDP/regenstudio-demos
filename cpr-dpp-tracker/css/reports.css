@@ -1424,3 +1424,7 @@ body {
     align-items: center;
   }
 }
+
+/* Sales paused (Yvo, 4 Dec 2026) */
+.purchase-section__paused, .secondary-cta__paused { max-width: 560px; margin: 12px auto 0; text-align: center; font-size: 1.05rem; line-height: 1.5; }
+.reports-container[hidden], .promo-callout[hidden] { display: none !important; }

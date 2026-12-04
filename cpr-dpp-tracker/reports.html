@@ -78,7 +78,7 @@
       <h1 class="sales-hero__headline">Know exactly when DPP obligations hit your product family</h1>
       <p class="sales-hero__subheadline">CPR 2024/3110 rewrites the rules for construction products. Our report maps every standard, milestone and DPP pathway across all 37 product families.</p>
       <div class="sales-hero__buttons">
-        <a href="#purchase" class="sales-hero__btn sales-hero__btn--primary" data-track="hero_cta">Get the Report</a>
+        <a href="#purchase" class="sales-hero__btn sales-hero__btn--primary" data-track="hero_cta">Temporarily unavailable</a>
         <button class="sales-hero__btn sales-hero__btn--ghost" id="heroPreviewBtn" data-track="preview_btn">Preview Sample</button>
       </div>
     </div>
@@ -236,10 +236,11 @@
 
   <!-- 8. Purchase Section -->
   <section class="purchase-section" id="purchase" data-section="purchase">
-    <h2 class="purchase-section__heading">Get your report</h2>
+    <h2 class="purchase-section__heading">Reports temporarily unavailable</h2>
+    <p class="purchase-section__paused">Reports are temporarily unavailable while we update them. Already bought one? Your download link keeps working.</p>
 
     <!-- Promo Callout -->
-    <div class="promo-callout">
+    <div class="promo-callout" hidden>
       <div class="promo-callout__inner">
         <span class="promo-callout__badge">Early Adopter Offer</span>
         <p class="promo-callout__text">Get <strong>80% off</strong> with code</p>
@@ -253,7 +254,7 @@
       </div>
     </div>
 
-    <div class="reports-container">
+    <div class="reports-container" hidden>
 
       <!-- Report Cards (existing, unchanged) -->
       <div class="report-cards">
@@ -381,7 +382,7 @@
             <span id="totalPrice">EUR 99.00</span>
           </div>
         </div>
-        <button type="submit" class="btn-buy" id="btnBuy" data-track="buy_report">Buy Report</button>
+        <button type="submit" class="btn-buy" id="btnBuy" data-track="buy_report" disabled>Buy Report</button>
         <p class="price-note">Report data updated monthly. Transaction costs may apply depending on the payment method selected.</p>
       </form>
 
@@ -557,8 +558,7 @@
     <div class="secondary-cta__inner">
       <h2 class="secondary-cta__headline">Ready to map your DPP compliance pathway?</h2>
       <div class="secondary-cta__buttons">
-        <a href="#purchase" class="secondary-cta__btn secondary-cta__btn--primary">Get the Report</a>
-        <a href="#purchase" class="secondary-cta__btn secondary-cta__btn--ghost">View Pricing</a>
+        <p class="secondary-cta__paused">Reports are temporarily unavailable.</p>
       </div>
     </div>
   </section>
