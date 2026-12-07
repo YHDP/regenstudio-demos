@@ -1,6 +1,6 @@
 // Copyright 2024-2026 Regen Studio B.V.
 // Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE
-// Gate — magic link + password access with 24h localStorage sessions
+// Gate — magic link (+ password where the page has the form) with 24h localStorage sessions
 
 const SUPABASE_URL = 'https://uemspezaqxmkhenimwuf.supabase.co/functions/v1';
 
@@ -99,6 +99,15 @@ function initEmailForm(config) {
   const input = document.getElementById('gate-email');
   if (input) input.focus();
 
+  // Gate pages that load antibot.js get the contact form's bot check. Antibot
+  // places its widget before the submit button, which here sits inside the
+  // input row, so the widget is moved below that row.
+  if (window.Antibot) {
+    window.Antibot.protect(form);
+    const captcha = form.querySelector('.antibot-captcha');
+    if (captcha) form.appendChild(captcha);
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -114,11 +123,16 @@ function initEmailForm(config) {
     btn.textContent = 'Sending...';
 
     try {
+      const payload = { email, demo_id: config.demoId };
       const hpField = form.querySelector('input[name="website"]');
+      if (hpField) payload.website = hpField.value;
+      // Antibot.validate rejects with a visitor-facing message (e.g. the triangle was not turned).
+      if (window.Antibot) Object.assign(payload, await window.Antibot.validate(form));
+
       const res = await fetch(`${SUPABASE_URL}/send-magic-link`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, demo_id: config.demoId, website: hpField ? hpField.value : '' }),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
@@ -131,7 +145,7 @@ function initEmailForm(config) {
     } catch (err) {
       const errorEl = document.createElement('p');
       errorEl.className = 'contact-error';
-      errorEl.textContent = err.message || 'Something went wrong. Please try again.';
+      errorEl.textContent = (typeof err === 'string' ? err : err.message) || 'Something went wrong. Please try again.';
       form.appendChild(errorEl);
       btn.disabled = false;
       btn.textContent = 'Send Link';

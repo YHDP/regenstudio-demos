@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script>if(location.protocol==="http:")location.replace("https://"+location.host+location.pathname+location.search+location.hash);</script>
+  <script>if(location.protocol==="http:"&&location.hostname!=="localhost"&&location.hostname!=="127.0.0.1")location.replace("https://"+location.host+location.pathname+location.search+location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Access — Footprint Manager Demo — Regen Studio</title>
   <meta name="description" content="Request access to the VSME-aligned carbon footprint manager demo by Regen Studio.">
@@ -23,6 +23,7 @@
   <meta name="twitter:image" content="https://demos.regenstudio.world/Images/og-demos-footprint-manager.png">
   <link rel="icon" type="image/png" href="../assets/images/favicon.png">
   <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/antibot.css">
 </head>
 <body class="gate-page">
 
@@ -61,7 +62,6 @@
       </div>
 
       <form id="gate-form" class="gate-form">
-        <div style="position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;width:0;overflow:hidden" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <label for="gate-email">Email address</label>
         <div class="gate-input-group">
           <input type="email" id="gate-email" placeholder="you@example.com" autocomplete="email" required>
@@ -74,16 +74,6 @@
       </div>
 
       <p class="contact-disclaimer">Your data is stored in the EU and not shared with third parties. <a href="../privacy.html">Privacy Policy</a></p>
-
-      <div id="password-divider" class="cta-divider"><span>or enter password</span></div>
-
-      <form id="password-form" class="gate-form" style="margin-bottom:0">
-        <div class="gate-input-group">
-          <input type="password" id="gate-password" placeholder="Enter access password" autocomplete="off" required>
-          <button type="submit" class="gate-submit">Access</button>
-        </div>
-        <p id="password-error" class="gate-error">Incorrect password.</p>
-      </form>
 
       <div class="cta-divider"><span>or email us directly</span></div>
       <div style="text-align:center">
@@ -107,6 +97,7 @@
   <script>
     window.DEMO_CONFIG = { demoId: 'footprint-manager', demoPath: './index.html' };
   </script>
+  <script src="../assets/js/antibot.js"></script>
   <script src="../assets/js/gate.js"></script>
 </body>
 </html>

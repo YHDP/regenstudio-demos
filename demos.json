@@ -56,8 +56,7 @@
       "tags": ["Bioacoustics", "Biodiversity", "ESG", "BirdNET"],
       "preview": "assets/images/previews/avisonar.svg",
       "accentColor": "#008545",
-      "path": "/avisonar/",
-      "public": true
+      "path": "/avisonar/"
     },
     {
       "id": "cpr-dpp-tracker",
