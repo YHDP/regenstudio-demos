@@ -225,7 +225,7 @@
       momenten = data.gebeurtenissen;
     }
     SSN.versie = D.versie; SSN.nieuwste = D.nieuwste; SSN.publiek = !!meta.publiek;
-    SSN.account = D.account || null; SSN.mijnOpen = D.mijn_open || [];
+    SSN.account = D.account || null; SSN.mijnOpen = D.mijn_open || []; SSN.mijnVerwerkt = D.mijn_verwerkt || [];
     zetMijn(momenten || []);
     SSN.inhoud = I;
     SSN.zetGeschiedenis((I.geschiedenis || {}).items || {}, D.geschiedenis_live || []);
@@ -269,6 +269,14 @@
 
   /* ---------- review status per item: read by the review layer of kb-app.js (status line, filter, #/reviewstand) ---------- */
   var ITEMS = {}, LIVE = {};
+  // THE ONE MAPPING TABLE: the kind a comment is stored under -> the kind the version keys it under. Equal to VERSIE_SOORT in
+  // supabase/functions/_shared/kb.ts and publiceer/publiceer.py (test/publiceer_test.py checks the three).
+  var VERSIE_SOORT = { leeragenda: "leervraag", leervraag: "antwoord", sjabloon: "tool" };
+  var vk = function (soort, id) { return (VERSIE_SOORT[soort] || soort) + ":" + id; };
+  var mensRegels = function (soort, id) {
+    var regels = ((ITEMS[vk(soort, id)] || {}).h || []).filter(function (r) { return r.wat === "review"; }).concat(LIVE[soort + ":" + id] || []);
+    return regels.filter(function (r) { return r.door === "mens"; });
+  };
   // who reviewed: the name of the account when the row came in through a comment, the role otherwise (an interview, a report)
   var wieVan = function (r) { return r.naam ? r.naam + (r.rol ? " (" + r.rol + ")" : "") : r.rol || ""; };
   var SSN = window.SSN = {
@@ -279,8 +287,8 @@
     },
     /* stand: "mens" (a human review on or after the item's last change), "opnieuw" (only before it), "geen" */
     status: function (soort, id) {
-      var k = soort + ":" + id, it = ITEMS[k] || {}, g = it.g || 1;
-      var regels = (it.h || []).filter(function (r) { return r.wat === "review"; }).concat(LIVE[k] || []);
+      var it = ITEMS[vk(soort, id)] || {}, g = it.g || 1;
+      var regels = (it.h || []).filter(function (r) { return r.wat === "review"; }).concat(LIVE[soort + ":" + id] || []);
       var mens = regels.filter(function (r) { return r.door === "mens"; });
       var geldig = mens.filter(function (r) { return r.versie >= g; });
       var wie = [];
@@ -290,7 +298,23 @@
         claude: regels.some(function (r) { return r.door === "claude" && r.versie >= g; })
       };
     },
-    geschiedenis: function (soort, id) { return (ITEMS[soort + ":" + id] || {}).h || []; },
+    geschiedenis: function (soort, id) { return (ITEMS[vk(soort, id)] || {}).h || []; },
+    /* per person (review round of 6 December): an own comment that the round processed on the item's current state; the
+       task list does not offer that item to this reviewer again. Another reviewer still has it. */
+    doorMij: function (soort, id) {
+      var g = (ITEMS[vk(soort, id)] || {}).g || 1;
+      return (SSN.mijnVerwerkt || []).some(function (x) { return x.soort === soort && x.item_id === id && (x.vlag_versie || x.versie) >= g; });
+    },
+    /* everyone who contributed over every round, with the versions: for the beheerder's admin page */
+    bijdragers: function (soort, id) {
+      var per = {}, volg = [];
+      mensRegels(soort, id).forEach(function (r) {
+        var w = wieVan(r); if (!w) return;
+        if (!per[w]) { per[w] = []; volg.push(w); }
+        if (per[w].indexOf(r.versie) < 0) per[w].push(r.versie);
+      });
+      return volg.map(function (w) { return { wie: w, versies: per[w].sort(function (a, b) { return a - b; }) }; });
+    },
     /* the filter "nog geen menselijke review": per tab, shared by the knowledge base and its embedded timeline */
     filterAan: function () { return !!lees(ss, FK); },
     zetFilter: function (aan) {

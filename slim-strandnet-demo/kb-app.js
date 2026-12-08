@@ -939,7 +939,7 @@ function laVraag(id){const v=LA[id];if(!v)return;L8.open=v;const {ls,ms,ts}=laBi
  const eerst=ant.length?`<p>${zin(ant[0])}</p>`:`<p>Het antwoord op deze vraag rust vooral op interne stukken van de gemeente.</p>`,rest=ant.slice(1).map(x=>`<p>${esc(x)}</p>`).join("");
  const k=(soort,t,n)=>`<button type="button" data-lapop="${soort}" ${n?"":"disabled"} aria-expanded="false" aria-controls="pl8">${n?t:"Geen "+t.toLowerCase()} ${n?`<b>${n}</b>`:""}</button>`;
  lvTerug=document.activeElement;
- $("#lade").innerHTML=`<div class="lade pop" data-sluit><div class="vak la8pop" data-item="leervraag:${esc(v.id)}" role="dialog" aria-modal="true" aria-label="${esc(v.vraag)}"><div><button class="sluit" data-sluit aria-label="Sluiten">×</button>
+ $("#lade").innerHTML=`<div class="lade pop" data-sluit><div class="vak la8pop" data-item="leeragenda:${esc(v.id)}" role="dialog" aria-modal="true" aria-label="${esc(v.vraag)}"><div><button class="sluit" data-sluit aria-label="Sluiten">×</button>
  <div class="pop8" data-la="${esc(v.id)}"><span class="oog">${esc(laHerkomst(v))}</span>
  <h2>${esc(v.vraag)}</h2>
  <p class="meta">${esc(laMeta(v))}</p>
@@ -1185,13 +1185,21 @@ const oordeel=k=>R.o[k]||{};
 const iets=o=>!!(o&&(o.s||o.niveau||o.deel||(o.tekst||"").trim()||(o.opm||"").trim()||(o.niet||[]).length));
 // a comment without a verdict counts as "aanpassen", the same rule as the reviews sent online
 const sVan=o=>o.s||((o.opm||"").trim()?"aanpassen":"");
-const gedaan=(k,vl)=>{const o=oordeel(k);return!!sVan(o)||(o.niet||[]).includes(vl)};
+// done for this reviewer: a verdict here, or online an own comment that the round processed on the item's current state
+// (review round of 6 December: what you reviewed is not offered to you again; another reviewer still has it on his list)
+const doorMij=k=>{if(!ONLINE()||typeof SSN.doorMij!=="function")return false;const[s,id]=k.split(/:(.*)/s);return SSN.doorMij(ssnSoort(s),id)};
+const gedaan=(k,vl)=>{const o=oordeel(k);return!!sVan(o)||(o.niet||[]).includes(vl)||doorMij(k)};
 const ikW=()=>R.ik?WIE_ID[R.ik]:null;
 // online: the review in this browser belongs to the account that is logged in. Another account on the same browser starts
 // empty (the other one's comments are on the server, not lost), and open comments saved from another device come back.
 if(RV&&window.SSN&&SSN.account){const acc=SSN.account.naam+"|"+SSN.account.rol;if(R.acc&&R.acc!==acc){R.o={};delete R.versie;delete R.gestart}R.acc=acc;
  (SSN.mijnOpen||[]).forEach(x=>{const k=(x.soort==="leervraag"?"lv":x.soort==="leeragenda"?"la":x.soort)+":"+x.item_id;if(R.o[k])return;const o={};
-  if(x.tekst)o.opm=x.tekst;if(x.oordeel==="klopt"||x.oordeel==="aanpassen")o.s=x.oordeel;if(x.citaat)o.citaat=x.citaat;if(Object.keys(o).length)R.o[k]=o});rBewaar()}
+  if(x.tekst)o.opm=x.tekst;if(x.oordeel==="klopt"||x.oordeel==="aanpassen")o.s=x.oordeel;if(x.citaat)o.citaat=x.citaat;if(Object.keys(o).length)R.o[k]=o});
+ // a comment the round processed, still in this browser as it was sent: out of the field, so a new remark starts a new round
+ const openK=new Set((SSN.mijnOpen||[]).map(x=>x.soort+":"+x.item_id));
+ (SSN.mijnVerwerkt||[]).forEach(x=>{const k=(x.soort==="leervraag"?"lv":x.soort==="leeragenda"?"la":x.soort)+":"+x.item_id;if(!R.o[k]||openK.has(x.soort+":"+x.item_id))return;
+  const o=R.o[k], tekst=[(o.opm||"").trim(),o.s==="aanpassen"?(o.tekst||"").trim():""].filter(Boolean).join("\n\n").slice(0,2000)||null;
+  if(tekst===(x.tekst||null)&&(o.s||null)===(x.oordeel||null))delete R.o[k]});rBewaar()}
 // a role that reviews only part of a storyline gets that part (verdeling: taken); ?heel=1 shows it all
 function lijstVan(vl,stap,heel){const w=FS&&FS.w, d=!heel&&w&&w.taken&&w.taken[vl];return(d&&d[stap])||RVL[vl][stap]||[]}
 const telStap=(vl,stap,heel)=>{const ids=lijstVan(vl,stap,heel), s=STAP[stap].soort;return[ids.filter(id=>gedaan(s+":"+id,vl)).length,ids.length]};
@@ -1200,7 +1208,7 @@ const naamVan=k=>{const[s,id]=k.split(/:(.*)/s);
  if(s==="sjabloon")return TOOL[id]?`Sjabloon: ${TOOL[id].titel}`:id;if(s==="antwoord")return LV[id]?`Antwoord op: ${LV[id].vraag}`:id;if(s==="la")return LA[id]?`Onderzoeksvraag: ${LA[id].vraag}`:id;
  if(s==="verhaallijn")return SP[id]?`Verhaallijn: ${SP[id].titel}`:id;
  if(s==="whitepaper"){const w=KB.whitepapers.find(x=>x.id===id.split(".")[0]);return`Whitepaper ${w?w.titel.toLowerCase():id}, bij "${(R.o[k]||{}).citaat||""}"`}
- const x=bronVan(s)[id];return x?(s==="moment"?`${datum(x)}, ${x.titel}`:s==="lv"?x.vraag:s==="les"?`Les ${lesNr(x)}: ${x.titel}`:x.titel):id};
+ const x=bronVan(s)[id];return x?(s==="moment"?`${datum(x)}, ${x.titel}`:s==="lv"?x.vraag:s==="les"?`Les ${lesNr(x)}: ${x.titel}`:x.titel):id+(window.SSN?" (niet in deze versie)":"")};
 function opties(waarde,leeg){return`<option value="">${esc(leeg)}</option>`+[["rol","Rollen"],["team","Teams"]].map(([s,t])=>`<optgroup label="${t}">${WIE.filter(w=>w.soort===s).map(w=>`<option value="${esc(w.id)}"${w.id===waarde?" selected":""}>${esc(w.label)}</option>`).join("")}</optgroup>`).join("")}
 
 /* ---------- the bar under the header: always there in the review mode ---------- */
@@ -1209,7 +1217,7 @@ function zetRevBalk(){if(!RV)return;document.body.classList.add("rev");
   // one line for a first-time visitor; under the bar, not in it, so it scrolls away and the sticky bar stays low on a phone
   const u=document.createElement("p");u.className="revuitleg";u.innerHTML=`<span class="wrap">${ONLINE()?"Zet bij elk onderdeel je opmerking; hij wordt meteen opgeslagen.":"Zet bij elk onderdeel je opmerking; rechtsonder verstuur je ze."}</span>`;b.after(u)}
  const waarde=!R.filter?"":R.filter.rol||"eigen";
- b.innerHTML=`<div class="wrap"><b>Reviewstand</b><label>Kennisbank filteren <select data-rfilter>${opties(waarde,"Alles, geen filter")}<option value="eigen"${waarde==="eigen"?" selected":""}>Eigen filter: kies verhaallijnen</option></select></label>${FS?`<span class="filternu">${esc(FS.w?FS.w.label:"Eigen filter")}: ${plural(FS.vls.size,"verhaallijn","verhaallijnen")}<button type="button" data-rfilterwis aria-label="Filter wissen" title="Filter wissen">×</button></span>`:""}<a class="rbk" href="#/review">Je taken</a>${ONLINE()?`<button type="button" class="rbk${SSN.filterAan()?" vol":""}" data-rmens aria-pressed="${SSN.filterAan()}" title="Toon alleen wat nog geen menselijke review heeft">Nog geen menselijke review</button>`:""}${ONLINE()&&SSN.account?`<button type="button" class="rbk${SSN.mijnFilterAan()?" vol":""}" data-rmijn aria-pressed="${SSN.mijnFilterAan()}" title="Toon alleen de momenten die van jou zijn">Jouw momenten <span class="num">${SSN.aantalMijn()}</span></button>`:""}<span class="stand num" id="rtel"></span>${ONLINE()&&SSN.account?`<span class="rwie">${esc(SSN.account.naam)}</span><button type="button" class="rbk" data-ruit>Uitloggen</button>`:""}<button type="button" class="rbk vol rapknop" data-rrapport>Maak je rapport</button></div>`;
+ b.innerHTML=`<div class="wrap"><b>Reviewstand</b><label>Kennisbank filteren <select data-rfilter>${opties(waarde,"Alles, geen filter")}<option value="eigen"${waarde==="eigen"?" selected":""}>Eigen filter: kies verhaallijnen</option></select></label>${FS?`<span class="filternu">${esc(FS.w?FS.w.label:"Eigen filter")}: ${plural(FS.vls.size,"verhaallijn","verhaallijnen")}<button type="button" data-rfilterwis aria-label="Filter wissen" title="Filter wissen">×</button></span>`:""}<a class="rbk" href="#/review">Je taken</a>${ONLINE()?`<button type="button" class="rbk${SSN.filterAan()?" vol":""}" data-rmens aria-pressed="${SSN.filterAan()}" title="Toon alleen wat nog geen menselijke review heeft">Nog geen menselijke review</button>`:""}${ONLINE()&&SSN.account?`<button type="button" class="rbk${SSN.mijnFilterAan()?" vol":""}" data-rmijn aria-pressed="${SSN.mijnFilterAan()}" title="Toon alleen de momenten die van jou zijn">Jouw momenten <span class="num">${SSN.aantalMijn()}</span></button>`:""}<span class="stand num" id="rtel"></span>${ONLINE()&&SSN.account?`<span class="rwie">${esc(SSN.account.naam)}</span><button type="button" class="rbk" data-ruit>Uitloggen</button>`:""}${ONLINE()?"":'<button type="button" class="rbk vol rapknop" data-rrapport>Maak je rapport</button>'}</div>`;
  let f=$("#fpaneel");if(!fOpen){if(f)f.remove()}else{if(!f){f=document.createElement("div");f.id="fpaneel";f.className="fpaneel";b.after(f)}f.innerHTML=fPaneel()}rTel();tlHoogte()}
 // the own filter: the storylines as check boxes per subject; every tick filters the knowledge base at once
 function fPaneel(){const kies=new Set(R.filter&&R.filter.vls||[]);
@@ -1220,7 +1228,7 @@ function rTel(){const t=$("#rtel");if(t)t.textContent=plural(Object.keys(R.o).fi
 // the counter at the bottom right: every comment in the knowledge base, and Versturen
 const nOpm=()=>Object.keys(R.o).filter(k=>(R.o[k].opm||"").trim()).length;
 function rDock(){if(!RV)return;let d=$("#rdock");if(!d){d=document.createElement("div");d.id="rdock";d.className="rdock";d.setAttribute("role","region");d.setAttribute("aria-label","Je opmerkingen");document.body.appendChild(d)}
- d.innerHTML=ONLINE()?`<span class="num">${plural(nOpm(),"opmerking","opmerkingen")}<span id="rtijd" title="Zo lang loopt je review"></span> · <span id="rsync">${syncTekst()}</span></span><button type="button" data-rverstuur>Je opmerkingen</button>`
+ d.innerHTML=ONLINE()?`<span class="num">${plural(nOpm(),"opmerking","opmerkingen")}<span id="rtijd" title="Zo lang loopt je review"></span> · <span id="rsync">${syncTekst()}</span></span>${(SSN.mijnVerwerkt||[]).length?`<button type="button" class="licht" data-rverwerkt>Verwerkt (${SSN.mijnVerwerkt.length})</button>`:""}<button type="button" data-rverstuur>Je opmerkingen</button>`
  :`<span class="num">${plural(nOpm(),"opmerking","opmerkingen")}<span id="rtijd" title="Zo lang loopt je review"></span> ·</span><button type="button" data-rverstuur>Versturen</button>`;rTijd();rVersie()}
 // how long the review runs: a quiet note in minutes, no countdown (memo 2026-12-01_1200, decision of the coordinator)
 function rTijd(){const t=$("#rtijd");if(t)t.textContent=R.gestart?` · ${Math.max(1,Math.round((Date.now()-R.gestart)/60000))} min`:""}
@@ -1243,14 +1251,20 @@ const OPM_LABEL={moment:["Jouw opmerking bij dit moment","Klopt het, mist er iet
  antwoord:["Jouw opmerking bij het antwoord","Klopt het antwoord, mist er iets, of trek jij een andere conclusie?"],
  la:["Jouw opmerking bij deze vraag","Klopt het oordeel en het antwoord, mist er iets, of zou je de vraag anders stellen?"],
  verhaallijn:["Jouw opmerking bij deze verhaallijn","Klopt het verhaal, mist er een stap, of hoort er iets anders in?"]};
-function opmBlok(s,id){if(!RV)return"";return`<section class="revblok opmblok" data-rk="${esc(s+":"+id)}" data-rvls="" aria-label="${esc(OPM_LABEL[s][0])}">${opmVeld(s,oordeel(s+":"+id),true)}</section>`}
+// the link button (memo 2026-12-04_1639_mac): on moments, lessons, tools and research questions, beside Klopt and Aanpassen.
+// It puts a short start in the open comment field; the reviewer writes in words what the item belongs with. No list, no new
+// field in the database: the round reads it as text, and a link change always goes to Yvo.
+const KOPPEL={moment:"lessen, tools en onderzoeksvragen",les:"momenten, tools en onderzoeksvragen",tool:"momenten, lessen en onderzoeksvragen",lv:"momenten, lessen en tools",la:"momenten, lessen en tools"};
+const KOPPEL_START="Hoort ook bij: \nHoort niet bij: ";
+const koppelKnop=s=>KOPPEL[s]&&ONLINE()?`<button type="button" class="rk" data-rkoppel title="Zeg bij welke ${KOPPEL[s]} dit hoort, of juist niet">Koppeling aanpassen</button>`:"";
+function opmBlok(s,id){if(!RV)return"";return`<section class="revblok opmblok" data-rk="${esc(s+":"+id)}" data-rvls="" aria-label="${esc(OPM_LABEL[s][0])}">${koppelKnop(s)?`<div class="acties">${koppelKnop(s)}</div>`:""}${opmVeld(s,oordeel(s+":"+id),true)}</section>`}
 // open in a pop-up; on a task list a button first, as "+ notitie" on an interviewee's sheet, unless there is a comment already
 function opmVeld(s,o,open){const[label,hint]=OPM_LABEL[s];
  if(!open&&!(o.opm||"").trim())return`<button type="button" class="rk" data-ropen>+ opmerking</button>`;
- return`<label class="opm${(o.opm||"").trim()?" gevuld":""}"><span>${esc(label)}</span><textarea data-ropm maxlength="2000" placeholder="Wat klopt er niet, wat mist er, wat weet jij er meer over?">${esc(o.opm||"")}</textarea><small>${esc(hint)} Je opmerking wordt meteen bewaard in deze browser en komt in je rapport.</small></label>`}
+ return`<label class="opm${(o.opm||"").trim()?" gevuld":""}"><span>${esc(label)}</span><textarea data-ropm maxlength="2000" placeholder="Wat klopt er niet, wat mist er, wat weet jij er meer over?">${esc(o.opm||"")}</textarea><small>${esc(hint)} ${ONLINE()?"Je opmerking wordt meteen opgeslagen.":"Je opmerking wordt meteen bewaard in deze browser en komt in je rapport."}</small></label>`}
 function acties(s,id,vls,open){const o=oordeel(s+":"+id), nu=niveauVan(s,id), uit=vl=>(o.niet||[]).includes(vl);
  const niet=vl=>`<button type="button" class="rk weg${uit(vl)?" aan":""}" data-zet="niet" data-vl="${esc(vl)}" aria-pressed="${uit(vl)}">${vls.length>1?esc(SP[vl]?SP[vl].titel:vl):"Hoort niet in deze verhaallijn"}</button>`;
- return`<div class="acties">${knop("s","klopt","Klopt",o," ok")}${knop("s","aanpassen","Aanpassen",o)}
+ return`<div class="acties">${knop("s","klopt","Klopt",o," ok")}${knop("s","aanpassen","Aanpassen",o)}${MET_OPM.has(s)?koppelKnop(s):""}
   <span class="rkgroep"><span>Openbaar of intern:</span>${["publiek","gemeente-intern"].map(n=>knop("niveau",n,NIV[n]+(nu===n?'<span class="nu">nu</span>':""),o)).join("")}</span>
   ${s==="tool"?`<span class="rkgroep"><span>Mag gedeeld worden:</span>${knop("deel","ja","Ja",o)}${knop("deel","nee","Nee",o)}${knop("deel","weet-niet","Weet niet",o)}</span>`:""}
   ${vls.length>1?`<span class="rkgroep"><span>Hoort niet in:</span>${vls.map(niet).join("")}</span>`:vls.map(niet).join("")}</div>
@@ -1273,6 +1287,11 @@ function rItem(stap,id,vl){const s=STAP[stap].soort, k=s+":"+id, x=bronVan(s)[id
  const tekst=s==="moment"?x.samenvatting:s==="les"?x.tekst:s==="tool"?x.wat:lvTekst(x);
  const meta=s==="les"?`Uit ${plural((x.gebeurtenissen||[]).length,"moment","momenten")}`:s==="tool"?esc((CAT[x.categorie]||{}).titel||""):s==="lv"?esc(x.doel||""):"";
  return`<article class="ri${klaar?" klaar":""}" data-rk="${esc(k)}" data-item="${esc(ssnSoort(s)+":"+id)}" data-rvls="${esc(vl)}" data-rstap="${stap}" style="--k:${v?v.kleur:"#243644"}">${kop}${rStatus(s,id)}${titel}${tekstBlok(tekst)}${meta?`<p class="rimeta">${meta}</p>`:""}${acties(s,id,[vl],false)}</article>`}
+// the link button: open the comment field if needed, put the start in once, and the cursor after "Hoort ook bij: "
+function koppel(t){const blok=t.closest("[data-rk]"), k=blok.dataset.rk;let ta=blok.querySelector("textarea[data-ropm]");
+ if(!ta){const b=blok.querySelector("[data-ropen]");if(b){const d=document.createElement("div");d.innerHTML=opmVeld(k.split(":")[0],oordeel(k),true);b.replaceWith(d.firstElementChild);ta=blok.querySelector("textarea[data-ropm]")}}
+ if(!ta)return;if(!/hoort ook bij:/i.test(ta.value))ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,"")+"\n\n":"")+KOPPEL_START;
+ const i=ta.value.search(/hoort ook bij: ?/i)+"Hoort ook bij: ".length;ta.focus();ta.setSelectionRange(i,i)}
 // a verdict changed: redraw every place that shows it, keep the focus on the same button
 function rVervers(k,t){const zelf=t&&{zet:t.dataset.zet,w:t.dataset.w,vl:t.dataset.vl,in:t.closest("#lade")?"#lade":"#main"};
  document.querySelectorAll("[data-rk]").forEach(el=>{if(el.dataset.rk!==k)return;const[s,id]=k.split(/:(.*)/s), vls=el.dataset.rvls.split(",").filter(Boolean);
@@ -1331,7 +1350,7 @@ function reviewLijst(vl,stap,p){const v=SP[vl];if(!RVL[vl]||!STAP[stap]){locatio
   <nav class="tabs" id="rtabs" aria-label="Stappen">${rTabs(vl,stap,heel)}</nav></div></section>
  <div class="wrap" style="max-width:980px"><div class="lijstbalk"><span id="rstand">${rStandTekst(vl,stap,heel)}</span><label><input type="checkbox" data-rverberg${R.verberg?" checked":""}> Verberg wat klaar is</label></div>
  <div id="rlijst">${zicht.map(id=>rItem(stap,id,vl)).join("")||`<p class="leeg">${ids.length?"Alles in deze stap is gedaan.":"Deze verhaallijn heeft geen "+STAP[stap].naam.toLowerCase()+"."}</p>`}</div>
- <div class="knoppen" style="margin-top:26px">${volg?`<a class="knop" href="#/review/${vl}/${volg}${st}">Naar stap ${i+2}: ${STAP[volg].naam} <span class="pijl">→</span></a>`:`<a class="knop" href="#/review">Terug naar je taken <span class="pijl">→</span></a>`}<button type="button" class="knop licht" data-rrapport>Maak je rapport</button></div></div>`}
+ <div class="knoppen" style="margin-top:26px">${volg?`<a class="knop" href="#/review/${vl}/${volg}${st}">Naar stap ${i+2}: ${STAP[volg].naam} <span class="pijl">→</span></a>`:`<a class="knop" href="#/review">Terug naar je taken <span class="pijl">→</span></a>`}${ONLINE()?"":'<button type="button" class="knop licht" data-rrapport>Maak je rapport</button>'}</div></div>`}
 
 /* ---------- the report: the same form as before, now with the learning questions ---------- */
 let rRapTekst="";
@@ -1364,17 +1383,29 @@ function maakRevRapport(){const ik=ikW(), d=new Date().toLocaleDateString("nl-NL
 // who reads and how long: website/online/site/privacy.html, the knowledge base's own privacy page (until 30 April 2027)
 const ONLINE=()=>!!(window.SSN&&typeof SSN.post==="function"&&typeof SSN.sessie==="function");
 const PRIVACY_TEKST="Je opmerkingen lezen wij, Regen Studio, dat de kennisbank voor de gemeente Den Haag beheert.";
-const PRIVACY_ONLINE="Je opmerkingen worden opgeslagen zodra je ze plaatst, met de naam en rol van je account. Wie is ingelogd, ziet per datapunt wie het reviewde. Je e-mailadres gebruiken we alleen om je te laten inloggen. We slaan geen IP-adres op en bewaren opmerkingen en accounts tot en met 30 april 2027; daarna wissen we ze.";
+const PRIVACY_ONLINE="Je opmerkingen worden opgeslagen zodra je ze plaatst, met de naam en rol van je account. Wie is ingelogd, ziet per datapunt wie het reviewde. Wat we met jouw opmerking deden, lees je terug bij Je vorige review is verwerkt; die zin ziet alleen jij. Je e-mailadres gebruiken we alleen om je te laten inloggen. We slaan geen IP-adres op en bewaren opmerkingen en accounts tot en met 30 april 2027; daarna wissen we ze.";
 function toonOpmerkingen(melding){const n=nOpm(), m=Object.keys(R.o).filter(k=>iets(R.o[k])).length, a=SSN.account||{};lvTerug=document.activeElement;
  $("#lade").innerHTML=`<div class="lade pop" data-sluit><div class="vak verstuurvak" role="dialog" aria-modal="true" aria-labelledby="vskop"><div><button class="sluit" data-sluit aria-label="Sluiten">×</button>
  <h2 id="vskop" style="font-size:30px;margin:6px 0 8px">Je opmerkingen</h2>
- <p>${plural(n,"opmerking","opmerkingen")}${m>n?` en ${plural(m-n,"ander oordeel","andere oordelen")}`:""}, opgeslagen onder ${esc(a.naam||"je account")}${a.rol?` (${esc(a.rol)})`:""}. Versturen hoeft niet: elke wijziging staat meteen in de kennisbank. Elke week verwerken we de nieuwe opmerkingen; daarna staat bij het datapunt dat jij het nakeek. <button type="button" class="meer" data-rrapport>Bekijk je rapport</button></p>
+ <p>${plural(n,"opmerking","opmerkingen")}${m>n?` en ${plural(m-n,"ander oordeel","andere oordelen")}`:""}, opgeslagen onder ${esc(a.naam||"je account")}${a.rol?` (${esc(a.rol)})`:""}. Versturen hoeft niet: elke wijziging staat meteen in de kennisbank. We verwerken de opmerkingen in rondes; daarna staat bij het datapunt dat het door een mens gereviewd is, en lees je hier terug wat we met jouw opmerking deden.${(SSN.mijnVerwerkt||[]).length?` <button type="button" class="meer" data-rverwerkt>Je vorige review is verwerkt (${SSN.mijnVerwerkt.length})</button>`:""}</p>
  ${R.versie&&SSN.nieuwste>R.versie?`<p class="melding">Je review loopt op versie ${R.versie}; er is inmiddels versie ${SSN.nieuwste}. Wat sindsdien veranderde, komt terug op de lijst om opnieuw te reviewen.</p>`:""}
  ${window.SSN_VERSIE_WEG?`<p class="melding">De versie waarop je review begon, is niet meer beschikbaar. Je review loopt door op versie ${SSN.versie}.</p>`:""}
  ${rSamenvatting()}
  <p class="privacy">${esc(PRIVACY_ONLINE)}${window.SSN_CONFIG&&SSN_CONFIG.privacy?` Meer in de <a href="${esc(SSN_CONFIG.privacy)}" target="_blank" rel="noopener noreferrer">privacyverklaring</a>.`:""}</p>
  <p class="melding" role="alert">${esc(melding||syncFoutTekst())}</p>
  <div class="knoppen"><button type="button" class="knop" data-rdicht>Verder reviewen</button>${SYNC_FOUT.size?'<button type="button" class="knop licht" data-rsyncopnieuw>Opnieuw opslaan</button>':""}${m?'<button type="button" class="meer" data-rweggooi>Alles weghalen</button>':""}</div></div></div></div>`;
+ $("#lade .sluit").focus({preventScroll:true})}
+// "Je vorige review is verwerkt" (memo 2026-12-04_1635_mac): every own comment the round processed, newest first, with the
+// note of what was done. Only the account's own comments come from kb-inhoud (mijn_verwerkt); nobody sees another's notes.
+function toonVerwerkt(){const xs=SSN.mijnVerwerkt||[];lvTerug=document.activeElement;
+ const sk=x=>(x.soort==="leervraag"?"lv":x.soort==="leeragenda"?"la":x.soort)+":"+x.item_id;
+ const dag=d=>d?new Date(d).toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}):"";
+ $("#lade").innerHTML=`<div class="lade pop" data-sluit><div class="vak verstuurvak" role="dialog" aria-modal="true" aria-labelledby="vwkop"><div><button class="sluit" data-sluit aria-label="Sluiten">×</button>
+ <h2 id="vwkop" style="font-size:30px;margin:6px 0 8px">Je vorige review is verwerkt</h2>
+ <p>${xs.length?`${plural(xs.length,"opmerking","opmerkingen")} van jou ${xs.length===1?"is":"zijn"} verwerkt. Bij elke staat wat we ermee deden. Wil je nog iets zeggen, zet dan een nieuwe opmerking bij het onderdeel.`:"Er is nog geen opmerking van jou verwerkt."}</p>
+ <div class="rsam">${xs.map(x=>`<div class="rsamrij verwerkt"><div class="rsamkop"><b>${esc(naamVan(sk(x)))}</b>${x.oordeel?`<span class="badge">${esc(x.oordeel)}</span>`:""}${x.vlag_versie?`<span class="badge intern">verwerkt in versie ${x.vlag_versie}</span>`:""}</div>
+  ${x.tekst?`<p class="rsamjij"><small>Jij schreef</small> ${esc(x.tekst)}</p>`:""}<p class="rsamnotitie"><small>Wat we deden${x.verwerkt_op?`, ${esc(dag(x.verwerkt_op))}`:""}</small> ${esc(x.verwerking||"Verwerkt.")}</p></div>`).join("")}</div>
+ <div class="knoppen"><button type="button" class="knop" data-rdicht>Verder reviewen</button></div></div></div></div>`;
  $("#lade .sluit").focus({preventScroll:true})}
 function toonVersturen(melding){if(ONLINE()){toonOpmerkingen(melding);return}const n=nOpm(), m=Object.keys(R.o).filter(k=>iets(R.o[k])).length, ik=ikW();lvTerug=document.activeElement;
  $("#lade").innerHTML=`<div class="lade pop" data-sluit><div class="vak verstuurvak" role="dialog" aria-modal="true" aria-labelledby="vskop"><div><button class="sluit" data-sluit aria-label="Sluiten">×</button>
@@ -1408,8 +1439,8 @@ function syncStand(){const t=$("#rsync");if(t){t.textContent=syncTekst();t.class
 const syncFoutTekst=()=>!SYNC_FOUT.size?"":syncLaatste===401?"Je sessie is verlopen. Ververs de pagina en log opnieuw in; wat je typte, staat nog in deze browser.":syncLaatste===429?"Je hebt het maximum aantal opmerkingen bereikt.":"Niet alles is opgeslagen. Probeer het opnieuw.";
 function verstuur(){leesVersturen();maakRevRapport();const ik=ikW();bewaarBestand(`slim-strandnet-review-${ik?ik.id:"zonder-rol"}-${new Date().toLocaleDateString("sv-SE")}.txt`,rRapTekst);
  const p=$(".rapvak>div>p");if(p)p.insertAdjacentHTML("afterend",`<p class="nogniks" role="status">Je rapport is bewaard als bestand. Stuur het aan Regen Studio; er ging niets automatisch naar ons.</p>`)}
-document.addEventListener("click",ev=>{if(!RV)return;const t=ev.target.closest("[data-rverstuur],[data-rvok],[data-rweg],[data-rweggooi],[data-rmens],[data-rmijn],[data-ruit],[data-rdicht],[data-rsyncopnieuw],[data-ververs]");if(!t)return;
- if(t.hasAttribute("data-rverstuur"))toonVersturen();else if(t.hasAttribute("data-rvok"))verstuur();
+document.addEventListener("click",ev=>{if(!RV)return;const t=ev.target.closest("[data-rverstuur],[data-rverwerkt],[data-rvok],[data-rweg],[data-rweggooi],[data-rmens],[data-rmijn],[data-ruit],[data-rdicht],[data-rsyncopnieuw],[data-ververs]");if(!t)return;
+ if(t.hasAttribute("data-rverwerkt"))toonVerwerkt();else if(t.hasAttribute("data-rverstuur"))toonVersturen();else if(t.hasAttribute("data-rvok"))verstuur();
  else if(t.dataset.rweg){leesVersturen();const k=t.dataset.rweg;delete R.o[k];rBewaar();rSync(k);rVervers(k);toonVersturen()}
  else if(t.hasAttribute("data-rweggooi")){if(!confirm(ONLINE()?"Al je opmerkingen weghalen? Ze verdwijnen ook uit de kennisbank.":"Je review weggooien? Wat je aangaf en typte, gaat verloren."))return;const ks=Object.keys(R.o);R.o={};R.ervaring="";rBewaar();ks.forEach(rSync);$("#lade").innerHTML="";const y=scrollY;render();scrollTo(0,y)}
  else if(t.hasAttribute("data-rdicht"))sluitLade();
@@ -1459,31 +1490,36 @@ function reviewstand(p){setNav("");const rs=alleRapporten(), A={};rs.forEach(r=>
  <section id="rsopen" class="rsopen" aria-live="polite"></section>
  ${rOnline()}
  <section class="sectie" style="padding-top:40px"><div class="skop"><div><div class="lijn"></div><h2>Per rol en team</h2><p>Wat elke rol of elk team in zijn eigen verhaallijnen al gereviewd heeft, volgens zijn rapporten.</p></div></div><div class="rsrollen">${rollen}</div></section>
- <section class="sectie" style="padding-top:20px"><div class="skop"><div><div class="lijn"></div><h2>Rapporten inlezen</h2><p>Zet ontvangen rapporten (het .txt-bestand zoals gedownload) hier neer; ze blijven in deze browser. Voor een vaste telling gaan ze in review/rapporten/ en bouw je de kennisbank opnieuw.</p></div></div>
- <div class="knoppen"><label class="knop licht rsin">${lijn("download")} Kies rapporten<input type="file" accept=".txt,.json" multiple data-rimport hidden></label>${rapportenIn().length?`<button type="button" class="knop licht" data-rwis>Vergeet ${plural(rapportenIn().length,"ingelezen rapport","ingelezen rapporten")}</button>`:""}</div><p class="rsmelding" id="rsmelding" role="status"></p></section></div>`;
+ ${ONLINE()?"</div>":`<section class="sectie" style="padding-top:20px"><div class="skop"><div><div class="lijn"></div><h2>Rapporten inlezen</h2><p>Zet ontvangen rapporten (het .txt-bestand zoals gedownload) hier neer; ze blijven in deze browser. Voor een vaste telling gaan ze in review/rapporten/ en bouw je de kennisbank opnieuw.</p></div></div>
+ <div class="knoppen"><label class="knop licht rsin">${lijn("download")} Kies rapporten<input type="file" accept=".txt,.json" multiple data-rimport hidden></label>${rapportenIn().length?`<button type="button" class="knop licht" data-rwis>Vergeet ${plural(rapportenIn().length,"ingelezen rapport","ingelezen rapporten")}</button>`:""}</div><p class="rsmelding" id="rsmelding" role="status"></p></section></div>`}`;
  const c=p&&p.get("cel");if(c)toonOpen(c,A);if(ONLINE()&&!BH.data&&!BH.bezig)bhLaad()}
 function rOnline(){if(!ONLINE())return"";
- const tegel=([s,naam])=>{const ids=Object.keys(bronVan(s)), t={n:ids.length,mens:0,opnieuw:0,geen:0,claude:0}, pg=n=>t.n?Math.round(100*n/t.n):0;
-  ids.forEach(id=>{const x=SSN.status(ssnSoort(s),id);t[x.stand]++;if(x.claude)t.claude++});
+ const tegel=([s,naam])=>{const ids=Object.keys(bhBron(s)), t={n:ids.length,mens:0,opnieuw:0,geen:0,claude:0}, pg=n=>t.n?Math.round(100*n/t.n):0;
+  ids.forEach(id=>{const x=bhStatus(s,id);t[x.stand]++;if(x.claude)t.claude++});
+  if(!t.n)return`<div class="rsrol"><b>${naam}</b><small>geen in deze versie</small></div>`;
   return`<div class="rsrol"><b>${naam}</b><small>${t.mens} van ${t.n} met een menselijke review</small><span class="rsbar"><i style="width:${pg(t.mens)}%"></i></span><span class="num">${t.opnieuw} opnieuw te reviewen · ${t.geen} zonder · Claude controleerde er ${t.claude}</span></div>`};
  return`<section class="sectie" style="padding-top:40px"><div class="skop"><div><div class="lijn"></div><h2>Menselijke reviews online</h2><p>Versie ${SSN.versie}${SSN.nieuwste>SSN.versie?`; versie ${SSN.nieuwste} staat klaar`:""}. Een onderdeel telt als gereviewd als een mens het na de laatste wijziging bekeek. Is het daarna veranderd, dan staat het als opnieuw te reviewen. Controles door Claude tellen apart en niet mee.</p></div></div>
- <div class="rsrollen">${[["moment","Momenten"],["les","Lessen"],["tool","Tools"],["lv","Onderzoeksvragen"]].map(tegel).join("")}</div></section>`}
+ <div class="rsrollen">${BH_SOORT.map(tegel).join("")}</div></section>`}
 /* ---------- the admin page (memo 2026-12-02_1431_mac M4, with Yvo's change of 2 December 15:06): for every logged-in account ----------
    Three figures, each as a count and a percentage: of all data points online how many are reviewed, how many are yours, and how
    many of yours are reviewed. Yours: your moments (SSN.mijn), and the lessons, tools and learning questions that rest on one of them.
    Per data point who reviewed it (names come with the content, kb-inhoud). Only an account with beheerder sets publiceerbaar or
    intern; kb-beheer checks that again. */
 const BH={data:null,fout:"",bezig:false};
-const BH_SOORT=[["moment","Momenten"],["les","Lessen"],["tool","Tools"],["lv","Leervragen"],["la","Leeragenda"]];
-const bhBron=s=>s==="la"?LA:bronVan(s);
+const BH_SOORT=[["moment","Momenten"],["les","Lessen"],["tool","Tools"],["lv","Leervragen"],["la","Leeragenda"],["sjabloon","Sjablonen"],["antwoord","Antwoorden"],["verhaallijn","Verhaallijnen"],["whitepaper","Whitepapers"]];
+const WP=Object.fromEntries((KB.whitepapers||[]).map(w=>[w.id,w]));
+const bhBron=s=>s==="la"?LA:s==="sjabloon"?Object.fromEntries(Object.entries(TOOL).filter(([,x])=>x.pagina)):s==="antwoord"?LV:s==="verhaallijn"?Object.fromEntries(ORDE.map(v=>[v,SP[v]])):s==="whitepaper"?WP:bronVan(s);
+// a white paper takes comments per passage (<id>.<n>): it counts as reviewed when a passage is
+const bhStatus=(s,id)=>s!=="whitepaper"?SSN.status(ssnSoort(s),id):(()=>{const w=SSN.alleReviews().filter(r=>r.soort==="whitepaper"&&r.id.split(".")[0]===id);
+ return{stand:w.length?"mens":"geen",wie:[...new Set(w.map(r=>r.wie).filter(Boolean))],claude:false}})();
 const STANDEN=[["open","open"],["publiceerbaar","publiceerbaar"],["intern","intern"]];
 function bhLaad(){BH.bezig=true;SSN.post("kb-beheer",{actie:"overzicht"}).then(r=>{BH.bezig=false;
  if(r.status===200&&r.j&&r.j.standen){BH.data={standen:r.j.standen,beheerder:!!r.j.beheerder};BH.fout=""}
  else BH.fout=r.status===401?"Je sessie is verlopen. Ververs de pagina en log opnieuw in.":"De stand per datapunt is nu niet bereikbaar.";bhToon()})}
 function bhToon(){const t=$("#rsbeheer");if(!t)return;const o=[...t.querySelectorAll("details")].map(d=>d.open);t.innerHTML=rBeheer();t.querySelectorAll("details").forEach((d,i)=>d.open=!!o[i])}
-const mijnVan=(s,x,id)=>s==="moment"?SSN.mijn(id):((s==="les"?x.gebeurtenissen:x.momenten)||[]).some(m=>SSN.mijn(m));
+const mijnVan=(s,x,id)=>s==="moment"?SSN.mijn(id):s==="verhaallijn"||s==="whitepaper"?false:((s==="les"?x.gebeurtenissen:x.momenten)||[]).some(m=>SSN.mijn(m));
 function rBeheer(){const a=SSN.account||{}, adm=!!(BH.data&&BH.data.beheerder), pc=(n,t)=>t?Math.round(100*n/t)+"%":"–";
- const soorten=BH_SOORT.map(([s,naam])=>{const bron=bhBron(s), rijen=Object.keys(bron).map(id=>{const k=ssnSoort(s)+":"+id, st=SSN.status(ssnSoort(s),id);
+ const soorten=BH_SOORT.map(([s,naam])=>{const bron=bhBron(s), rijen=Object.keys(bron).map(id=>{const k=ssnSoort(s)+":"+id, st=bhStatus(s,id);
    return{s,id,k,rev:st.stand==="mens",mijn:mijnVan(s,bron[id],id),wie:st.wie,stand:(BH.data&&BH.data.standen[k])||"open"}});
   return{naam,rijen,t:rijen.length,rev:rijen.filter(x=>x.rev).length,mijn:rijen.filter(x=>x.mijn).length,mijnrev:rijen.filter(x=>x.mijn&&x.rev).length}});
  const T=soorten.reduce((t,x)=>({t:t.t+x.t,rev:t.rev+x.rev,mijn:t.mijn+x.mijn,mijnrev:t.mijnrev+x.mijnrev}),{t:0,rev:0,mijn:0,mijnrev:0});
@@ -1491,9 +1527,13 @@ function rBeheer(){const a=SSN.account||{}, adm=!!(BH.data&&BH.data.beheerder), 
  const cijfers=`<dl class="bhcijfers"><div><dt>Gereviewd</dt><dd><span class="num">${T.rev} van ${T.t}</span> datapunten, ${pc(T.rev,T.t)}</dd></div><div><dt>Van jou</dt><dd><span class="num">${T.mijn} van ${T.t}</span> datapunten, ${pc(T.mijn,T.t)}</dd></div><div><dt>Van jou gereviewd</dt><dd><span class="num">${T.mijnrev} van ${T.mijn}</span>, ${pc(T.mijnrev,T.mijn)}</dd></div></dl>`;
  const sam=`<div class="rsscroll"><table class="rsmatrix"><thead><tr><th scope="col">Soort</th><th scope="col">Datapunten</th><th scope="col">Gereviewd</th><th scope="col">Van jou</th><th scope="col">Van jou gereviewd</th></tr></thead><tbody>${soorten.filter(x=>x.t).map(x=>`<tr><th scope="row">${x.naam}</th><td class="num">${x.t}</td><td class="num">${x.rev} <small>(${pc(x.rev,x.t)})</small></td><td class="num">${x.mijn} <small>(${pc(x.mijn,x.t)})</small></td><td class="num">${x.mijnrev} <small>(${pc(x.mijnrev,x.mijn)})</small></td></tr>`).join("")}</tbody></table></div>`;
  const standCel=y=>adm?`<select data-rbstand="${esc(y.k)}" aria-label="Stand van ${esc(naamVan(y.s+":"+y.id))}">${STANDEN.map(([v,l])=>`<option value="${v}"${y.stand===v?" selected":""}>${l}</option>`).join("")}</select>`:esc(y.stand);
- const lijst=x=>`<details><summary>${x.naam}: per datapunt, wie het reviewde</summary><div class="rsscroll"><table class="rsmatrix"><thead><tr><th scope="col">Datapunt</th><th scope="col">Van jou</th><th scope="col">Gereviewd door</th><th scope="col">Stand</th></tr></thead><tbody>${[...x.rijen].sort((p,q)=>(q.mijn-p.mijn)||(q.wie.length-p.wie.length)).map(y=>`<tr><th scope="row">${esc(naamVan(y.s+":"+y.id))}</th><td>${y.mijn?"ja":""}</td><td>${y.wie.length?y.wie.map(esc).join("<br>"):"<small>nog niemand</small>"}</td><td>${standCel(y)}</td></tr>`).join("")}</tbody></table></div></details>`;
+ const bij=!!(SSN.account&&SSN.account.beheerder)&&typeof SSN.bijdragers==="function";
+ // every contributor over every round, per data point: for the beheerder only, in the background of the admin page
+ const bijCel=y=>{const b=y.s==="whitepaper"?[]:SSN.bijdragers(ssnSoort(y.s),y.id);return b.length?b.map(x=>`${esc(x.wie)} <small class="num">${esc(x.versies.map(v=>"v"+v).join(", "))}</small>`).join("<br>"):"<small>nog niemand</small>"};
+ const lijst=x=>`<details><summary>${x.naam}: per datapunt, wie het reviewde</summary><div class="rsscroll"><table class="rsmatrix"><thead><tr><th scope="col">Datapunt</th><th scope="col">Van jou</th><th scope="col">Gereviewd door</th>${bij?'<th scope="col">Bijgedragen, alle rondes</th>':""}<th scope="col">Stand</th></tr></thead><tbody>${[...x.rijen].sort((p,q)=>(q.mijn-p.mijn)||(q.wie.length-p.wie.length)).map(y=>`<tr><th scope="row">${esc(naamVan(y.s+":"+y.id))}</th><td>${y.mijn?"ja":""}</td><td>${y.wie.length?y.wie.map(esc).join("<br>"):"<small>nog niemand</small>"}</td>${bij?`<td>${bijCel(y)}</td>`:""}<td>${standCel(y)}</td></tr>`).join("")}</tbody></table></div></details>`;
  const noot=`<p class="rsmelding">${adm?"Als beheerder zet jij per datapunt of het publiceerbaar of intern is; zonder keuze staat het op open.":"De stand publiceerbaar of intern zet de beheerder."}</p>`;
- return kop+cijfers+sam+noot+soorten.filter(x=>x.t).map(lijst).join("")+`<p class="rsmelding" role="status">${esc(BH.fout)}</p>`}
+ const vw=(SSN.mijnVerwerkt||[]).length, verwerkt=`<p class="rsmelding"><button type="button" class="knop licht" data-rverwerkt>Je vorige review is verwerkt (${vw})</button></p>`;
+ return kop+cijfers+verwerkt+sam+noot+soorten.filter(x=>x.t).map(lijst).join("")+`<p class="rsmelding" role="status">${esc(BH.fout)}</p>`}
 document.addEventListener("change",ev=>{const t=ev.target;if(!t.matches||!t.matches("[data-rbstand]")||!BH.data)return;const k=t.dataset.rbstand, v=t.value;
  t.disabled=true;SSN.post("kb-beheer",{actie:"stand",item:k,stand:v}).then(r=>{t.disabled=false;
   if(r.status===200){BH.data.standen[k]=v;BH.fout="Opgeslagen.";bhToon()}
@@ -1512,7 +1552,8 @@ async function rImport(files){const oud=rapportenIn();let n=0, fout=[];
  reviewstand(parse().p);const m=$("#rsmelding");if(m)m.textContent=`${plural(n,"rapport","rapporten")} ingelezen.${fout.length?" Niet gelezen: "+fout.join(", ")+".":""}`}
 
 /* ---------- events of the review mode ---------- */
-document.addEventListener("click",ev=>{if(!RV)return;const t=ev.target.closest("[data-zet],[data-rmeer],[data-rrapport],[data-rrapdl],[data-rkopieer],[data-rcel],[data-rwis],[data-rfilterwis],[data-rfilterklaar],[data-ropen]");if(!t)return;
+document.addEventListener("click",ev=>{if(!RV)return;const t=ev.target.closest("[data-zet],[data-rmeer],[data-rrapport],[data-rrapdl],[data-rkopieer],[data-rcel],[data-rwis],[data-rfilterwis],[data-rfilterklaar],[data-ropen],[data-rkoppel]");if(!t)return;
+ if(t.hasAttribute("data-rkoppel")){koppel(t);return}
  if(t.hasAttribute("data-rfilterwis")){R.filter=null;fOpen=false;nieuwFilter();$("#revbalk select").focus();return}
  if(t.hasAttribute("data-rfilterklaar")){fOpen=false;zetRevBalk();$("#revbalk select").focus();return}
  if(t.hasAttribute("data-ropen")){const d=document.createElement("div"), k=t.closest("[data-rk]").dataset.rk;d.innerHTML=opmVeld(k.split(":")[0],oordeel(k),true);t.replaceWith(d.firstElementChild);const ta=document.querySelector(`[data-rk="${CSS.escape(k)}"] textarea[data-ropm]`);if(ta)ta.focus();return}
