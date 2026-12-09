@@ -8,8 +8,9 @@
  * risco) e grava cada uma na tabela gestao_acoes do Supabase, que só pessoas da lista de membros leem e
  * escrevem (RLS). Toda a equipe vê o que cada pessoa fez, com o nome dela e a hora do servidor.
  * O que a pessoa digita entra na tela sempre como texto (textContent), nunca como HTML.
- * Desfazer (09/12/2026): a última mudança de situação de um vencimento, quando é da própria pessoa, sai da
- * tabela com um clique (a RLS só deixa apagar as próprias linhas). Os filtros GET da plataforma (Caixa,
+ * Desfazer (09/12/2026): a última mudança de situação de um vencimento, quando é da própria pessoa, deixa de
+ * valer com um clique. A linha dela fica na tabela e ganha outra, com `desfaz`, para que a equipe veja no painel
+ * quem desfez o quê e quando (como o histórico da plataforma). Os filtros GET da plataforma (Caixa,
  * Aguardando evento, escolha do contrato em Registrar evento) funcionam aqui no navegador.
  */
 (function () {
@@ -20,6 +21,7 @@
   var pagina = 'index.html';
   var vez = 0;
   var ultimas = {}; // a última ação de situação de cada vencimento, na ordem do servidor
+  var desfeitas = {}; // id de uma ação desfeita -> a ação que a desfez
   var depoisDeCarregar = null; // o que fazer quando as ações da tela redesenhada forem aplicadas
   var api = function () { return window.GestaoEquipe; };
 
@@ -63,7 +65,17 @@
         if (!r.ok) throw new Error('ler ' + r.status);
         return r.json();
       })
-      .then(function (linhas) { acoes = linhas.reverse().map(daLinha); });
+      .then(function (linhas) {
+        acoes = linhas.reverse().map(daLinha);
+        // Só vale o desfazer de quem fez a ação: qualquer membro grava uma linha, mas não desfaz a de outra pessoa.
+        var porId = {};
+        acoes.forEach(function (a) { porId[a.id] = a; });
+        desfeitas = {};
+        acoes.forEach(function (a) {
+          var alvo = a.desfaz && porId[a.desfaz];
+          if (alvo && alvo.criadoPor === a.criadoPor && !desfeitas[alvo.id]) desfeitas[alvo.id] = a;
+        });
+      });
   }
 
   function novaAcao(acao) {
@@ -410,6 +422,13 @@
   function aplicar(a) {
     autorAtual = a.autor;
     try {
+      if (a.desfaz) return; // a linha que desfaz não muda a tela: a desfeita apenas deixa de valer
+      var por = desfeitas[a.id];
+      if (por) {
+        historicoNaTela(a, (a.tipo === 'aviso' ? 'Descumprida' : ROTULO_SITUACAO[a.para] || 'Situação alterada') + ' (desfeita)',
+          'Desfeita por ' + por.autor + ' em ' + por.quando + '.');
+        return;
+      }
       (APLICAR[a.tipo] || function () {})(a);
     } catch (e) {
       /* uma ação antiga que não encaixa nesta tela não pode quebrar a página */
@@ -829,22 +848,33 @@
     lugar.appendChild(p);
   }
 
-  // Apaga a linha da ação (só a própria: a RLS e o filtro criado_por) e redesenha a tela, que lê as ações de
-  // novo. Com return=representation, zero linhas apagadas quer dizer que a ação já não existia.
+  // Grava uma linha que desfaz a ação (a desfeita fica na tabela, para o painel da equipe) e redesenha a tela, que
+  // lê as ações de novo. Antes, confere na tabela que a ação ainda existe e que outra aba não a desfez.
   function desfazer(a, botao) {
     var eu = api().membro();
     if (botao.disabled || !eu) return;
     botao.disabled = true;
-    api().chamar('/rest/v1/gestao_acoes?id=eq.' + encodeURIComponent(a.id) + '&criado_por=eq.' + encodeURIComponent(eu.id), {
-      method: 'DELETE', headers: { Prefer: 'return=representation' }
-    }).then(function (r) {
-      if (!r.ok) throw new Error('desfazer ' + r.status);
+    var id = a.ocorrencia;
+    api().chamar('/rest/v1/gestao_acoes?select=id,dados&or=' +
+      encodeURIComponent('(id.eq.' + a.id + ',dados->>desfaz.eq.' + a.id + ')')
+    ).then(function (r) {
+      if (!r.ok) throw new Error('conferir ' + r.status);
       return r.json();
     }).then(function (linhas) {
-      var id = a.ocorrencia;
-      depoisDeCarregar = linhas.length
-        ? function () { focarLinha(id); anunciar('Desfeito: ' + (a.resumo || 'a mudança') + '.'); }
-        : function () { alertaNaLinha(id, 'Não foi possível desfazer: a ação já não existe.'); };
+      var existe = linhas.some(function (l) { return l.id === a.id; });
+      if (!existe || linhas.length > 1) {
+        depoisDeCarregar = function () {
+          alertaNaLinha(id, existe ? 'Esta mudança já foi desfeita.' : 'Não foi possível desfazer: a ação já não existe.');
+        };
+        return null;
+      }
+      return novaAcao({
+        tipo: a.tipo, desfaz: a.id, ocorrencia: id, ocorrenciaTitulo: a.ocorrenciaTitulo,
+        resumo: 'Desfez: ' + (a.resumo || 'a mudança')
+      }).then(function () {
+        depoisDeCarregar = function () { focarLinha(id); anunciar('Desfeito: ' + (a.resumo || 'a mudança') + '.'); };
+      });
+    }).then(function () {
       api().redesenhar();
     }).catch(function (e) {
       botao.disabled = false;
@@ -1251,7 +1281,12 @@
     todas.slice().reverse().forEach(function (a) {
       var li = el('li', 'demo-painel__item');
       li.appendChild(el('span', 'demo-painel__quando', a.quando));
-      li.appendChild(el('span', 'demo-painel__resumo', a.autor + ': ' + (a.resumo || a.tipo)));
+      var resumo = el('span', 'demo-painel__resumo', a.autor + ': ' + (a.resumo || a.tipo));
+      if (desfeitas[a.id]) {
+        resumo.classList.add('demo-desfeita');
+        resumo.textContent += ' (desfeita por ' + desfeitas[a.id].autor + ')';
+      }
+      li.appendChild(resumo);
       if (/^[a-z0-9-]+\.html$/.test(a.pagina || '')) {
         var link = el('a', 'demo-painel__onde', a.titulo || a.pagina);
         link.href = '?p=' + a.pagina;
@@ -1296,9 +1331,7 @@
       '.demo-geral{margin:1rem 0}',
       '.demo-desfazer{margin-left:.5rem}',
       '.demo-nota-faixa{margin:.25rem 0 .5rem;color:#4a574f;font-size:.85rem}',
-      /* A lista de Aguardando evento rola na própria caixa, embaixo da busca, num computador; no celular rola a
-         página, sem prender o dedo. A mesma regra vai para o gestao.css da plataforma (área B). */
-      '@media (min-width:48rem){#lista-aguardando .aguardando{max-height:calc(100vh - 16rem);overflow-y:auto;overscroll-behavior:contain}}',
+      '.demo-desfeita{color:#4a574f}',
       /* No celular o botão flutuante cobria botões dos formulários; "Ações da equipe" fica na faixa presa do alto. */
       '@media (max-width:560px){.demo-painel__item{grid-template-columns:1fr}.demo-painel__onde{grid-column:1}.demo-flutuante{display:none}}'
     ].join('\n');
@@ -1315,6 +1348,7 @@
     pagina = nome;
     acoes = [];
     ultimas = {};
+    desfeitas = {};
     if (!document.getElementById('gestao-acoes-estilos')) estilos();
     montarFaixaEPainel();
     ligarFormularios();

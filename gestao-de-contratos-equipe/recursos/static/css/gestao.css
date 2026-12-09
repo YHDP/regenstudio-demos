@@ -1461,6 +1461,14 @@ button.botao {
   align-items: start;
 }
 
+/* Feedback da equipe, 09/12/2026: com as colunas Contrato e Responsável, a Agenda da Caixa leva a
+ * largura toda, para que o título não volte aos 106 px do J2 a 1280 px. A verificar e as seções extras
+ * descem para depois de Sem prazo calculável, na ordem do DOM (a ordem do teclado). Tirar a classe do
+ * modelo volta às duas colunas. */
+.agenda__grade--larga {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .agenda__coluna,
 .agenda__lateral {
   display: flex;
@@ -1653,13 +1661,31 @@ button.botao {
 .ocorrencias--agenda .col-estado { width: 7.5rem; }
 .ocorrencias--agenda .col-acoes { width: 14rem; }  /* "Marcar entregue" + "Mais" inteiros */
 
-/* A Agenda da Caixa de Entrada (J2): quatro colunas. O nome do dever leva a largura que sobra
- * e quebra em até duas linhas; o contrato vai na segunda linha, depois do selo; quem cumpre
- * vai embaixo da situação. Com seis colunas o nome tinha 106 px num notebook de 1280 px e
- * cabiam 16 dos 88 caracteres. O texto inteiro continua no DOM (leitor de tela) e no `title`. */
+/* A Agenda da Caixa de Entrada, seis colunas desde o feedback da equipe de 09/12/2026: Vence em,
+ * Contrato, a obrigação, Responsável, Situação e Próximo passo. O J2 tinha tirado contrato e parte
+ * porque, dentro da grade de duas colunas, o nome tinha 106 px a 1280 px; agora a Agenda leva a largura
+ * toda (`.agenda__grade--larga`) e o título tem uns 670 px a 1440 e 525 px a 1280. O título (o texto
+ * do vencimento) quebra em até duas linhas, três abaixo de 90rem; o texto inteiro continua no DOM
+ * (leitor de tela) e no `title`. O contrato quebra e nunca corta: dois nomes reais só diferem no fim. */
 .ocorrencias--caixa .col-data { width: 6.5rem; }
-.ocorrencias--caixa .col-estado { width: 8.5rem; }  /* "As duas partes" inteiro */
-.ocorrencias--caixa .col-acoes { width: 13.5rem; }  /* "Marcar entregue" + "Mais" inteiros */
+.ocorrencias--caixa .col-contrato { width: 8.5rem; }
+.ocorrencias--caixa .col-parte { width: 7.25rem; }  /* "Não definida" inteiro */
+.ocorrencias--caixa .col-estado { width: 8.5rem; }
+.ocorrencias--caixa .col-acoes { width: 13.5rem; }  /* "Marcar entregue" + "Situação" inteiros */
+
+.ocorrencias--caixa .ocorrencia__contrato-celula {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ocorrencias--caixa .ocorrencia__parte .chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
 
 /* "Situação" (02/12/2026) é mais largo que o "Mais" que substituiu: quando não cabe ao lado do passo,
  * desce para baixo dele, em vez de alargar a coluna e cortar o nome da obrigação a 1280 px. */
@@ -1673,6 +1699,20 @@ button.botao {
   overflow: hidden;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+@media (max-width: 89.99rem) {
+  .ocorrencias--caixa .ocorrencia__nome {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+}
+
+/* Os marcos juntados numa data, no popover de Situação. */
+.situacao-escolha__partes {
+  margin: 0 0 0.5rem;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
 }
 
 .ocorrencias--caixa .ocorrencia__situacao .chip {
@@ -11496,41 +11536,37 @@ button.chip--marcador:focus-visible {
   stroke: var(--estado-dispensada-fg);
 }
 
-/* A faixa, uma grade só de cinco colunas (ADR S3, decisão 3): a cabeça (o título e "Em tabela") ·
-   nome · ponta de antes · desenho · ponta de depois. Cada fileira (o eixo e cada raia) herda as
-   quatro últimas por `subgrid`, então o x de Hoje é o mesmo em todas. 24 px por raia e nenhum vão
-   entre elas; o eixo só tem os rótulos, 14 px. A cabeça fica AO LADO das fileiras, nunca acima: o
-   botão tem 24 px de alvo, e numa fileira própria acima dos nomes ele custava 10 px a mais que o eixo.
-   Desde a auditoria de 02/12/2026 a faixa fica embaixo da Agenda, com os vãos de sempre. */
+/* A linha do tempo, uma grade só de quatro colunas (ADR S3, decisão 3, revista em 09/12/2026): nome ·
+   ponta de antes · desenho · ponta de depois. A cabeça é a primeira fileira, na largura toda; o eixo e
+   cada raia herdam as quatro colunas por `subgrid`, então o x de Hoje é o mesmo em todas. 24 px por
+   raia e nenhum vão entre elas. Desde a auditoria de 02/12/2026 a faixa fica embaixo da Agenda, e a
+   página rola: toda raia cabe, uma por contrato. */
 .faixa {
   flex: none;
   display: grid;
-  grid-template-columns: min-content 10rem 2rem minmax(0, 1fr) 2rem;
+  grid-template-columns: 10rem 2rem minmax(0, 1fr) 2rem;
   column-gap: 0.5rem;
   margin: 1.25rem 0 0.8rem;  /* embaixo da grade da Agenda desde a auditoria de 02/12/2026 */
 }
 
-
 .faixa__eixo,
 .faixa__raia {
-  grid-column: 2 / -1;
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
   align-items: center;
 }
 
-/* A cabeça ocupa a primeira coluna ao lado do eixo e das seis raias (`RAIAS_NA_FAIXA` + 1 fileiras):
-   o título em cima, que quebra em duas linhas para a coluna ficar na largura do botão, e o botão
-   embaixo. Com menos raias as fileiras que sobram ficam vazias, de altura zero. */
+/* A cabeça: o título com a janela, as escalas, Anterior · Hoje · Próximo e "Em tabela", numa
+   fileira que quebra quando não cabe (no telefone, em duas ou três). */
 .faixa__cabeca {
-  grid-column: 1;
-  grid-row: 1 / span 7;
-  align-self: start;
+  grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.25rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
   min-width: 0;
+  margin-bottom: 0.35rem;
 }
 
 .faixa__titulo {
@@ -11544,13 +11580,71 @@ button.chip--marcador:focus-visible {
   color: var(--cor-cabecalho-tabela-texto);
 }
 
+/* A janela à vista, ao lado do título, em letra de texto. */
+.faixa__janela {
+  margin-left: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cor-texto);
+  font-variant-numeric: tabular-nums;
+}
+
+.faixa__escalas,
+.faixa__passos {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* Escalas e navegação: pílulas como as do período em Vencem, com 24 px de alvo (WCAG 2.2, 2.5.8). */
+.faixa__escala,
+.faixa__ir {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  padding: 0 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--cor-texto-suave);
+  text-decoration: none;
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* A seta fica num `<span aria-hidden>`: o vão entre ela e a palavra é o `gap`, que o flex não come. */
+.faixa__ir {
+  gap: 0.3em;
+  color: var(--cor-primaria);
+}
+
+.faixa__escala:hover,
+.faixa__ir:hover {
+  border-color: var(--cor-destaque);
+  color: var(--cor-texto);
+}
+
+.faixa__escala[aria-current="true"] {
+  color: var(--cor-sobre-escuro);
+  background: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+
 .faixa__eixo .faixa__desenho {
   grid-column: 3;
 }
 
-/* O eixo: só os rótulos, numa fileira de 14 px (a linha de base em y 11). */
+/* O eixo: só os rótulos, em duas fileiras: os meses (linha de base em y 11) e, embaixo, "Hoje" (y 27,
+   2 px de folga entre as duas). Hoje não divide fileira com os meses, então nenhum mês perde o nome
+   por estar perto. */
 .faixa__desenho.faixa__desenho--eixo {
-  height: 0.875rem;
+  height: 1.875rem;
 }
 
 /* O desenho: sem `viewBox`, a unidade é o px de CSS e o x é porcentagem da largura (decisão 2).
@@ -11575,12 +11669,9 @@ button.chip--marcador:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.faixa__rotulo--inicio {
-  text-anchor: start;
-}
-
-.faixa__rotulo--fim {
-  text-anchor: end;
+/* A inicial do mês só aparece no telefone, num eixo de mais de seis meses (fim deste bloco). */
+.faixa__rotulo--curto {
+  display: none;
 }
 
 /* Hoje como no filme do Portfólio: tracejado, na cor de "vence em breve". */
@@ -11664,53 +11755,36 @@ button.chip--marcador:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-.faixa__mais {
-  grid-column: 1 / -1;
-  margin: 0.2rem 0 0;
-  font-size: 0.75rem;
-  color: var(--cor-cabecalho-tabela-texto);
-}
-
-/* Abaixo de 48rem o nome ocupa a fileira inteira acima da raia, e somem os rótulos de mês e a data
-   do início, que não cabem entre o fim e Hoje (decisão 3). Os traços ficam. */
+/* Abaixo de 48rem o nome ocupa a fileira inteira acima da raia (decisão 3). Os meses ficam: por
+   extenso até seis no eixo; com mais (um ano, ou o período de 180 dias) a inicial, que cabe. */
 @media (max-width: 48rem) {
   .faixa {
     grid-template-columns: 2rem minmax(0, 1fr) 2rem;
   }
 
-  .faixa__cabeca,
   .faixa__eixo,
   .faixa__raia,
-  .faixa__nome,
-  .faixa__mais {
+  .faixa__nome {
     grid-column: 1 / -1;
-  }
-
-  /* No telefone a cabeça volta a ser uma fileira acima do eixo, o título ao lado do botão. */
-  .faixa__cabeca {
-    grid-row: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .faixa__titulo {
-    white-space: nowrap;
   }
 
   .faixa__eixo .faixa__desenho {
     grid-column: 2;
   }
 
-  .faixa__rotulo--mes,
-  .faixa__rotulo--inicio {
+  .faixa__desenho--compacto .faixa__rotulo--mes {
     display: none;
+  }
+
+  .faixa__desenho--compacto .faixa__rotulo--curto {
+    display: inline;
   }
 }
 
-/* "Em tabela", ao lado do título, na fileira do eixo: abre `#faixa-tabela` (decisão 10). Uma pílula
-   como o Fechar das legendas, com 24 px de alvo (WCAG 2.2, 2.5.8). */
+/* "Em tabela", no fim da cabeça, à direita: abre `#faixa-tabela` (decisão 10). Uma pílula como o
+   Fechar das legendas, com 24 px de alvo (WCAG 2.2, 2.5.8). */
 .faixa__abrir-tabela {
+  margin-left: auto;
   flex: none;
   min-height: 1.5rem;
   padding: 0 0.55rem;
@@ -11948,5 +12022,15 @@ button.chip--marcador:focus-visible {
   .hoje-topo > .filtros-hoje,
   .filtros-hoje__seletor {
     min-width: 0;
+  }
+}
+
+/* /eventos/aguardando (feedback da equipe, 09/12/2026): de 48rem para cima a lista de grupos rola na
+   própria caixa, embaixo da busca, que fica à vista. No celular a página rola, como antes. */
+@media (min-width: 48.01rem) {
+  #lista-aguardando > .aguardando {
+    max-height: max(20rem, calc(100vh - 20rem));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
