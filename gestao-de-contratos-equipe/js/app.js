@@ -6,6 +6,8 @@
  * tela vem do armazenamento PRIVADO do Supabase com o token dela: o Storage entrega HTML como texto, então
  * esta página busca o texto, limpa e põe a tela no lugar. Os links entre telas viram "?p=<tela>.html" e
  * são abertos aqui mesmo, sem recarregar. Nada de tela fica no código do site: só este carregador.
+ * Um link pode levar parâmetros que a tela aplica no navegador (o filtro da Caixa, o evento já escolhido,
+ * a busca de eventos): só os de PARAMETROS passam, e só com valor no formato esperado.
  * O login vale enquanto a aba estiver aberta (sessionStorage): fechar a aba encerra a sessão.
  */
 (function () {
@@ -18,6 +20,14 @@
   var sessao = null;
   var membro = null;
   var vez = 0;
+  var ultima = null; // a última tela mostrada, {html, nome}: redesenhar sem buscar de novo
+  var PARAMETROS = {
+    sentido: /^(devemos|nos_devem)$/,
+    categoria: /^(contratual|evento|solicitacao)$/,
+    contrato: /^[a-z0-9][a-z0-9-]{0,79}$/,
+    evento: /^[^\u0000-\u001f]{1,200}$/,
+    q: /^[^\u0000-\u001f]{1,200}$/
+  };
 
   var $ = function (id) { return document.getElementById(id); };
 
@@ -114,6 +124,7 @@
     var token = sessao && sessao.token;
     sessao = null;
     membro = null;
+    ultima = null;
     guardar.por(null);
     if (token && !expirou) {
       fetch(C.url + '/auth/v1/logout', { method: 'POST', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + token } })
@@ -193,12 +204,32 @@
     });
   }
 
+  // Os parâmetros conhecidos de uma consulta, só os de valor válido; o resto é ignorado.
+  function parametrosLimpos(consulta) {
+    var e = new URLSearchParams(consulta || '');
+    var limpos = {};
+    Object.keys(PARAMETROS).forEach(function (k) {
+      var v = e.get(k);
+      if (v !== null && PARAMETROS[k].test(v)) limpos[k] = v;
+    });
+    return limpos;
+  }
+
+  function enderecoDe(nome, parametros, fragmento) {
+    var u = new URLSearchParams();
+    u.set('p', nome);
+    Object.keys(PARAMETROS).forEach(function (k) {
+      if (parametros && parametros[k] && PARAMETROS[k].test(parametros[k])) u.set(k, parametros[k]);
+    });
+    return '?' + u.toString() + (fragmento || '');
+  }
+
   function reescreverLinks(raiz) {
     raiz.querySelectorAll('a[href]').forEach(function (a) {
       var href = a.getAttribute('href');
-      var m = /^([a-z0-9][a-z0-9-]*\.html)(#[A-Za-z0-9_-]*)?$/.exec(href);
+      var m = /^([a-z0-9][a-z0-9-]*\.html)(\?[^#]*)?(#[A-Za-z0-9_-]*)?$/.exec(href);
       if (m && NOME_DA_TELA.test(m[1])) {
-        a.setAttribute('href', '?p=' + m[1] + (m[2] || ''));
+        a.setAttribute('href', enderecoDe(m[1], parametrosLimpos(m[2]), m[3]));
         a.removeAttribute('target');
       } else if (/^https?:/i.test(href)) {
         a.setAttribute('rel', 'noopener noreferrer');
@@ -231,7 +262,8 @@
       })
       .then(function (html) {
         if (minha !== vez) return;
-        if (html === null) { mensagemNaTela('Esta tela não faz parte da cópia.', true); return; }
+        if (html === null) { ultima = null; mensagemNaTela('Esta tela não faz parte da cópia.', true); return; }
+        ultima = { html: html, nome: nome };
         mostrarTela(html, nome, fragmento);
       })
       .catch(function (e) {
@@ -270,19 +302,38 @@
     } else window.scrollTo(0, 0);
   }
 
-  function navegar(nome, fragmento, empilhar) {
-    if (empilhar) history.pushState(null, '', '?p=' + nome + (fragmento || ''));
+  function navegar(nome, fragmento, empilhar, parametros) {
+    if (empilhar) history.pushState(null, '', enderecoDe(nome, parametros, fragmento));
     return abrir(nome, fragmento);
+  }
+
+  // A mesma tela de novo, do HTML guardado, no mesmo ponto da rolagem: depois de desfazer uma ação ou de trocar
+  // um filtro que a tela aplica no navegador. As ações são lidas de novo do servidor (GestaoAcoes.iniciar).
+  function redesenhar() {
+    if (!ultima || !sessao) return;
+    var y = window.scrollY;
+    mostrarTela(ultima.html, ultima.nome, '');
+    window.scrollTo(0, y);
+  }
+
+  // Abre `nome` com `parametros` no endereço; a mesma tela só é redesenhada.
+  function ir(nome, parametros, opcoes) {
+    if (!sessao || !NOME_DA_TELA.test(nome || '')) return;
+    var endereco = enderecoDe(nome, parametros, '');
+    if (opcoes && opcoes.substituir) history.replaceState(null, '', endereco);
+    else history.pushState(null, '', endereco);
+    if (ultima && ultima.nome === nome) redesenhar();
+    else abrir(nome, '');
   }
 
   document.addEventListener('click', function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
     var a = ev.target.closest && ev.target.closest('a[href^="?p="]');
     if (!a || !sessao) return;
-    var m = /^\?p=([a-z0-9][a-z0-9-]*\.html)(#[A-Za-z0-9_-]*)?$/.exec(a.getAttribute('href'));
+    var m = /^\?p=([a-z0-9][a-z0-9-]*\.html)(&[^#]*)?(#[A-Za-z0-9_-]*)?$/.exec(a.getAttribute('href'));
     if (!m) return;
     ev.preventDefault();
-    navegar(m[1], m[2] || '', true);
+    navegar(m[1], m[3] || '', true, parametrosLimpos(m[2]));
   });
 
   // Nenhum formulário da cópia vai a lugar nenhum; o de entrada e as ações tratam o próprio envio.
@@ -356,7 +407,14 @@
     chamar: chamar,
     membro: function () { return membro; },
     sair: function () { sair(false); },
-    inicio: function () { return '?p=' + INICIO; }
+    inicio: function () { return '?p=' + INICIO; },
+    parametro: function (k) { return parametrosLimpos(location.search)[k] || ''; },
+    ir: ir,
+    redesenhar: redesenhar,
+    // Põe no endereço os parâmetros de um filtro aplicado na tela, sem abrir de novo (recarregar o mantém).
+    marcar: function (parametros) {
+      if (ultima) history.replaceState(null, '', enderecoDe(ultima.nome, parametros, ''));
+    }
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

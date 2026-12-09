@@ -8,6 +8,9 @@
  * risco) e grava cada uma na tabela gestao_acoes do Supabase, que só pessoas da lista de membros leem e
  * escrevem (RLS). Toda a equipe vê o que cada pessoa fez, com o nome dela e a hora do servidor.
  * O que a pessoa digita entra na tela sempre como texto (textContent), nunca como HTML.
+ * Desfazer (09/12/2026): a última mudança de situação de um vencimento, quando é da própria pessoa, sai da
+ * tabela com um clique (a RLS só deixa apagar as próprias linhas). Os filtros GET da plataforma (Caixa,
+ * Aguardando evento, escolha do contrato em Registrar evento) funcionam aqui no navegador.
  */
 (function () {
   'use strict';
@@ -16,6 +19,8 @@
   var acoes = [];
   var pagina = 'index.html';
   var vez = 0;
+  var ultimas = {}; // a última ação de situação de cada vencimento, na ordem do servidor
+  var depoisDeCarregar = null; // o que fazer quando as ações da tela redesenhada forem aplicadas
   var api = function () { return window.GestaoEquipe; };
 
   var ROTULO_SITUACAO = {
@@ -53,7 +58,7 @@
 
   function carregar() {
     return api().chamar('/rest/v1/gestao_acoes?select=id,pagina,tipo,dados,criado_em,criado_por,autor:gestao_membros(nome)' +
-      '&order=criado_em.desc&limit=' + MAXIMO)
+      '&order=criado_em.desc,id.desc&limit=' + MAXIMO)
       .then(function (r) {
         if (!r.ok) throw new Error('ler ' + r.status);
         return r.json();
@@ -429,14 +434,23 @@
     chip.setAttribute('data-demo', 'alterado');
   }
 
+  // ciclo.TRANSICOES da plataforma, sem Verificar (pede a prova, que a cópia não guarda).
   var ABERTA = ['em_andamento', 'entregue', 'descumprida', 'dispensada', 'aguardando_terceiro', 'prazo_renegociado'];
   var PROXIMAS = {
     nao_iniciada: ABERTA,
     em_andamento: ABERTA.slice(1),
     aguardando_terceiro: ['em_andamento', 'entregue', 'descumprida', 'dispensada', 'prazo_renegociado'],
     prazo_renegociado: ['em_andamento', 'entregue', 'descumprida', 'dispensada', 'aguardando_terceiro'],
-    entregue: [], descumprida: [], dispensada: [], verificada: [], sanada: []
+    entregue: ['em_andamento'], descumprida: ['em_andamento', 'dispensada'],
+    verificada: ['em_andamento'], sanada: ['em_andamento'], dispensada: ['em_andamento']
   };
+  var FECHADAS = ['verificada', 'sanada', 'dispensada'];
+
+  // ciclo.rotulo_da_acao: voltar a em andamento não é "Iniciar".
+  function rotuloDeVolta(de) {
+    if (FECHADAS.indexOf(de) >= 0) return 'Reabrir';
+    return de === 'nao_iniciada' ? 'Iniciar' : 'Voltar para em andamento';
+  }
 
   function botoesDaSituacao(para) {
     var secao = document.getElementById('acoes');
@@ -446,13 +460,11 @@
       var de = f.querySelector('[name="de"]');
       if (de) de.value = para;
       f.hidden = validas.indexOf(campo(f, 'para')) < 0;
+      var b = botaoPrincipal(f);
+      if (!f.hidden && b && campo(f, 'para') === 'em_andamento') b.textContent = rotuloDeVolta(para);
     });
     var aviso = document.getElementById('aviso');
     if (aviso) aviso.hidden = validas.indexOf('descumprida') < 0;
-    if (!validas.length) {
-      nota(secao.querySelector('h2'), 'encerrada', 'Nesta cópia a situação ' + ROTULO_SITUACAO[para] +
-        ' não muda mais. Para desfazer, use "Apagar as minhas ações" em "Ações da equipe".');
-    }
   }
 
   function situacaoNaTela(id, para) {
@@ -464,9 +476,15 @@
         if (dt.textContent.trim() === 'Situação') trocarChip(dt.parentNode.querySelector('.chip'), para);
       });
     }
-    document.querySelectorAll('a[href^="ocorrencias-' + id + '"]').forEach(function (link) {
+    // O app.js já reescreveu os endereços para ?p=ocorrencias-<id>.html; a linha da Caixa tem o id oc-<id>.
+    var linhas = [];
+    var daCaixa = document.getElementById('oc-' + id);
+    if (daCaixa) linhas.push(daCaixa);
+    document.querySelectorAll('a[href*="ocorrencias-' + id + '.html"]').forEach(function (link) {
       var linha = link.closest('.situacao-do-marco, tr, li, article');
-      if (!linha) return;
+      if (linha && linhas.indexOf(linha) < 0 && !linha.closest('[popover]')) linhas.push(linha);
+    });
+    linhas.forEach(function (linha) {
       trocarChip(linha.querySelector('[class*="chip--estado-"]'), para);
       linha.querySelectorAll('.acoes-linha__form').forEach(function (f) {
         f.hidden = true;
@@ -540,10 +558,12 @@
 
   var APLICAR = {
     situacao: function (a) {
+      if (a.ocorrencia) ultimas[a.ocorrencia] = a;
       situacaoNaTela(a.ocorrencia, a.para);
       historicoNaTela(a, ROTULO_SITUACAO[a.para] || 'Situação alterada', a.motivo ? 'Motivo: ' + a.motivo : '');
     },
     aviso: function (a) {
+      if (a.ocorrencia) ultimas[a.ocorrencia] = a;
       situacaoNaTela(a.ocorrencia, 'descumprida');
       historicoNaTela(a, 'Descumprida', 'Aviso ' + (a.direcao === 'enviado' ? 'enviado' : 'recebido') + ' em ' + dataBR(a.data));
       if (ocorrenciaDaPagina() !== a.ocorrencia) return;
@@ -765,6 +785,297 @@
     secao.querySelector('ul').appendChild(li);
   }
 
+  /* ---------- desfazer ---------- */
+
+  // Um botão "Desfazer" ao lado de cada situação cuja última mudança é da pessoa que está na tela.
+  function botoesDesfazer() {
+    var eu = api().membro();
+    document.querySelectorAll('.demo-desfazer').forEach(function (b) { b.remove(); });
+    Object.keys(ultimas).forEach(function (id) {
+      var a = ultimas[id];
+      if (!eu || a.criadoPor !== eu.id) return;
+      var lugares = [];
+      var linha = document.getElementById('oc-' + id);
+      if (linha) linha.querySelectorAll('.demo-feito').forEach(function (f) { lugares.push(f); });
+      if (ocorrenciaDaPagina() === id) {
+        var h = document.querySelector('#acoes h2');
+        if (h) lugares.push(h);
+      }
+      lugares.forEach(function (depoisDe) {
+        var b = el('button', 'botao botao--pequeno botao--secundario demo-desfazer', 'Desfazer');
+        b.type = 'button';
+        b.setAttribute('aria-label', 'Desfazer: ' + (a.resumo || 'a última mudança') +
+          (a.ocorrenciaTitulo ? ', ' + a.ocorrenciaTitulo : ''));
+        b.addEventListener('click', function () { desfazer(a, b); });
+        depoisDe.insertAdjacentElement('afterend', b);
+      });
+    });
+  }
+
+  function focarLinha(id) {
+    var b = document.getElementById('oc-' + id + '-acao');
+    if (b && b.offsetParent && !b.disabled) { b.focus(); return; }
+    var lugar = document.getElementById('oc-' + id) || document.getElementById('acoes');
+    var outro = lugar && lugar.querySelector('.demo-desfazer, form:not([hidden]) button:not([disabled])');
+    if (outro) outro.focus();
+  }
+
+  function alertaNaLinha(id, texto) {
+    var lugar = document.getElementById('oc-' + id);
+    lugar = (lugar && lugar.querySelector('.ocorrencia__acoes')) || lugar || document.getElementById('acoes');
+    if (!lugar) { anunciar(texto); return; }
+    var p = el('p', 'aviso aviso--erro demo-erro', texto);
+    p.setAttribute('role', 'alert');
+    lugar.appendChild(p);
+  }
+
+  // Apaga a linha da ação (só a própria: a RLS e o filtro criado_por) e redesenha a tela, que lê as ações de
+  // novo. Com return=representation, zero linhas apagadas quer dizer que a ação já não existia.
+  function desfazer(a, botao) {
+    var eu = api().membro();
+    if (botao.disabled || !eu) return;
+    botao.disabled = true;
+    api().chamar('/rest/v1/gestao_acoes?id=eq.' + encodeURIComponent(a.id) + '&criado_por=eq.' + encodeURIComponent(eu.id), {
+      method: 'DELETE', headers: { Prefer: 'return=representation' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('desfazer ' + r.status);
+      return r.json();
+    }).then(function (linhas) {
+      var id = a.ocorrencia;
+      depoisDeCarregar = linhas.length
+        ? function () { focarLinha(id); anunciar('Desfeito: ' + (a.resumo || 'a mudança') + '.'); }
+        : function () { alertaNaLinha(id, 'Não foi possível desfazer: a ação já não existe.'); };
+      api().redesenhar();
+    }).catch(function (e) {
+      botao.disabled = false;
+      if (e.message !== 'sessao') alertaNaLinha(a.ocorrencia, 'Não foi possível desfazer agora. Tente de novo em instantes.');
+    });
+  }
+
+  /* ---------- filtros GET da plataforma, no navegador ---------- */
+
+  function comParametros(href, parametros) {
+    var u = new URLSearchParams((href || '').replace(/^\?/, '').split('#')[0]);
+    Object.keys(parametros).forEach(function (k) { if (parametros[k]) u.set(k, parametros[k]); else u.delete(k); });
+    return '?' + u.toString();
+  }
+
+  function telaDoLink(a) {
+    var m = a && /^\?p=([a-z0-9][a-z0-9-]*\.html)/.exec(a.getAttribute('href') || '');
+    return m ? m[1] : '';
+  }
+
+  function filtroMarcado(form) {
+    return { sentido: campo(form, 'sentido'), categoria: campo(form, 'categoria') };
+  }
+
+  // A Caixa: o contrato troca de tela (a cópia tem uma por contrato, com os números do servidor); quem cumpre e
+  // categoria filtram aqui, com o que capturar.py leu da plataforma para cada combinação (data-por-filtro):
+  // as linhas pelo id, os números, as frases de seção vazia. Sempre na tela sem corte (todos=1).
+  function filtrosDaCaixa() {
+    var form = document.querySelector('form.filtros-hoje');
+    if (!form) return;
+    var filtro = { sentido: api().parametro('sentido'), categoria: api().parametro('categoria') };
+    var aplicar = form.querySelector('.filtros-hoje__aplicar');
+    if (aplicar) aplicar.hidden = true;
+    var todos = form.getAttribute('data-tela-todos');
+    form.querySelectorAll('input[type="radio"]').forEach(function (r) {
+      r.checked = r.value === filtro[r.name];
+      r.addEventListener('change', function () {
+        var novo = filtroMarcado(form);
+        var ativo = novo.sentido || novo.categoria;
+        // Sem filtro, a tela com corte (como a plataforma, cujo formulário não leva `todos`).
+        var menos = document.querySelector('.agenda__principal .painel__link');
+        var alvo = ativo ? (todos || pagina) : (todos ? pagina : (telaDoLink(menos) || pagina));
+        api().ir(alvo, novo);
+      });
+    });
+    var sel = form.querySelector('select[name="contrato"]');
+    if (sel) sel.addEventListener('change', function () {
+      var o = sel.options[sel.selectedIndex];
+      if (o && o.getAttribute('data-tela')) api().ir(o.getAttribute('data-tela'), filtroMarcado(form));
+    });
+    if (!filtro.sentido && !filtro.categoria) return;
+    if (todos) { api().ir(todos, filtro, { substituir: true }); return; }
+    var oraculo = null;
+    try { oraculo = JSON.parse(form.getAttribute('data-por-filtro') || '{}')[filtro.sentido + '|' + filtro.categoria]; } catch (e) { oraculo = null; }
+    if (oraculo) aplicarFiltro(oraculo, filtro);
+  }
+
+  function aplicarFiltro(o, filtro) {
+    var ids = {};
+    o.ids.forEach(function (i) { ids[i] = true; });
+    var visiveis = {};
+    [['atrasadas', 'atrasadas'], ['proximos', 'periodo'], ['a-verificar', 'verificar']].forEach(function (par) {
+      var s = document.getElementById(par[0]);
+      if (!s) return;
+      var n = 0;
+      s.querySelectorAll('tr.ocorrencia, li.lateral-lista__item').forEach(function (l) {
+        l.hidden = !ids[l.id];
+        if (!l.hidden) n++;
+      });
+      visiveis[par[0]] = n;
+      s.querySelectorAll('table, ul.lateral-lista').forEach(function (t) { t.hidden = !n; });
+      s.querySelectorAll('.agenda__vazia, .painel__link').forEach(function (p) { p.hidden = true; });
+      if (o.vazias[par[0]]) s.appendChild(el('p', 'agenda__vazia demo-vazia', o.vazias[par[0]]));
+      var c = s.querySelector('.contagem');
+      if (c) c.textContent = String(o.n[par[1]]);
+    });
+    // O cabeçalho de Próximos só aparece quando Atrasadas não tem linha (como na plataforma).
+    var cab = document.querySelector('#proximos thead');
+    if (cab) cab.classList.toggle('visualmente-oculto', !!visiveis.atrasadas);
+    document.querySelectorAll('.agenda__principal .painel__link').forEach(function (a) { a.hidden = true; });
+    ['atrasadas', 'periodo', 'verificar'].forEach(function (k) {
+      var a = document.querySelector('a[data-contador="' + k + '"]');
+      if (!a) return;
+      a.querySelector('.contador__numero').textContent = String(o.n[k]);
+      var item = a.closest('.contadores__item');
+      if (item) item.classList.toggle('contadores__item--com-itens', o.n[k] > 0);
+    });
+    var cura = document.querySelector('[data-contador="cura"]');
+    if (cura) {
+      cura.querySelector('.contador__numero').textContent = String(o.n.cura);
+      cura.classList.toggle('contador__sub--com-itens', o.n.cura > 0);
+    }
+    var esc = document.querySelector('[data-escaladas]');
+    if (esc && o.n.escaladas !== null) {
+      esc.querySelector('.contador__numero').textContent = String(o.n.escaladas);
+      esc.lastChild.textContent = o.n.escaladas === 1 ? ' escalada' : ' escaladas';
+      esc.classList.toggle('contador__sub--com-itens', o.n.escaladas > 0);
+    }
+    // Eventos que podem acontecer e Sem prazo calculável mudam só com quem cumpre: a variante do servidor.
+    if (filtro.sentido) {
+      ['aguardando', 'sem-prazo'].forEach(function (id) {
+        var original = document.getElementById(id);
+        var variante = document.querySelector('[data-variante-sentido="' + filtro.sentido + '"]#' + id + '--' + filtro.sentido);
+        if (original && variante) { original.hidden = true; variante.hidden = false; }
+      });
+    }
+    var resumo = document.querySelector('.agenda__resumo');
+    if (resumo && o.resumo) resumo.textContent = o.resumo;
+    var faixa = document.getElementById('faixa');
+    if (faixa && filtro.categoria === 'solicitacao') faixa.hidden = true;
+    else if (faixa) {
+      var cabeca = faixa.querySelector('.faixa__cabeca');
+      var aviso = el('p', 'faixa__nota demo-nota-faixa',
+        'A faixa mostra todos os vencimentos' + (document.querySelector('select[name="contrato"]') &&
+        document.querySelector('select[name="contrato"]').value ? ' deste contrato' : '') +
+        ', sem o filtro de quem cumpre e de categoria.');
+      if (cabeca) cabeca.insertAdjacentElement('afterend', aviso);
+    }
+    document.querySelectorAll('.periodo__opcao, #faixa a[href^="?p="]').forEach(function (a) {
+      a.setAttribute('href', comParametros(a.getAttribute('href'), filtro));
+    });
+  }
+
+  var NORMAIS = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+  function normal(texto) {
+    return (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function textoNormal(li) {
+    var t = NORMAIS && NORMAIS.get(li);
+    if (t === undefined || t === null) {
+      t = normal(li.textContent);
+      if (NORMAIS) NORMAIS.set(li, t);
+    }
+    return t;
+  }
+
+  // Aguardando evento: a busca e o contrato filtram aqui. A tela sem contrato tem todos os grupos; numa tela de
+  // um contrato, escolher outro abre a tela dele.
+  function filtrosDoAguardando() {
+    var form = document.querySelector('form.filtros[role="search"]');
+    var lista = document.getElementById('lista-aguardando');
+    if (!form || !lista) return;
+    var sel = form.querySelector('select[name="contrato"]');
+    var busca = form.querySelector('input[name="q"]');
+    var botao = form.querySelector('.filtros__aplicar');
+    var inteira = !sel || sel.value === '';
+    var itens = Array.prototype.slice.call(lista.querySelectorAll('li.aguardando__item'));
+    var resumo = lista.querySelector('.agenda__resumo');
+    var ul = lista.querySelector('ul.aguardando');
+    var vazia = el('p', 'agenda__vazia demo-vazia');
+    vazia.hidden = true;
+    lista.appendChild(vazia);
+    lista.querySelectorAll('.aguardando__achado').forEach(function (p) { p.hidden = true; });
+    if (busca) busca.value = api().parametro('q');
+    var c = api().parametro('contrato');
+    if (sel && inteira && c && Array.prototype.some.call(sel.options, function (o) { return o.value === c; })) sel.value = c;
+
+    function aplicar() {
+      var bruto = busca ? busca.value.trim() : '';
+      var termo = normal(bruto);
+      var contrato = inteira && sel ? sel.value : '';
+      var grupos = 0, vistos = 0, deveres = 0;
+      itens.forEach(function (li) {
+        var doContrato = !contrato || li.getAttribute('data-contrato') === contrato;
+        if (doContrato) grupos++;
+        li.hidden = !(doContrato && (!termo || textoNormal(li).indexOf(termo) >= 0));
+        if (!li.hidden) { vistos++; deveres += li.querySelectorAll('.aguardando__deveres > li').length; }
+      });
+      if (ul) ul.hidden = !vistos;
+      var nome = grupos === 1 ? 'grupo' : 'grupos';
+      if (resumo) resumo.textContent = termo ? vistos + ' de ' + grupos + ' ' + nome + ' para "' + bruto + '".'
+        : grupos + ' ' + nome + ', ' + deveres + ' ' + (deveres === 1 ? 'obrigação' : 'obrigações') + '.';
+      lista.querySelectorAll('.agenda__vazia:not(.demo-vazia)').forEach(function (p) { p.hidden = true; });
+      vazia.hidden = !!vistos;
+      vazia.textContent = termo ? 'Nenhum grupo encontrado para "' + bruto + '". Tente outra palavra, ou registre como outro evento.'
+        : 'Nenhuma obrigação espera um evento' + (sel && sel.value ? ' neste contrato' : '') + '.';
+      api().marcar({ contrato: contrato, q: bruto });
+    }
+
+    var espera = 0;
+    if (busca) busca.addEventListener('input', function () {
+      window.clearTimeout(espera);
+      espera = window.setTimeout(aplicar, 150);
+    });
+    if (botao) {
+      ligar(botao);
+      botao.addEventListener('click', function (ev) { ev.preventDefault(); aplicar(); });
+    }
+    if (busca) busca.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); aplicar(); } });
+    if (sel) sel.addEventListener('change', function () {
+      if (inteira) { aplicar(); return; }
+      var o = sel.options[sel.selectedIndex];
+      if (o && o.getAttribute('data-tela')) api().ir(o.getAttribute('data-tela'), { q: busca ? busca.value.trim() : '' });
+    });
+    if (api().parametro('q') || (inteira && sel && sel.value)) aplicar();
+  }
+
+  // Registrar evento: escolher o contrato abre a tela dele (uma por contrato na cópia); com ?evento=, o evento
+  // do grupo de onde a pessoa veio já vem escolhido.
+  function escolhaDeContrato() {
+    var sel = document.getElementById('evento-contrato');
+    var form = sel && sel.closest('form');
+    if (form) {
+      var b = botaoPrincipal(form);
+      var seguir = function () {
+        limparErro(form);
+        var o = sel.options[sel.selectedIndex];
+        if (!sel.value || !o || !o.getAttribute('data-tela')) {
+          erroNoForm(form, 'Escolha o contrato.');
+          sel.focus();
+          return;
+        }
+        api().ir(o.getAttribute('data-tela'), {});
+      };
+      if (b) {
+        ligar(b);
+        b.addEventListener('click', function (ev) { ev.preventDefault(); seguir(); });
+      }
+      sel.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); seguir(); } });
+    }
+    var escolha = document.getElementById('evento-escolha');
+    var evento = api().parametro('evento');
+    if (escolha && evento && Array.prototype.some.call(escolha.options, function (o) { return o.value === evento; })) {
+      escolha.value = evento;
+      var outro = document.getElementById('outro-evento');
+      if (outro && evento === escolha.getAttribute('data-quando')) outro.open = true;
+    }
+  }
+
   /* ---------- clique num botão ligado ---------- */
 
   function aoAgir(form, tipo, botao) {
@@ -793,6 +1104,7 @@
         ver.href = '?p=caixa.html';
         ok.appendChild(ver);
       }
+      botoesDesfazer();
       atualizarPainel();
       anunciar((gravada.resumo || 'Feito') + '. Gravado para a equipe.');
     }).catch(function (e) {
@@ -982,6 +1294,11 @@
       '.demo-erro{margin-top:.5rem}',
       '.demo-lista{margin:.5rem 0 1rem}',
       '.demo-geral{margin:1rem 0}',
+      '.demo-desfazer{margin-left:.5rem}',
+      '.demo-nota-faixa{margin:.25rem 0 .5rem;color:#4a574f;font-size:.85rem}',
+      /* A lista de Aguardando evento rola na própria caixa, embaixo da busca, num computador; no celular rola a
+         página, sem prender o dedo. A mesma regra vai para o gestao.css da plataforma (área B). */
+      '@media (min-width:48rem){#lista-aguardando .aguardando{max-height:calc(100vh - 16rem);overflow-y:auto;overscroll-behavior:contain}}',
       /* No celular o botão flutuante cobria botões dos formulários; "Ações da equipe" fica na faixa presa do alto. */
       '@media (max-width:560px){.demo-painel__item{grid-template-columns:1fr}.demo-painel__onde{grid-column:1}.demo-flutuante{display:none}}'
     ].join('\n');
@@ -997,13 +1314,21 @@
     var minha = ++vez;
     pagina = nome;
     acoes = [];
+    ultimas = {};
     if (!document.getElementById('gestao-acoes-estilos')) estilos();
     montarFaixaEPainel();
     ligarFormularios();
+    filtrosDaCaixa();
+    filtrosDoAguardando();
+    escolhaDeContrato();
     carregar().then(function () {
       if (minha !== vez) return;
       acoes.forEach(aplicar);
+      botoesDesfazer();
       atualizarPainel();
+      var depois = depoisDeCarregar;
+      depoisDeCarregar = null;
+      if (depois) depois();
     }).catch(function (e) {
       if (minha !== vez || e.message === 'sessao') return;
       anunciar('As ações da equipe não puderam ser carregadas. Recarregue a página.');
