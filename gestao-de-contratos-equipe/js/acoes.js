@@ -1046,9 +1046,11 @@
         if (!li.hidden) { vistos++; deveres += li.querySelectorAll('.aguardando__deveres > li').length; }
       });
       if (ul) ul.hidden = !vistos;
-      var nome = grupos === 1 ? 'grupo' : 'grupos';
-      if (resumo) resumo.textContent = termo ? vistos + ' de ' + grupos + ' ' + nome + ' para "' + bruto + '".'
-        : grupos + ' ' + nome + ', ' + deveres + ' ' + (deveres === 1 ? 'obrigação' : 'obrigações') + '.';
+      // A frase da plataforma (_eventos_aguardando_lista.html), com as duas unidades: obrigações e eventos.
+      if (resumo) resumo.textContent = termo
+        ? vistos + ' de ' + grupos + ' ' + (grupos === 1 ? 'evento' : 'eventos') + ' para "' + bruto + '".'
+        : deveres + ' ' + (deveres === 1 ? 'obrigação espera' : 'obrigações esperam') + ' ' +
+          (grupos === 1 ? 'o evento' : 'um dos ' + grupos + ' eventos') + ' para ganhar data.';
       lista.querySelectorAll('.agenda__vazia:not(.demo-vazia)').forEach(function (p) { p.hidden = true; });
       vazia.hidden = !!vistos;
       vazia.textContent = termo ? 'Nenhum grupo encontrado para "' + bruto + '". Tente outra palavra, ou registre como outro evento.'
