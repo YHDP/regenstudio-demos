@@ -2769,6 +2769,40 @@ fieldset.formulario__grupo > legend {
   font-weight: 600;
 }
 
+/* Rodada 2 (10/12/2026): a cura é um botão que abre o texto inteiro num popover (`.cura-inteira`, com a
+ * caixa de `.marcador-inteiro`), porque na Agenda ela corta com reticências e o `title` não chega ao toque
+ * nem ao teclado. O botão perde a cara de botão: fica o texto, com um sublinhado pontilhado que diz que
+ * ele abre. `max-width` deixa a reticência da Agenda valer num botão. */
+button.ocorrencia__cura {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  appearance: none;
+}
+
+button.ocorrencia__cura:hover {
+  text-decoration-style: solid;
+}
+
+button.ocorrencia__cura:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 1px;
+}
+
+.cura-inteira__trecho,
+.cura-inteira__nota {
+  display: block;
+  margin-top: 0.5rem;
+  font-weight: 400;
+}
+
 .sem-prazo {
   padding: 0 1rem 0.6rem;
   font-size: 0.85rem;
@@ -4047,6 +4081,14 @@ button.botao {
   margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* Rodada 2 (10/12/2026): a obrigação cujas parcelas vencem nas de outra (ADR A, regra 6) diz onde elas
+ * são acompanhadas, numa linha logo abaixo dos dados do cabeçalho. */
+.obrigacao__juntada {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--cor-texto-suave);
 }
 
 .obrigacao__clausula {
