@@ -12,16 +12,29 @@
  * valer com um clique. A linha dela fica na tabela e ganha outra, com `desfaz`, para que a equipe veja no painel
  * quem desfez o quê e quando (como o histórico da plataforma). Os filtros GET da plataforma (Caixa,
  * Aguardando evento, escolha do contrato em Registrar evento) funcionam aqui no navegador.
+ * Rodada 2 (10/12/2026): as ações são lidas em páginas de 1.000 (o teto de uma resposta do Supabase), da mais
+ * antiga para a mais nova; uma ação gravada com o id de um vencimento ou de uma tela que a captura nova trocou
+ * (vencimentos juntados no mesmo dia, uma obrigação dobrada em outra) segue o mapa ids-anteriores.html da captura;
+ * a situação de cada linha é posta na tela uma vez, com o estado final; e a cura da linha some quando a equipe
+ * entrega, dispensa ou renegocia, e ganha a data quando a equipe registra um aviso (as regras de agenda/cura.py).
  */
 (function () {
   'use strict';
 
-  var MAXIMO = 1000;
+  var MAXIMO = 1000; // linhas por pedido: o teto de uma resposta do Supabase
+  var PAGINAS = 50; // até 50.000 ações (o gatilho da tabela aceita 5.000 por pessoa)
+  var TELA_ANTERIORES = 'ids-anteriores.html';
   var acoes = [];
+  var cortadas = false; // passou de PAGINAS * MAXIMO ações
   var pagina = 'index.html';
+  var estaOcorrencia = ''; // o vencimento desta tela, quando é a de um vencimento
   var vez = 0;
+  var repondo = false; // as ações gravadas estão sendo repostas: a situação de cada linha vai à tela no fim, uma vez
   var ultimas = {}; // a última ação de situação de cada vencimento, na ordem do servidor
+  var comCura = {}; // o último aviso com prazo de cura de cada vencimento
   var desfeitas = {}; // id de uma ação desfeita -> a ação que a desfez
+  var anteriores = { ids: {}, orfas: {} }; // o mapa da captura: id ou tela antiga -> a atual; e as que sumiram
+  var lendoAnteriores = null;
   var depoisDeCarregar = null; // o que fazer quando as ações da tela redesenhada forem aplicadas
   var api = function () { return window.GestaoEquipe; };
 
@@ -58,24 +71,126 @@
     return a;
   }
 
-  function carregar() {
-    return api().chamar('/rest/v1/gestao_acoes?select=id,pagina,tipo,dados,criado_em,criado_por,autor:gestao_membros(nome)' +
-      '&order=criado_em.desc,id.desc&limit=' + MAXIMO)
-      .then(function (r) {
-        if (!r.ok) throw new Error('ler ' + r.status);
-        return r.json();
-      })
-      .then(function (linhas) {
-        acoes = linhas.reverse().map(daLinha);
-        // Só vale o desfazer de quem fez a ação: qualquer membro grava uma linha, mas não desfaz a de outra pessoa.
-        var porId = {};
-        acoes.forEach(function (a) { porId[a.id] = a; });
-        desfeitas = {};
-        acoes.forEach(function (a) {
-          var alvo = a.desfaz && porId[a.desfaz];
-          if (alvo && alvo.criadoPor === a.criadoPor && !desfeitas[alvo.id]) desfeitas[alvo.id] = a;
+  // Todas as ações, da mais antiga para a mais nova, em páginas de MAXIMO. Na ordem crescente, uma ação gravada
+  // durante a leitura entra no fim e não empurra as já lidas; o id repetido (alguém apagou as suas no meio) cai.
+  function lerTodas() {
+    var linhas = [];
+    var vistas = {};
+    function lote(n) {
+      return api().chamar('/rest/v1/gestao_acoes?select=id,pagina,tipo,dados,criado_em,criado_por,autor:gestao_membros(nome)' +
+        '&order=criado_em.asc,id.asc&limit=' + MAXIMO + '&offset=' + n * MAXIMO)
+        .then(function (r) {
+          if (r.status === 416) return []; // depois da última linha
+          if (!r.ok) throw new Error('ler ' + r.status);
+          return r.json();
+        })
+        .then(function (parte) {
+          parte.forEach(function (l) {
+            if (vistas[l.id]) return;
+            vistas[l.id] = true;
+            linhas.push(l);
+          });
+          if (parte.length < MAXIMO) return false;
+          if (n + 1 >= PAGINAS) return true;
+          return lote(n + 1);
         });
+    }
+    return lote(0).then(function (corte) { return { linhas: linhas, corte: corte }; });
+  }
+
+  var UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g;
+  var CHAVE_ANTERIOR = /^[a-z0-9][a-z0-9-]{0,150}(\.html)?$/;
+
+  // O mapa que a captura grava em ids-anteriores.html: <template id="ids-anteriores" data-aliases='{"antigo": "atual"}'
+  // data-orfas='["antigo", …]'>. Chave e valor são o id de um vencimento, obrigação, marco ou contrato, ou o nome de uma
+  // tela. Lido uma vez por sessão, só na memória; sem o arquivo (captura antiga), o mapa fica vazio.
+  function lerAnteriores() {
+    if (lendoAnteriores) return lendoAnteriores;
+    lendoAnteriores = api().texto(TELA_ANTERIORES).then(function (html) {
+      var mapa = { ids: {}, orfas: {} };
+      var t = html && new DOMParser().parseFromString(html, 'text/html').getElementById('ids-anteriores');
+      if (!t) return mapa;
+      var json = function (nome, vazio) {
+        try { return JSON.parse(t.getAttribute(nome) || vazio); } catch (e) { return JSON.parse(vazio); }
+      };
+      var aliases = json('data-aliases', '{}');
+      if (aliases && typeof aliases === 'object' && !Array.isArray(aliases)) {
+        Object.keys(aliases).forEach(function (k) {
+          if (CHAVE_ANTERIOR.test(k) && typeof aliases[k] === 'string' && CHAVE_ANTERIOR.test(aliases[k])) mapa.ids[k] = aliases[k];
+        });
+      }
+      var orfas = json('data-orfas', '[]');
+      // ids_estaveis.py grava cada órfã como {id, tipo, contrato, numero, data}; um id solto também vale.
+      (Array.isArray(orfas) ? orfas : []).forEach(function (o) {
+        var k = o && typeof o === 'object' ? o.id : o;
+        if (typeof k === 'string' && CHAVE_ANTERIOR.test(k)) mapa.orfas[k] = true;
       });
+      return mapa;
+    }).catch(function (e) {
+      lendoAnteriores = null; // a próxima tela tenta de novo
+      if (e.message === 'sessao') throw e;
+      return { ids: {}, orfas: {} };
+    });
+    return lendoAnteriores;
+  }
+
+  // O id atual de um id gravado (segue uma corrente curta, caso a captura não a tenha achatado).
+  function idAtual(id) {
+    var atual = id || '';
+    for (var i = 0; i < 5 && anteriores.ids[atual]; i++) atual = anteriores.ids[atual];
+    return atual;
+  }
+
+  function trocarIds(texto) {
+    return typeof texto === 'string' ? texto.replace(UUID, idAtual) : texto;
+  }
+
+  function paginaAtual(nome) {
+    return anteriores.ids[nome] ? idAtual(nome) : trocarIds(nome);
+  }
+
+  // Os ids e telas que uma ação gravada guarda, como a captura atual os chama. O id gravado do vencimento fica em
+  // ocorrenciaGravada (o desfazer o repete); a ação cujo vencimento ou tela sumiu fica só no painel da equipe.
+  function traduzir(a) {
+    a.ocorrenciaGravada = a.ocorrencia;
+    a.paginaGravada = a.pagina;
+    var sumiu = function (v) {
+      if (!v) return false;
+      if (anteriores.orfas[v]) return true;
+      return (String(v).match(UUID) || []).some(function (u) { return anteriores.orfas[u]; });
+    };
+    a.orfa = sumiu(a.ocorrencia) || sumiu(a.pagina);
+    if (a.ocorrencia) a.ocorrencia = idAtual(a.ocorrencia);
+    if (a.pagina) a.pagina = paginaAtual(a.pagina);
+    if (a.alvo && typeof a.alvo === 'object') {
+      ['contrato_id', 'obrigacao_id', 'marco_id', 'ocorrencia_id'].forEach(function (k) {
+        if (a.alvo[k]) a.alvo[k] = idAtual(a.alvo[k]);
+      });
+    }
+    if (a.obrigacao) a.obrigacao = idAtual(a.obrigacao);
+    if (a.marco) a.marco = idAtual(a.marco);
+    ['campo', 'item'].forEach(function (k) { if (a[k]) a[k] = trocarIds(a[k]); });
+    ['campos', 'itens'].forEach(function (k) { if (Array.isArray(a[k])) a[k] = a[k].map(trocarIds); });
+    return a;
+  }
+
+  function carregar() {
+    // O mapa só é pedido quando há ação a traduzir (uma vez por sessão).
+    return lerTodas().then(function (lidas) {
+      return (lidas.linhas.length ? lerAnteriores() : Promise.resolve(anteriores)).then(function (mapa) { return [lidas, mapa]; });
+    }).then(function (r) {
+      anteriores = r[1];
+      cortadas = r[0].corte;
+      acoes = r[0].linhas.map(daLinha).map(traduzir);
+      // Só vale o desfazer de quem fez a ação: qualquer membro grava uma linha, mas não desfaz a de outra pessoa.
+      var porId = {};
+      acoes.forEach(function (a) { porId[a.id] = a; });
+      desfeitas = {};
+      acoes.forEach(function (a) {
+        var alvo = a.desfaz && porId[a.desfaz];
+        if (alvo && alvo.criadoPor === a.criadoPor && !desfeitas[alvo.id]) desfeitas[alvo.id] = a;
+      });
+    });
   }
 
   function novaAcao(acao) {
@@ -90,7 +205,7 @@
       if (!r.ok) throw new Error('gravar ' + r.status);
       return r.json();
     }).then(function (linhas) {
-      var a = daLinha(linhas[0]);
+      var a = traduzir(daLinha(linhas[0]));
       acoes.push(a);
       return a;
     });
@@ -136,6 +251,114 @@
   function dataBR(iso) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
     return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+  }
+
+  var DIA_SP = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' });
+
+  function hojeISO() {
+    return DIA_SP.format(new Date());
+  }
+
+  /* ---------- prazo de cura (agenda/cura.py e pipeline/derivar.somar_duracao) ---------- */
+
+  // cura._NOMES: "1 dia corrido", "30 dias corridos", "5 dias úteis".
+  var NOMES_PRAZO = {
+    dias: ['dia corrido', 'dias corridos'], dias_uteis: ['dia útil', 'dias úteis'], semanas: ['semana', 'semanas'],
+    meses: ['mês', 'meses'], anos: ['ano', 'anos'], horas: ['hora', 'horas']
+  };
+
+  function descreverPrazo(n, unidade) {
+    var nomes = NOMES_PRAZO[unidade];
+    return nomes ? n + ' ' + nomes[n === 1 ? 0 : 1] : '';
+  }
+
+  function unidadeDoNome(nome) {
+    var t = normal(nome);
+    var achada = '';
+    Object.keys(NOMES_PRAZO).forEach(function (u) {
+      if (!achada && NOMES_PRAZO[u].some(function (x) { return normal(x) === t; })) achada = u;
+    });
+    return achada;
+  }
+
+  function isoDe(d) {
+    return d.toISOString().slice(0, 10);
+  }
+
+  function somarMeses(d, n) {
+    var mes = d.getUTCMonth() + n;
+    var ano = d.getUTCFullYear() + Math.floor(mes / 12);
+    mes = ((mes % 12) + 12) % 12;
+    var ultimo = new Date(Date.UTC(ano, mes + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(ano, mes, Math.min(d.getUTCDate(), ultimo)));
+  }
+
+  // derivar.somar_duracao: dia útil pula sábado e domingo; feriados não são descontados (como no formulário do aviso).
+  function somarPrazo(iso, n, unidade) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (!m || !(n > 0)) return '';
+    var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    var dia = 86400000;
+    if (unidade === 'dias') return isoDe(new Date(d.getTime() + n * dia));
+    if (unidade === 'semanas') return isoDe(new Date(d.getTime() + 7 * n * dia));
+    if (unidade === 'horas') return isoDe(new Date(d.getTime() + Math.ceil(n / 24) * dia));
+    if (unidade === 'dias_uteis') {
+      for (var passo = 0; passo < n;) {
+        d = new Date(d.getTime() + dia);
+        if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) passo++;
+      }
+      return isoDe(d);
+    }
+    if (unidade === 'meses') return isoDe(somarMeses(d, n));
+    if (unidade === 'anos') return isoDe(somarMeses(d, 12 * n));
+    return '';
+  }
+
+  // A carência do contrato que o formulário do aviso mostra ("Prazo de cura do contrato: 30 dias corridos, contados
+  // da data do aviso", ou "…, contados do vencimento de 01/07/2026, até 28/12/2026"), como ciclo.registrar_aviso a
+  // conta. Lê data-cura-n/-unidade/-base/-ate quando o parágrafo os tem; senão, o texto.
+  function curaDoContrato(form, dataDoAviso) {
+    var p = form.querySelector('[data-cura-n]');
+    if (!p) {
+      form.querySelectorAll('p.formulario__rotulo').forEach(function (x) {
+        if (!p && /^Prazo de cura do contrato:/.test(x.textContent.trim())) p = x;
+      });
+    }
+    if (!p) return null;
+    var texto = p.textContent.trim().replace(/\s+/g, ' ').replace(/^Prazo de cura do contrato:\s*/, '');
+    var n = parseInt(p.getAttribute('data-cura-n') || '', 10);
+    var unidade = p.getAttribute('data-cura-unidade') || '';
+    var base = p.getAttribute('data-cura-base') || '';
+    var ate = /^\d{4}-\d{2}-\d{2}$/.test(p.getAttribute('data-cura-ate') || '') ? p.getAttribute('data-cura-ate') : '';
+    var m = /^(\d+)\s+([^,]+),\s*(.*)$/.exec(texto);
+    if (!n && m) { n = parseInt(m[1], 10); unidade = unidadeDoNome(m[2]); }
+    if (!base && m) base = /data do aviso/.test(m[3]) ? 'aviso' : 'vencimento';
+    if (!ate && m) {
+      var d = /até (\d{2})\/(\d{2})\/(\d{4})/.exec(m[3]);
+      if (d) ate = d[3] + '-' + d[2] + '-' + d[1];
+    }
+    if (!ate && base === 'aviso' && n && NOMES_PRAZO[unidade]) ate = somarPrazo(dataDoAviso, n, unidade);
+    return ate && n && NOMES_PRAZO[unidade]
+      ? { ate: ate, prazo: descreverPrazo(n, unidade), origem: 'carência do contrato' }
+      : { ate: '', texto: texto };
+  }
+
+  // O prazo de cura de um aviso gravado. Os avisos de antes de 10/12/2026 guardam só "N dias corridos/úteis":
+  // contados da data do aviso, como o prazo digitado na plataforma.
+  function curaDoAviso(a) {
+    if (a.curaAte) return { ate: a.curaAte, prazo: a.cura || '', origem: a.curaOrigem || '' };
+    if (a.curaDoContrato) return { ate: '', texto: a.curaDoContrato };
+    var m = /^(\d+)\s+(.+)$/.exec((a.cura || '').trim());
+    var unidade = m && unidadeDoNome(m[2]);
+    var n = m ? parseInt(m[1], 10) : 0;
+    if (unidade && n) return { ate: somarPrazo(a.data, n, unidade), prazo: descreverPrazo(n, unidade), origem: 'informado no aviso' };
+    return { ate: '' };
+  }
+
+  // cura.curas_da_lista, para um aviso: "prazo de cura até dd/mm/aaaa" enquanto vale; depois, "venceu em".
+  function textoDaCura(ate) {
+    var aberta = ate >= hojeISO();
+    return { texto: (aberta ? 'prazo de cura até ' : 'prazo de cura venceu em ') + dataBR(ate), aberta: aberta };
   }
 
   function linkSeguro(url) {
@@ -199,9 +422,17 @@
     return faltam;
   }
 
-  function ocorrenciaDaPagina() {
+  // Lido uma vez por tela (iniciar): o main[data-ocorrencia] da captura, senão o nome da tela.
+  function lerOcorrenciaDaPagina() {
+    var main = document.querySelector('main[data-ocorrencia]');
+    var doMain = main && main.getAttribute('data-ocorrencia');
+    if (doMain && /^[0-9a-f-]{36}$/.test(doMain)) return doMain;
     var m = /^ocorrencias-([0-9a-f-]{36})\.html$/.exec(pagina);
     return m ? m[1] : '';
+  }
+
+  function ocorrenciaDaPagina() {
+    return estaOcorrencia;
   }
 
   function ocorrenciaDoForm(form) {
@@ -289,7 +520,23 @@
         a.direcao = campo(form, 'direcao');
         a.data = campo(form, 'data');
         a.contraparte = campo(form, 'contraparte');
-        a.cura = campo(form, 'cura_n') ? campo(form, 'cura_n') + ' ' + rotuloDaOpcao(form, 'cura_unidade') : '';
+        // ciclo.registrar_aviso: a carência do contrato, quando o formulário a mostra; senão o prazo digitado,
+        // contado da data do aviso; senão nenhum.
+        var contrato = curaDoContrato(form, a.data);
+        var n = parseInt(campo(form, 'cura_n'), 10);
+        var unidade = campo(form, 'cura_unidade') || 'dias';
+        a.cura = '';
+        if (contrato && contrato.ate) {
+          a.cura = contrato.prazo;
+          a.curaAte = contrato.ate;
+          a.curaOrigem = contrato.origem;
+        } else if (contrato) {
+          a.curaDoContrato = contrato.texto;
+        } else if (n > 0 && NOMES_PRAZO[unidade]) {
+          a.cura = descreverPrazo(n, unidade);
+          a.curaAte = somarPrazo(a.data, n, unidade);
+          a.curaOrigem = 'informado no aviso';
+        }
         a.nota = campo(form, 'nota');
         a.resumo = 'Registrou um aviso de descumprimento ' + (a.direcao === 'enviado' ? 'enviado a ' : 'recebido de ') + a.contraparte;
         break;
@@ -409,6 +656,10 @@
     }
     if (tipo === 'revisao-lote' && !a.itens.length) return 'Marque primeiro os itens que entram no lote.';
     if (tipo === 'evento' && !a.evento) return 'Escolha o evento ou escreva o nome do outro evento.';
+    var curaN = tipo === 'aviso' ? campo(form, 'cura_n') : '';
+    if (curaN && !(/^\d+$/.test(curaN) && +curaN >= 1 && +curaN <= 3650)) {
+      return 'O prazo de cura precisa ser um número inteiro de 1 a 3650.'; // ciclo._cura_do_formulario
+    }
     if (faltam.length) {
       faltam[0].focus();
       var rot = faltam[0].id && document.querySelector('label[for="' + faltam[0].id + '"]');
@@ -486,7 +737,102 @@
     if (aviso) aviso.hidden = validas.indexOf('descumprida') < 0;
   }
 
-  function situacaoNaTela(id, para) {
+  // As linhas que mostram um vencimento: a da Caixa (id oc-<id>) e as que levam ao detalhe dele (o app.js já
+  // reescreveu os endereços para ?p=ocorrencias-<id>.html).
+  function linhaDoLink(link) {
+    var linha = link.closest('.situacao-do-marco, tr, li, article');
+    return linha && !linha.closest('[popover]') ? linha : null;
+  }
+
+  function linhasDe(id) {
+    var linhas = [];
+    var daCaixa = document.getElementById('oc-' + id);
+    if (daCaixa) linhas.push(daCaixa);
+    document.querySelectorAll('a[href*="ocorrencias-' + id + '.html"]').forEach(function (link) {
+      var linha = linhaDoLink(link);
+      if (linha && linhas.indexOf(linha) < 0) linhas.push(linha);
+    });
+    return linhas;
+  }
+
+  // O mesmo para muitos vencimentos de uma vez, com uma só leitura dos links da tela (1.584 linhas na Caixa).
+  function indiceDeLinhas(ids) {
+    var indice = {};
+    ids.forEach(function (id) {
+      var daCaixa = document.getElementById('oc-' + id);
+      indice[id] = daCaixa ? [daCaixa] : [];
+    });
+    document.querySelectorAll('a[href*="ocorrencias-"]').forEach(function (link) {
+      var m = /ocorrencias-([0-9a-f-]{36})\.html/.exec(link.getAttribute('href') || '');
+      var linhas = m && indice[m[1]];
+      if (!linhas) return;
+      var linha = linhaDoLink(link);
+      if (linha && linhas.indexOf(linha) < 0) linhas.push(linha);
+    });
+    return indice;
+  }
+
+  function paraDe(a) {
+    return a.tipo === 'aviso' ? 'descumprida' : a.para;
+  }
+
+  // O estado final de um vencimento na tela: a situação e a cura da linha.
+  function estadoNaTela(id, linhas) {
+    var a = ultimas[id];
+    if (!a) return;
+    linhas = linhas || linhasDe(id);
+    situacaoNaTela(id, paraDe(a), linhas);
+    curaNaTela(id, a, linhas);
+  }
+
+  // cura._atrasada: a cura só fica na linha que continua atrasada. Entregue, verificada, sanada e dispensada saem;
+  // renegociada sai quando a nova data ainda não passou. Descumprida mostra o prazo do último aviso com cura.
+  function curaNaTela(id, a, linhas) {
+    var para = paraDe(a);
+    var fechou = ['entregue', 'verificada', 'sanada', 'dispensada'].indexOf(para) >= 0 ||
+      (para === 'prazo_renegociado' && !!a.prazoAcordado && a.prazoAcordado >= hojeISO());
+    var aviso = para === 'descumprida' && comCura[id];
+    var cura = aviso && textoDaCura(curaDoAviso(aviso).ate);
+    var popover = document.getElementById('oc-' + id + '-cura');
+    var marcas = [];
+    linhas.forEach(function (linha) {
+      linha.querySelectorAll('.ocorrencia__cura, [popovertarget="oc-' + id + '-cura"]').forEach(function (c) {
+        if (marcas.indexOf(c) < 0) marcas.push(c);
+      });
+    });
+    if (fechou) {
+      marcas.forEach(function (c) { c.hidden = true; });
+      if (popover) {
+        if (popover.matches(':popover-open')) popover.hidePopover();
+        popover.hidden = true;
+      }
+      return;
+    }
+    if (!cura) return;
+    if (!marcas.length) {
+      linhas.forEach(function (linha) {
+        var celula = linha.matches('tr.ocorrencia') && linha.querySelector('.ocorrencia__situacao');
+        if (!celula) return;
+        var nova = el('span', 'ocorrencia__cura demo-cura');
+        celula.appendChild(document.createTextNode(' '));
+        celula.appendChild(nova);
+        marcas.push(nova);
+      });
+    }
+    marcas.forEach(function (c) {
+      c.hidden = false;
+      c.textContent = cura.texto;
+      c.title = cura.texto;
+      c.classList.toggle('ocorrencia__cura--aberta', cura.aberta);
+      c.setAttribute('data-demo', 'alterado');
+    });
+    if (popover) {
+      popover.hidden = false;
+      popover.textContent = cura.texto;
+    }
+  }
+
+  function situacaoNaTela(id, para, linhas) {
     if (!id) return;
     if (ocorrenciaDaPagina() === id) {
       botoesDaSituacao(para);
@@ -495,15 +841,7 @@
         if (dt.textContent.trim() === 'Situação') trocarChip(dt.parentNode.querySelector('.chip'), para);
       });
     }
-    // O app.js já reescreveu os endereços para ?p=ocorrencias-<id>.html; a linha da Caixa tem o id oc-<id>.
-    var linhas = [];
-    var daCaixa = document.getElementById('oc-' + id);
-    if (daCaixa) linhas.push(daCaixa);
-    document.querySelectorAll('a[href*="ocorrencias-' + id + '.html"]').forEach(function (link) {
-      var linha = link.closest('.situacao-do-marco, tr, li, article');
-      if (linha && linhas.indexOf(linha) < 0 && !linha.closest('[popover]')) linhas.push(linha);
-    });
-    linhas.forEach(function (linha) {
+    (linhas || linhasDe(id)).forEach(function (linha) {
       trocarChip(linha.querySelector('[class*="chip--estado-"]'), para);
       linha.querySelectorAll('.acoes-linha__form').forEach(function (f) {
         f.hidden = true;
@@ -519,7 +857,8 @@
     var escolha = document.getElementById('oc-' + id + '-situacao');
     if (escolha) {
       if (escolha.matches(':popover-open')) escolha.hidePopover();
-      document.querySelectorAll('[popovertarget="oc-' + id + '-situacao"]').forEach(function (b) { b.hidden = true; });
+      // O botão Situação fica ao lado do popover (na mesma célula): procurar ali, não na tela inteira, que tem 1.584 linhas.
+      (escolha.parentNode || document).querySelectorAll('[popovertarget="oc-' + id + '-situacao"]').forEach(function (b) { b.hidden = true; });
     }
     var botao = document.getElementById('oc-' + id + '-acao');
     if (botao) {
@@ -575,27 +914,41 @@
     return achada;
   }
 
+  // Uma mudança de situação ou um aviso: guarda o estado final do vencimento. Fora da reposição (a ação que a pessoa
+  // acabou de gravar), a tela muda já; na reposição, iniciar() põe cada vencimento uma vez, no fim.
+  function guardarEstado(a) {
+    if (!a.ocorrencia) return;
+    ultimas[a.ocorrencia] = a;
+    if (a.tipo === 'aviso' && curaDoAviso(a).ate) comCura[a.ocorrencia] = a;
+    if (!repondo) estadoNaTela(a.ocorrencia);
+  }
+
   var APLICAR = {
     situacao: function (a) {
-      if (a.ocorrencia) ultimas[a.ocorrencia] = a;
-      situacaoNaTela(a.ocorrencia, a.para);
+      guardarEstado(a);
       historicoNaTela(a, ROTULO_SITUACAO[a.para] || 'Situação alterada', a.motivo ? 'Motivo: ' + a.motivo : '');
     },
     aviso: function (a) {
-      if (a.ocorrencia) ultimas[a.ocorrencia] = a;
-      situacaoNaTela(a.ocorrencia, 'descumprida');
+      guardarEstado(a);
       historicoNaTela(a, 'Descumprida', 'Aviso ' + (a.direcao === 'enviado' ? 'enviado' : 'recebido') + ' em ' + dataBR(a.data));
       if (ocorrenciaDaPagina() !== a.ocorrencia) return;
       var secao = document.getElementById('avisos');
       if (!secao) return;
       var vazio = secao.querySelector('.agenda__vazia');
       if (vazio) vazio.hidden = true;
-      var lista = listaDaSecao(secao, 'ul', 'evidencias__lista');
-      var li = el('li', 'evidencias__item');
-      li.appendChild(el('p', 'evidencias__topo', 'Aviso ' + (a.direcao === 'enviado' ? 'enviado a ' : 'recebido de ') + a.contraparte + ' em ' + dataBR(a.data)));
-      li.appendChild(el('p', 'evidencias__descricao', a.cura ? 'Prazo de cura: ' + a.cura + '.' : 'Sem prazo de cura.'));
-      if (a.nota) li.appendChild(el('p', 'evidencias__descricao', a.nota));
-      li.appendChild(el('p', 'evidencias__meta', 'Registrado por ' + quem() + ' em ' + a.quando));
+      // A linha do aviso como a plataforma a escreve (ocorrencia.html, seção Avisos de descumprimento).
+      var lista = secao.querySelector('ul.lista-simples');
+      if (!lista) {
+        lista = el('ul', 'lista-simples demo-lista');
+        var titulo = secao.querySelector('h2');
+        if (titulo) titulo.insertAdjacentElement('afterend', lista); else secao.prepend(lista);
+      }
+      var c = curaDoAviso(a);
+      var li = el('li', null, (a.direcao === 'enviado' ? 'Enviado' : 'Recebido') + ' em ' + dataBR(a.data) + ', ' + a.contraparte +
+        (c.ate ? '; prazo de cura até ' + dataBR(c.ate) + (c.prazo || c.origem ? ' (' + [c.prazo, c.origem].filter(Boolean).join(', ') + ')' : '')
+          : c.texto ? '; prazo de cura do contrato: ' + c.texto : '; sem prazo de cura') +
+        (a.nota ? '. ' + a.nota : ''));
+      li.appendChild(el('span', 'demo-registro', ' · registrado por ' + quem() + ' em ' + a.quando));
       lista.appendChild(li);
     },
     tarefa: function (a) {
@@ -868,8 +1221,9 @@
         };
         return null;
       }
+      // O id do vencimento como a ação desfeita o gravou: o rastro na tabela fala do mesmo vencimento que ela.
       return novaAcao({
-        tipo: a.tipo, desfaz: a.id, ocorrencia: id, ocorrenciaTitulo: a.ocorrenciaTitulo,
+        tipo: a.tipo, desfaz: a.id, ocorrencia: a.ocorrenciaGravada || id, ocorrenciaTitulo: a.ocorrenciaTitulo,
         resumo: 'Desfez: ' + (a.resumo || 'a mudança')
       }).then(function () {
         depoisDeCarregar = function () { focarLinha(id); anunciar('Desfeito: ' + (a.resumo || 'a mudança') + '.'); };
@@ -1013,7 +1367,7 @@
     return t;
   }
 
-  // Aguardando evento: a busca e o contrato filtram aqui. A tela sem contrato tem todos os grupos; numa tela de
+  // Aguardando evento: a busca e o contrato filtram aqui. A tela sem contrato tem todos os eventos; numa tela de
   // um contrato, escolher outro abre a tela dele.
   function filtrosDoAguardando() {
     var form = document.querySelector('form.filtros[role="search"]');
@@ -1053,7 +1407,7 @@
           (grupos === 1 ? 'o evento' : 'um dos ' + grupos + ' eventos') + ' para ganhar data.';
       lista.querySelectorAll('.agenda__vazia:not(.demo-vazia)').forEach(function (p) { p.hidden = true; });
       vazia.hidden = !!vistos;
-      vazia.textContent = termo ? 'Nenhum grupo encontrado para "' + bruto + '". Tente outra palavra, ou registre como outro evento.'
+      vazia.textContent = termo ? 'Nenhum evento encontrado para "' + bruto + '". Tente outra palavra, ou registre como outro evento.'
         : 'Nenhuma obrigação espera um evento' + (sel && sel.value ? ' neste contrato' : '') + '.';
       api().marcar({ contrato: contrato, q: bruto });
     }
@@ -1231,6 +1585,11 @@
     dlg.appendChild(h);
     dlg.appendChild(el('p', 'demo-painel__ajuda',
       'O que as pessoas com acesso registraram nestas telas, da mais recente para a mais antiga. Os totais das outras telas, como as contagens do menu, não mudam: a cópia não recalcula.'));
+    var corte = el('p', 'demo-painel__ajuda', 'A equipe já gravou mais de ' + (PAGINAS * MAXIMO).toLocaleString('pt-BR') +
+      ' ações: esta cópia lê as ' + (PAGINAS * MAXIMO).toLocaleString('pt-BR') + ' primeiras. Apague as que não servem mais.');
+    corte.id = 'demo-painel-corte';
+    corte.hidden = true;
+    dlg.appendChild(corte);
     var lista = el('ol', 'demo-painel__lista');
     lista.id = 'demo-painel-lista';
     dlg.appendChild(lista);
@@ -1258,11 +1617,12 @@
 
   function abrirPainel() {
     var dlg = document.getElementById('demo-painel');
-    atualizarPainel();
+    atualizarPainel(true);
     if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
   }
 
-  function atualizarPainel() {
+  // A lista do painel só é montada com o painel aberto (milhares de ações não pesam em cada tela).
+  function atualizarPainel(abrindo) {
     var todas = ler();
     var eu = api().membro();
     var minhas = todas.filter(function (a) { return eu && a.criadoPor === eu.id; }).length;
@@ -1273,8 +1633,10 @@
     }
     var apagar = document.querySelector('.demo-painel__acoes .botao--secundario');
     if (apagar) apagar.hidden = minhas === 0;
+    var corte = document.getElementById('demo-painel-corte');
+    if (corte) corte.hidden = !cortadas;
     var lista = document.getElementById('demo-painel-lista');
-    if (!lista) return;
+    if (!lista || !(abrindo || (dlg() && dlg().open))) return;
     lista.textContent = '';
     if (!todas.length) {
       lista.appendChild(el('li', 'demo-painel__vazio', 'Nenhuma ação ainda. Mude a situação de um vencimento, crie uma tarefa, comente ou confira um campo: aparece aqui.'));
@@ -1289,7 +1651,10 @@
         resumo.textContent += ' (desfeita por ' + desfeitas[a.id].autor + ')';
       }
       li.appendChild(resumo);
-      if (/^[a-z0-9-]+\.html$/.test(a.pagina || '')) {
+      // A tela que a captura nova não tem mais: o título gravado, sem link (o link abriria "não faz parte da cópia").
+      if (a.orfa) li.appendChild(el('span', 'demo-painel__onde demo-painel__orfa', (a.titulo || a.paginaGravada || '') +
+        ' (esta tela não está mais na cópia)'));
+      else if (/^[a-z0-9-]+\.html$/.test(a.pagina || '')) {
         var link = el('a', 'demo-painel__onde', a.titulo || a.pagina);
         link.href = '?p=' + a.pagina;
         link.addEventListener('click', function () { dlg().close(); });
@@ -1334,6 +1699,8 @@
       '.demo-desfazer{margin-left:.5rem}',
       '.demo-nota-faixa{margin:.25rem 0 .5rem;color:#4a574f;font-size:.85rem}',
       '.demo-desfeita{color:#4a574f}',
+      '.demo-registro{color:#4a574f;font-size:.85rem}',
+      '.demo-painel__orfa{color:#4a574f}',
       /* No celular o botão flutuante cobria botões dos formulários; "Ações da equipe" fica na faixa presa do alto. */
       '@media (max-width:560px){.demo-painel__item{grid-template-columns:1fr}.demo-painel__onde{grid-column:1}.demo-flutuante{display:none}}'
     ].join('\n');
@@ -1348,8 +1715,10 @@
   function iniciar(nome) {
     var minha = ++vez;
     pagina = nome;
+    estaOcorrencia = lerOcorrenciaDaPagina();
     acoes = [];
     ultimas = {};
+    comCura = {};
     desfeitas = {};
     if (!document.getElementById('gestao-acoes-estilos')) estilos();
     montarFaixaEPainel();
@@ -1359,7 +1728,15 @@
     escolhaDeContrato();
     carregar().then(function () {
       if (minha !== vez) return;
-      acoes.forEach(aplicar);
+      // Cada ação na ordem do servidor; a situação de cada vencimento vai à tela uma vez, com o estado final,
+      // depois de uma só leitura dos links da tela.
+      repondo = true;
+      try { acoes.forEach(aplicar); } finally { repondo = false; }
+      var ids = Object.keys(ultimas);
+      var indice = indiceDeLinhas(ids);
+      ids.forEach(function (id) {
+        try { estadoNaTela(id, indice[id]); } catch (e) { /* um vencimento que não encaixa nesta tela não a quebra */ }
+      });
       botoesDesfazer();
       atualizarPainel();
       var depois = depoisDeCarregar;

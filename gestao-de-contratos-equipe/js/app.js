@@ -251,15 +251,21 @@
     return NOME_DA_TELA.test(p) ? p : INICIO;
   }
 
-  function abrir(nome, fragmento) {
-    var minha = ++vez;
-    if (!NOME_DA_TELA.test(nome)) nome = INICIO;
+  // O texto de uma tela do armazenamento privado; null quando a cópia não a tem.
+  function texto(nome) {
+    if (!NOME_DA_TELA.test(nome || '')) return Promise.resolve(null);
     return chamar('/storage/v1/object/authenticated/' + encodeURIComponent(C.bucket) + '/' + encodeURIComponent(nome))
       .then(function (r) {
         if (r.status === 400 || r.status === 404) return null;
         if (!r.ok) throw new Error('tela ' + r.status);
         return r.text();
-      })
+      });
+  }
+
+  function abrir(nome, fragmento) {
+    var minha = ++vez;
+    if (!NOME_DA_TELA.test(nome)) nome = INICIO;
+    return texto(nome)
       .then(function (html) {
         if (minha !== vez) return;
         if (html === null) { ultima = null; mensagemNaTela('Esta tela não faz parte da cópia.', true); return; }
@@ -405,6 +411,8 @@
 
   window.GestaoEquipe = Object.freeze({
     chamar: chamar,
+    // Só o texto, sem pôr na página e sem limpar: quem chama lê dele dados, nunca HTML (acoes.js: ids-anteriores.html).
+    texto: texto,
     membro: function () { return membro; },
     sair: function () { sair(false); },
     inicio: function () { return '?p=' + INICIO; },
