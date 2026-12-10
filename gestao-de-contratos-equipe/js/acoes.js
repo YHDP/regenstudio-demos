@@ -16,7 +16,8 @@
  * antiga para a mais nova; uma ação gravada com o id de um vencimento ou de uma tela que a captura nova trocou
  * (vencimentos juntados no mesmo dia, uma obrigação dobrada em outra) segue o mapa ids-anteriores.html da captura;
  * a situação de cada linha é posta na tela uma vez, com o estado final; e a cura da linha some quando a equipe
- * entrega, dispensa ou renegocia, e ganha a data quando a equipe registra um aviso (as regras de agenda/cura.py).
+ * entrega, dispensa ou renegocia, e ganha a data quando a equipe registra um aviso (as regras de agenda/cura.py);
+ * o selo "Gerado por IA, sem revisão humana" da cura sai com ela, e sai quando a data é a do aviso da equipe.
  */
 (function () {
   'use strict';
@@ -325,7 +326,10 @@
       });
     }
     if (!p) return null;
-    var texto = p.textContent.trim().replace(/\s+/g, ' ').replace(/^Prazo de cura do contrato:\s*/, '');
+    // O selo "Gerado por IA, sem revisão humana" mora dentro do parágrafo (ocorrencia.html): fora do texto do prazo.
+    var limpo = p.cloneNode(true);
+    limpo.querySelectorAll('[data-cura-sem-revisao]').forEach(function (s) { s.remove(); });
+    var texto = limpo.textContent.trim().replace(/\s+/g, ' ').replace(/^Prazo de cura do contrato:\s*/, '');
     var n = parseInt(p.getAttribute('data-cura-n') || '', 10);
     var unidade = p.getAttribute('data-cura-unidade') || '';
     var base = p.getAttribute('data-cura-base') || '';
@@ -787,6 +791,8 @@
 
   // cura._atrasada: a cura só fica na linha que continua atrasada. Entregue, verificada, sanada e dispensada saem;
   // renegociada sai quando a nova data ainda não passou. Descumprida mostra o prazo do último aviso com cura.
+  // O selo "Gerado por IA, sem revisão humana" ([data-cura-sem-revisao], ao lado da cura da tabela manual) vai junto:
+  // some com a cura, e some quando a data passa a ser a do aviso da equipe (cura.curas_da_lista, passo 1, sem selo).
   function curaNaTela(id, a, linhas) {
     var para = paraDe(a);
     var fechou = ['entregue', 'verificada', 'sanada', 'dispensada'].indexOf(para) >= 0 ||
@@ -795,11 +801,17 @@
     var cura = aviso && textoDaCura(curaDoAviso(aviso).ate);
     var popover = document.getElementById('oc-' + id + '-cura');
     var marcas = [];
+    var selos = [];
     linhas.forEach(function (linha) {
       linha.querySelectorAll('.ocorrencia__cura, [popovertarget="oc-' + id + '-cura"]').forEach(function (c) {
         if (marcas.indexOf(c) < 0) marcas.push(c);
       });
+      // Só o da célula Situação (_ocorrencia_linha.html): o da carência do contrato, no formulário, fica.
+      linha.querySelectorAll('.ocorrencia__situacao [data-cura-sem-revisao]').forEach(function (s) {
+        if (selos.indexOf(s) < 0) selos.push(s);
+      });
     });
+    if (fechou || cura) selos.forEach(function (s) { s.hidden = true; });
     if (fechou) {
       marcas.forEach(function (c) { c.hidden = true; });
       if (popover) {
@@ -1392,19 +1404,19 @@
       var bruto = busca ? busca.value.trim() : '';
       var termo = normal(bruto);
       var contrato = inteira && sel ? sel.value : '';
-      var grupos = 0, vistos = 0, deveres = 0;
+      var eventos = 0, vistos = 0, deveres = 0;
       itens.forEach(function (li) {
         var doContrato = !contrato || li.getAttribute('data-contrato') === contrato;
-        if (doContrato) grupos++;
+        if (doContrato) eventos++;
         li.hidden = !(doContrato && (!termo || textoNormal(li).indexOf(termo) >= 0));
         if (!li.hidden) { vistos++; deveres += li.querySelectorAll('.aguardando__deveres > li').length; }
       });
       if (ul) ul.hidden = !vistos;
       // A frase da plataforma (_eventos_aguardando_lista.html), com as duas unidades: obrigações e eventos.
       if (resumo) resumo.textContent = termo
-        ? vistos + ' de ' + grupos + ' ' + (grupos === 1 ? 'evento' : 'eventos') + ' para "' + bruto + '".'
+        ? vistos + ' de ' + eventos + ' ' + (eventos === 1 ? 'evento' : 'eventos') + ' para "' + bruto + '".'
         : deveres + ' ' + (deveres === 1 ? 'obrigação espera' : 'obrigações esperam') + ' ' +
-          (grupos === 1 ? 'o evento' : 'um dos ' + grupos + ' eventos') + ' para ganhar data.';
+          (eventos === 1 ? 'o evento' : 'um dos ' + eventos + ' eventos') + ' para ganhar data.';
       lista.querySelectorAll('.agenda__vazia:not(.demo-vazia)').forEach(function (p) { p.hidden = true; });
       vazia.hidden = !!vistos;
       vazia.textContent = termo ? 'Nenhum evento encontrado para "' + bruto + '". Tente outra palavra, ou registre como outro evento.'
@@ -1431,7 +1443,7 @@
   }
 
   // Registrar evento: escolher o contrato abre a tela dele (uma por contrato na cópia); com ?evento=, o evento
-  // do grupo de onde a pessoa veio já vem escolhido.
+  // da linha de Aguardando evento de onde a pessoa veio já vem escolhido.
   function escolhaDeContrato() {
     var sel = document.getElementById('evento-contrato');
     var form = sel && sel.closest('form');
