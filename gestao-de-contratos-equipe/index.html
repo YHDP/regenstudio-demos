@@ -76,7 +76,7 @@
 <div class="entrada" id="entrada" data-carregador hidden>
   <main class="entrada__cartao">
     <h1 class="entrada__titulo">Gestão de Contratos</h1>
-    <p class="entrada__texto" id="entrada-texto">Entre com o e-mail e a senha que a Regen Studio enviou a você.</p>
+    <p class="entrada__texto" id="entrada-texto">Entre com o seu e-mail e a senha que você criou.</p>
     <form id="entrada-form" class="entrada__form" novalidate>
       <label for="entrada-email">E-mail</label>
       <input id="entrada-email" name="email" type="email" autocomplete="username" required>
@@ -87,6 +87,25 @@
     </form>
     <p class="entrada__ajuda">Não há cadastro nesta página. Esqueceu a senha ou precisa de acesso? Escreva para
       info@regenstudio.world.</p>
+  </main>
+</div>
+<div class="entrada" id="senha-nova" data-carregador hidden>
+  <main class="entrada__cartao">
+    <h1 class="entrada__titulo">Crie a sua senha</h1>
+    <p class="entrada__texto">Escolha uma senha que você não usa em nenhum outro lugar, só para esta plataforma. Use pelo
+      menos 12 caracteres; uma frase de quatro ou cinco palavras funciona bem. Depois, você entra sempre com o seu
+      e-mail e esta senha.</p>
+    <form id="senha-nova-form" class="entrada__form" novalidate>
+      <label for="senha-nova-1">Nova senha</label>
+      <input id="senha-nova-1" name="senha" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="senha-nova-2">Repita a senha</label>
+      <input id="senha-nova-2" name="senha2" type="password" autocomplete="new-password" minlength="12" required>
+      <label class="entrada__mostrar"><input id="senha-nova-mostrar" type="checkbox"> Mostrar a senha</label>
+      <button type="submit" class="botao botao--largo" id="senha-nova-botao">Salvar a senha e entrar</button>
+      <p class="entrada__mensagem" id="senha-nova-mensagem" role="alert"></p>
+    </form>
+    <p class="entrada__ajuda">Este link vale uma vez só. Se ele não funcionar mais, escreva para
+      info@regenstudio.world e você recebe um novo.</p>
   </main>
 </div>
 <p class="carregando" id="carregando" data-carregador role="status">Carregando…</p>

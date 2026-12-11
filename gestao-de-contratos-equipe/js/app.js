@@ -2,7 +2,10 @@
 // Licensed under PolyForm Noncommercial 1.0.0 — see LICENSE
 /* Gestão de Contratos (equipe): login e carregador das telas.
  *
- * A pessoa entra com e-mail e senha (Supabase Auth; não há cadastro nem link por e-mail). Depois, cada
+ * A pessoa entra com e-mail e senha (Supabase Auth; não há cadastro e nenhum e-mail sai). A senha ela mesma cria
+ * num link de uso único que a Regen Studio gera e entrega: "#definir-senha=<token_hash>". O token fica no
+ * fragmento (não vai a servidor nem a quem gera a prévia do link) e só é trocado por uma sessão quando ela salva
+ * a senha nova (POST /auth/v1/verify, tipo recovery; depois PUT /auth/v1/user). Depois, cada
  * tela vem do armazenamento PRIVADO do Supabase com o token dela: o Storage entrega HTML como texto, então
  * esta página busca o texto, limpa e põe a tela no lugar. Os links entre telas viram "?p=<tela>.html" e
  * são abertos aqui mesmo, sem recarregar. Nada de tela fica no código do site: só este carregador.
@@ -284,6 +287,7 @@
     reescreverLinks(doc.body);
     limparTela();
     $('entrada').hidden = true;
+    $('senha-nova').hidden = true;
     $('carregando').hidden = true;
     doc.querySelectorAll('head style').forEach(function (s) {
       var novo = document.createElement('style');
@@ -372,6 +376,78 @@
     });
   }
 
+  /* ---------- senha nova pelo link de uso único ---------- */
+
+  var SENHA_MINIMA = 12;
+  var MENSAGEM_SENHA = {
+    curta: 'A senha precisa ter pelo menos ' + SENHA_MINIMA + ' caracteres.',
+    diferentes: 'As duas senhas não são iguais.',
+    link: 'Este link já foi usado ou passou do prazo. Escreva para info@regenstudio.world e você recebe um novo.',
+    fraca: 'O serviço recusou esta senha. Escolha outra, mais longa.',
+    mesma: 'Esta é a senha que você já tinha. Escolha uma nova.',
+    muitas: MENSAGEM.muitas,
+    servico: MENSAGEM.servico,
+    rede: MENSAGEM.rede
+  };
+
+  // O token do link vira sessão só no envio do formulário, uma vez; uma senha recusada depois disso usa a mesma sessão.
+  function salvarSenhaNova(tokenHash, senha, sessaoDoLink) {
+    var comSessao = sessaoDoLink ? Promise.resolve({ sessao: sessaoDoLink }) :
+      fetch(C.url + '/auth/v1/verify', {
+        method: 'POST', headers: { apikey: C.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: 'recovery', token_hash: tokenHash })
+      }).then(function (r) {
+        if (r.status === 429) return { erro: 'muitas' };
+        if (r.status >= 400 && r.status < 500) return { erro: 'link' };
+        if (!r.ok) return { erro: 'servico' };
+        return r.json().then(function (d) { return d.access_token ? { sessao: sessaoDe(d) } : { erro: 'link' }; });
+      });
+    return comSessao.then(function (v) {
+      if (v.erro) return v;
+      return fetch(C.url + '/auth/v1/user', {
+        method: 'PUT', headers: { apikey: C.anonKey, Authorization: 'Bearer ' + v.sessao.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: senha })
+      }).then(function (r) {
+        if (r.ok) return { sessao: v.sessao, ok: true };
+        return r.json().catch(function () { return {}; }).then(function (d) {
+          var codigo = d.error_code || d.code;
+          return { sessao: v.sessao, erro: codigo === 'same_password' ? 'mesma' : r.status === 422 ? 'fraca' : r.status === 429 ? 'muitas' : 'servico' };
+        });
+      });
+    }).catch(function () { return { erro: 'rede' }; });
+  }
+
+  function mostrarSenhaNova(tokenHash) {
+    var sessaoDoLink = null;
+    $('carregando').hidden = true;
+    $('entrada').hidden = true;
+    $('senha-nova').hidden = false;
+    document.title = 'Crie a sua senha · Gestão de Contratos';
+    $('senha-nova-1').focus();
+    $('senha-nova-mostrar').addEventListener('change', function (ev) {
+      $('senha-nova-1').type = $('senha-nova-2').type = ev.target.checked ? 'text' : 'password';
+    });
+    $('senha-nova-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var senha = $('senha-nova-1').value;
+      var msg = $('senha-nova-mensagem');
+      msg.textContent = '';
+      if (senha.length < SENHA_MINIMA) { msg.textContent = MENSAGEM_SENHA.curta; return; }
+      if (senha !== $('senha-nova-2').value) { msg.textContent = MENSAGEM_SENHA.diferentes; return; }
+      $('senha-nova-botao').disabled = true;
+      salvarSenhaNova(tokenHash, senha, sessaoDoLink).then(function (r) {
+        $('senha-nova-botao').disabled = false;
+        if (r.sessao) sessaoDoLink = r.sessao;
+        if (r.erro) { msg.textContent = MENSAGEM_SENHA[r.erro]; return; }
+        $('senha-nova-1').value = $('senha-nova-2').value = '';
+        sessao = r.sessao;
+        guardar.por(sessao);
+        $('senha-nova').hidden = true;
+        return depoisDeEntrar();
+      });
+    });
+  }
+
   function iniciar() {
     var problema = problemaDaConfiguracao();
     if (problema) {
@@ -401,6 +477,15 @@
         return depoisDeEntrar();
       });
     });
+    var link = /^#definir-senha=([a-f0-9]{20,128})$/.exec(location.hash);
+    if (link) {
+      // O token sai do endereço e do histórico antes de qualquer outra coisa; quem estava logado nesta aba sai.
+      history.replaceState(null, '', location.pathname);
+      sessao = null;
+      guardar.por(null);
+      mostrarSenhaNova(link[1]);
+      return;
+    }
     sessao = guardar.ler();
     if (!sessao) { mostrarEntrada(''); return; }
     (sessao.expira > Date.now() + 60000 ? Promise.resolve(true) : renovar()).then(function (ok) {
