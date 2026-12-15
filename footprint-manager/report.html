@@ -247,7 +247,6 @@
 <h2>Report · Regen Studio BV · 2025</h2>
 <p class="meta" style="margin-top:0">
   The block below is the published report — exactly what a bank, auditor, or reader sees.
-  Export buttons write the files to <code>data/reports/</code>.
 </p>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
   <form method="POST" action="/report/export" style="display:inline">
@@ -266,7 +265,7 @@
     <input type="hidden" name="return_org" value="regen-studio-bv">
     <input type="hidden" name="return_year" value="2025">
     <input type="hidden" name="format" value="ixbrl">
-    <button>Export HTML + iXBRL <details class="help"><summary aria-label="More information"></summary><div class="help-card"><strong class="title">Inline XBRL (iXBRL)</strong><p>Machine-readable tags embedded in the HTML report, using the EFRAG VSME taxonomy.</p><p class="tech"><strong>Why we ask:</strong> Banks + regulators increasingly expect XBRL-tagged sustainability data. iXBRL serves both humans (nice HTML) and machines (structured data) in one file.</p><p class="where"><strong>Where to find it:</strong> Generated automatically when you export with --with-ixbrl.</p><p class="example"><strong>Example:</strong> Each emission value is wrapped with `ix:nonFraction name=&#x27;vsme:GHGEmissionsTotal&#x27; …`</p><p class="more"><a href="glossary.html">Learn more →</a></p></div></details></button>
+    <button>Export HTML + iXBRL <details class="help"><summary aria-label="More information"></summary><div class="help-card"><strong class="title">Inline XBRL (iXBRL)</strong><p>Machine-readable tags embedded in the HTML report, using the EFRAG VSME taxonomy.</p><p class="tech"><strong>Why we ask:</strong> Banks + regulators increasingly expect XBRL-tagged sustainability data. iXBRL serves both humans (nice HTML) and machines (structured data) in one file.</p><p class="where"><strong>Where to find it:</strong> Included in every HTML export of the report.</p><p class="example"><strong>Example:</strong> Each emission value is wrapped with `ix:nonFraction name=&#x27;vsme:GHGEmissionsTotal&#x27; …`</p><p class="more"><a href="glossary.html">Learn more →</a></p></div></details></button>
   </form>
   <form method="POST" action="/report/finalize" style="display:inline;margin-left:10px"><input type="hidden" name="return_org" value="regen-studio-bv"><input type="hidden" name="return_year" value="2025"><button class="secondary" onclick="return confirm('Finalize this period? Writes will be rejected after this.')">Finalize period</button></form>
 </div>
@@ -349,7 +348,7 @@
 
 <p><strong>Total: <ix:nonFraction name="vsme:GHGEmissionsTotal" contextRef="period-2025-01-01-2025-12-31" unitRef="tCO2e" decimals="2">8.61</ix:nonFraction> t</strong> · range 7.73 t – 9.72 t (low and high bounds of every row added up).</p>
 
-<div class="callout" style="background:#f0fdf4;border-left-color:#006d38;padding:18px 22px;margin:16px 0"><h2 style="margin-top:0">Management summary</h2><div class="md"><p>In 2025, Regen Studio BV emitted approximately <strong>8.6 tonnes CO₂e</strong> (range 7.7–9.7 t). The headline number is structurally small for a one-person consulting business, but the distribution tells the more important story: <strong>about 89% of our footprint comes from two long-haul return flights</strong> between Brazil and the Netherlands. Office electricity, capital goods, meals, SaaS subscriptions, and printed materials combined account for the remaining 11%.</p>
+<div class="callout" style="background:#f0fdf4;border-left-color:#006d38;padding:18px 22px;margin:16px 0"><h2 style="margin-top:0">Management summary</h2><div class="md"><p>In 2025, Regen Studio BV emitted approximately <strong>8.6 tonnes CO₂e</strong> (range 7.7–9.7 t). The headline number is structurally small for a one-person consulting business, but the distribution tells the more important story: <strong>about 90% of our footprint comes from two long-haul return flights</strong> between Brazil and the Netherlands. Office electricity, capital goods, meals, SaaS subscriptions, and printed materials combined account for the remaining 10%.</p>
 <p>This concentration makes the reduction lever unambiguous. We have committed to a <strong>−40% reduction by 2027</strong> against the 2025 baseline, delivered primarily through trip consolidation: fewer, combined intercontinental trips. No carbon credits were retired in 2025; any future offsetting will be disclosed separately from Scope 1/2/3 totals, consistent with GHG Protocol convention.</p>
 <p>The report is structured in alignment with <strong>EFRAG Voluntary Standard for non-listed SMEs (VSME)</strong> — Basic and Comprehensive modules — and uses the GHG Protocol Corporate Standard with dual Scope 2 disclosure (location-based and market-based). Regen Studio BV is below the post-Omnibus CSRD thresholds and is therefore not obligated under that directive; this disclosure is voluntary, produced to answer counterparty ESG questionnaires and to lead by example for the Digital Product Passport consultancy work we deliver with clients.</p>
 <p>Material topics for 2025: <strong>climate change</strong> (driven by flights). Water, biodiversity, waste, and workforce topics are marked <strong>not material</strong> with written bases appropriate to a one-FTE home-office operation. An internal carbon price of <strong>€ 80 per tonne CO₂e</strong> is applied to investment decisions from 2026 onward.</p>
@@ -452,7 +451,6 @@
 
 <footer class="report-footer">
   Generated 2026-12-02T03:18:52Z ·
-  tool <code>report-0.1.0</code> ·
   methodology <code>v1</code> ·
   aggregate hash <code>8049f5356b58b3bc…</code>
   <br>
